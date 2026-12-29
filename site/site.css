@@ -100,6 +100,9 @@ a {
   color: var(--soft);
   text-decoration: none;
 }
+.menu {
+  display: none;
+}
 .choices {
   justify-self: end;
   display: flex;
@@ -320,6 +323,35 @@ a {
   }
   .cell.wide .live {
     padding: 26px 0 0;
+  }
+}
+/* On phones small controls share a row. One sleeping example is enough there. */
+@media (max-width: 480px) {
+  .all {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 0;
+  }
+  .cell,
+  .cell.wide {
+    grid-column: span 2;
+  }
+  .cell.half {
+    grid-column: span 1;
+  }
+  .cell.half .live > .bird-ui {
+    margin: 8px;
+  }
+  .cell.half:has(progress) {
+    margin: 0 12px 0 -12px;
+  }
+  .cell.half:has([data-birds='like']) {
+    margin: 0 -4px 0 4px;
+  }
+  .cell.half .bird-ui:has([type='radio']) {
+    margin: 0;
+  }
+  .cell.half .bird-ui:has(:disabled) {
+    display: none;
   }
 }
 
@@ -556,10 +588,48 @@ footer p {
 
 @media (max-width: 1080px) {
   .bar {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto auto 1fr;
+  }
+  .menu {
+    display: block;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--hair);
+    border-radius: 99px;
+    background: var(--page);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
   }
   .bar nav {
     display: none;
+    position: absolute;
+    top: calc(100% - 4px);
+    left: 18px;
+    z-index: 70;
+    min-width: 220px;
+    padding: 8px;
+    border: 1px solid var(--hair);
+    border-radius: 18px;
+    background: var(--page);
+    box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.35);
+  }
+  .menu[aria-expanded='true'] + nav {
+    display: block;
+  }
+  .bar nav a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 11px;
+    color: var(--ink);
+  }
+  .bar nav a:active,
+  .bar nav [aria-current] {
+    background: var(--panel);
   }
   .columns {
     display: block;
@@ -574,10 +644,16 @@ footer p {
     padding: 0 18px;
   }
   .bar {
-    position: static;
+    position: relative;
+    z-index: auto;
+    grid-template-columns: 1fr auto;
     height: 60px;
     padding: 0 18px;
     border: 0;
+  }
+  .bar nav {
+    left: auto;
+    right: 18px;
   }
   .choices {
     position: fixed;
@@ -594,6 +670,11 @@ footer p {
   }
   .flocks {
     gap: 0;
+  }
+  .choices label::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
   }
   .flocks img {
     width: min(38px, 9.4vw);
@@ -617,7 +698,8 @@ footer p {
     padding: 0 18px;
   }
   .stage {
-    padding: 32px 8px 26px;
+    min-height: 200px;
+    padding: 26px 8px 22px;
   }
   footer {
     padding-bottom: 110px !important;

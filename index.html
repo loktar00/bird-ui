@@ -34,7 +34,8 @@
 
 <header class="bar">
   <a class="home" href="#top">Bird UI</a>
-  <nav aria-label="Sections">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="sections">Menu</button>
+  <nav id="sections" aria-label="Sections">
     <a href="controls.html">All controls</a>
     <a href="#getting-started">Start</a>
     <a href="#controls">Controls</a>
@@ -102,7 +103,11 @@
   });
 <span class="c-tag">&lt;/script</span><span class="c-tag">&gt;</span></code></pre></div><p>Every control stays the native element it was. Its value, its events, its label and its place in a form do not change.</p>
 <h4>Options</h4>
-<div class="table"><table><thead><tr><th>Option</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td><code>theme</code></td><td><code>&#39;songbirds&#39;</code>, <code>&#39;goldfinches&#39;</code>, <code>&#39;bluejays&#39;</code>, <code>&#39;cardinals&#39;</code>, <code>&#39;snowbirds&#39;</code>, <code>&#39;crows&#39;</code>, <code>&#39;auto&#39;</code></td><td>The flock and its colors. See <a href="#themes">themes</a>.</td></tr><tr><td><code>style</code></td><td><code>&#39;nest&#39;</code>, <code>&#39;clean&#39;</code></td><td>What the birds sit on. See <a href="#styles">styles</a>.</td></tr><tr><td><code>shy</code></td><td><code>true</code>, <code>false</code></td><td>Whether birds keep away from the mouse. See <a href="#shy-birds">shy birds</a>.</td></tr><tr><td><code>root</code></td><td>an element</td><td>Only looks for controls inside this element.</td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th>Option</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td><code>theme</code></td><td><code>&#39;songbirds&#39;</code>, <code>&#39;goldfinches&#39;</code>, <code>&#39;bluejays&#39;</code>, <code>&#39;cardinals&#39;</code>, <code>&#39;snowbirds&#39;</code>, <code>&#39;crows&#39;</code>, <code>&#39;auto&#39;</code></td><td>The flock and its colors. See <a href="#themes">themes</a>.</td></tr><tr><td><code>style</code></td><td><code>&#39;nest&#39;</code>, <code>&#39;clean&#39;</code></td><td>What the birds sit on. See <a href="#styles">styles</a>.</td></tr><tr><td><code>shy</code></td><td><code>true</code>, <code>false</code></td><td>Whether birds keep away from the mouse. See <a href="#shy-birds">shy birds</a>.</td></tr><tr><td><code>size</code></td><td><code>&#39;auto&#39;</code>, or a number from <code>0.6</code> to <code>1.5</code></td><td>How large the controls and birds are. <code>&#39;auto&#39;</code> is 0.82 on screens up to 480 pixels wide and 1 on all others.</td></tr><tr><td><code>root</code></td><td>an element</td><td>Only looks for controls inside this element.</td></tr></tbody></table></div>
+<h4>Size</h4>
+<p>On phones the controls are a little smaller, so that more of them fit on the screen. Birds, containers and the space around them shrink together. Text keeps the size of your page, and a finger always has at least 44 pixels to hit. Choose a size of your own, at the start or later:</p>
+<div class="code" style="--lines:2"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">BirdUI.size(0.9);
+console.log(BirdUI.size()); <span class="c-note">// 0.9</span></code></pre></div><p><code>BirdUI.size(&#39;auto&#39;)</code> goes back to the size that fits the screen. Browsers without the CSS property <code>zoom</code>, such as Firefox before 126, always use 1.</p>
 <h4>Controls that come later</h4>
 <p>If you add controls to the page after the start, tell the kit where they are.</p>
 <div class="code" style="--lines:4"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> label = document.createElement(<span class="c-text">'label'</span>);
@@ -478,7 +483,7 @@ BirdUI.shy(<span class="c-tag">true</span>); <span class="c-note">// and on agai
 <p>The kit works under a strict policy such as <code>default-src &#39;self&#39;</code>. It needs no inline styles and no <code>eval</code>. Its background threads start from a <code>blob:</code> address, so allow that if you can:</p>
 <div class="code" style="--lines:1"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="text">Content-Security-Policy: default-src 'self'; worker-src blob:</code></pre></div><p>Without it the browser reports one blocked worker in the console, and the painting is done between frames instead. A song given as a <code>data:</code> address also needs <code>connect-src data:</code> and <code>media-src blob:</code>.</p>
 <h4>Browsers</h4>
-<p>The kit needs WebGL 2 and the CSS selector <code>:has()</code>. That means Chrome and Edge 105, Safari 15.4, Firefox 121, or anything newer. The automatic tests run in Chromium.</p>
+<p>The kit needs WebGL 2 and the CSS selector <code>:has()</code>. That means Chrome and Edge 105, Safari 15.4, Firefox 121, or anything newer. Controls in another size than 1 need Firefox 126. The automatic tests run in Chromium.</p>
 <p>Browsers that protect against fingerprinting, such as Brave, change or blank what a page reads from a canvas. The kit never reads one, so nothing needs to be switched off for it.</p>
 </section>
 
