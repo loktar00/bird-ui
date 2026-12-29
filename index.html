@@ -19,6 +19,7 @@
 <header class="bar">
   <a class="home" href="#top">Bird UI</a>
   <nav aria-label="Sections">
+    <a href="controls.html">All controls</a>
     <a href="#getting-started">Start</a>
     <a href="#controls">Controls</a>
     <a href="#guides">Guides</a>
@@ -49,6 +50,7 @@
       <p>Form controls operated by birds. Real inputs underneath, a small flock on top.</p>
       <div class="actions">
         <a class="button strong" href="#getting-started">Get started</a>
+        <a class="button" href="controls.html">All controls</a>
         <button class="button" id="throw" type="button">Throw seed</button>
       </div>
     </div>
@@ -311,9 +313,9 @@ setInterval(() =&gt; {
 <section class="doc control" id="control-music-player" data-file="controls/music-player">
 <h3>Music player</h3>
 <p>Play, pause and seek. The birds sit on a wire that moves with the sound: low notes on the left, high ones on the right.</p>
-<div class="stage"><button id="music" data-birds="music" data-src="song.mp3" data-label="Morning song"></button>
-<span>Morning song</span></div><div class="code" style="--lines:2"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;button</span><span class="c-name"> id</span>=<span class="c-text">"music"</span><span class="c-name"> data-birds</span>=<span class="c-text">"music"</span><span class="c-name"> data-src</span>=<span class="c-text">"song.mp3"</span><span class="c-name"> data-label</span>=<span class="c-text">"Morning song"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
-<span class="c-tag">&lt;span</span><span class="c-tag">&gt;</span>Morning song<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span></code></pre></div><div class="code" style="--lines:3"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> music = document.getElementById(<span class="c-text">'music'</span>);
+<div class="stage"><button id="music" data-birds="music" data-src="song.mp3" data-label="Come On Down"></button>
+<span>Come On Down</span></div><div class="code" style="--lines:2"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;button</span><span class="c-name"> id</span>=<span class="c-text">"music"</span><span class="c-name"> data-birds</span>=<span class="c-text">"music"</span><span class="c-name"> data-src</span>=<span class="c-text">"song.mp3"</span><span class="c-name"> data-label</span>=<span class="c-text">"Come On Down"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;span</span><span class="c-tag">&gt;</span>Come On Down<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span></code></pre></div><div class="code" style="--lines:3"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> music = document.getElementById(<span class="c-text">'music'</span>);
 music.addEventListener(<span class="c-text">'play'</span>, () =&gt; console.log(<span class="c-text">'Playing'</span>));
 music.addEventListener(<span class="c-text">'seek'</span>, event =&gt; console.log(<span class="c-text">'Now at'</span>, event.detail.time, <span class="c-text">'seconds'</span>));</code></pre></div><h4>Options</h4>
 <div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>data-src</code></td><td>Any audio file the browser can play: an address, or a <code>data:</code> address.</td></tr><tr><td><code>data-label</code></td><td>The name of the piece, for screen readers.</td></tr></tbody></table></div>
@@ -539,8 +541,8 @@ const deleted = ref(false);
 </main>
 
 <footer class="wrap">
-  <p>Bird UI 0.1.0. Made by Loktar. MIT License, with three.js and the typeface Bricolage Grotesque under licenses of their own.</p>
-  <p><a href="https://github.com/loktar00/bird-ui">Source on GitHub</a></p>
+  <p>Bird UI 0.1.0. Made by Loktar. MIT License. The song, three.js and the typeface Bricolage Grotesque have licenses of their own.</p>
+  <p>Inspired by the petal controls by <a href="https://x.com/crtvTeknologist/status/2137944705765617809" rel="noopener">@crtvTeknologist</a>. <a href="https://github.com/loktar00/bird-ui">Source on GitHub</a></p>
 </footer>
 
 <script src="site/bird-ui.js"></script>

@@ -1,5 +1,5 @@
 // Loaded with ?perf=1 only. __perf has the numbers of the last three seconds, "longest" counts since __perf.reset().
-// await __sweep(4) moves the mouse through the title for four seconds and returns the numbers of that time.
+// await __sweep(4) moves the mouse through the title, or through all controls, for four seconds and returns the numbers of that time.
 {
   const box = document.createElement('div');
   box.style.cssText =
@@ -85,7 +85,7 @@
 
   window.__sweep = async (seconds = 4) => {
     scrollTo({ top: 0, behavior: 'instant' });
-    const r = document.querySelector('.bird-title').getBoundingClientRect();
+    const r = document.querySelector('.bird-title, .all').getBoundingClientRect();
     const result = await measure(seconds, null, t => {
       const across = Math.abs((((t * seconds) / 1.3) % 2) - 1); // from end to end in 1.3 seconds, and back
       mouse(r.left + r.width * (0.04 + 0.92 * across), r.top + r.height * (0.5 + 0.3 * Math.sin(t * seconds * 5)));
