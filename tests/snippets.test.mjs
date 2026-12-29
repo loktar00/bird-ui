@@ -1,5 +1,7 @@
 // Runs every code block of the documentation, exactly as printed.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { build } from 'esbuild';
 import { compileScript, parse } from 'vue/compiler-sfc';
@@ -310,6 +312,32 @@ for (const name of ['getting-started', ...GUIDES])
     await guides[name](blocksOf(await read('docs', name + '.md')));
   });
 
+test('a shared link shows a title, a description and a picture', async () => {
+  const site = 'https://loktar00.github.io/bird-ui/',
+    picture = await readFile(join(root, 'docs/site/preview.jpg')),
+    titles = new Set();
+  for (const [file, address] of [
+    ['index.html', site],
+    ['controls.html', site + 'controls.html'],
+  ]) {
+    const html = await read('docs', file),
+      tag = name => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)">`))?.[1];
+    assert.ok(html.includes(`<link rel="canonical" href="${address}">`));
+    assert.equal(tag('og:url'), address);
+    assert.equal(tag('og:type'), 'website');
+    assert.equal(tag('twitter:card'), 'summary_large_image');
+    for (const name of ['og:site_name', 'og:description', 'og:image:alt', 'twitter:title', 'twitter:description'])
+      assert.ok(tag(name), name);
+    for (const name of ['og:image', 'twitter:image']) assert.equal(tag(name), site + 'site/preview.jpg');
+    assert.deepEqual([tag('og:image:width'), tag('og:image:height')], ['1200', '630']);
+    titles.add(tag('og:title'));
+  }
+  assert.equal(titles.size, 2);
+  // A JPEG keeps its height and width behind the marker that starts the frame.
+  const frame = picture.findIndex((b, i) => b === 0xff && [0xc0, 0xc2].includes(picture[i + 1]));
+  assert.deepEqual([picture.readUInt16BE(frame + 7), picture.readUInt16BE(frame + 5)], [1200, 630]);
+  assert.ok(picture.length < 1e6);
+});
 test('the website shows the same code as the Markdown files', async () => {
   const page = await open('/docs/index.html');
   const shown = await page.evaluate(() =>

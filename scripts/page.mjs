@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Marked } from 'marked';
 
-const REPOSITORY = 'https://github.com/loktar00/bird-ui';
+const REPOSITORY = 'https://github.com/loktar00/bird-ui',
+  WEBSITE = 'https://loktar00.github.io/bird-ui/';
 export const CONTROLS = [
   'toggle',
   'checkbox',
@@ -101,6 +102,7 @@ export async function renderPages(root, version) {
   const parts = {
     version,
     repository: REPOSITORY,
+    website: WEBSITE,
     start: start.html,
     controls: controls.map(s => s.html).join('\n'),
     guides: guides.map(s => s.html).join('\n'),
@@ -118,7 +120,19 @@ export async function renderPages(root, version) {
     return fill(await read('website', file));
   };
   return {
-    'index.html': await page('page.html', { home: '', here: '' }),
-    'controls.html': await page('controls.html', { home: 'index.html', here: ' aria-current="page"' }),
+    'index.html': await page('page.html', {
+      home: '',
+      here: '',
+      address: WEBSITE,
+      title: 'Bird UI: form controls operated by birds',
+      description: 'Bird UI is a small open-source kit of native form controls operated by flocks of tiny 3D birds.',
+    }),
+    'controls.html': await page('controls.html', {
+      home: 'index.html',
+      here: ' aria-current="page"',
+      address: WEBSITE + 'controls.html',
+      title: 'All controls: Bird UI',
+      description: 'Every control of Bird UI on one page, live.',
+    }),
   };
 }

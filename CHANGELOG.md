@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Nests and ceramic no longer disappear when the browser loses its graphics memory, for example after a phone showed another app. They are kept in main memory now.
+- Fixed: black boxes in place of nests and ceramic, seen in Brave on Android. The pictures of the controls now stay when the browser loses its graphics memory.
+- The website has a picture and a description for link previews.
 - Less memory on phones: a slightly smaller canvas for the birds, and only the pictures of the current theme are kept.
 
 ## 0.1.0
