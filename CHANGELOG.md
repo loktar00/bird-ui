@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Nests and ceramic no longer disappear when the browser loses its graphics memory, for example after a phone showed another app. They are kept in main memory now.
+- Less memory on phones: a slightly smaller canvas for the birds, and only the pictures of the current theme are kept.
+
 ## 0.1.0
 
 First version.

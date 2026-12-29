@@ -17,6 +17,9 @@ import { MAX_BIRDS, MAX_BITS, MAX_GRAINS, ease } from './flock.js';
 
 /* ---- 4. The stage: one transparent canvas laid over the page ---- */
 
+// Phones and tablets: a finger on the screen and little graphics memory.
+const coarse = () => matchMedia('(pointer: coarse)').matches;
+
 class Stage {
   constructor(flock) {
     this.flock = flock;
@@ -252,7 +255,8 @@ class Stage {
     this.canvas.style.display = '';
     const width = this.pageWidth,
       height = Math.min(window.innerHeight + this.margin * 2, this.pageHeight),
-      dpr = window.devicePixelRatio || 1;
+      // Finer than this no eye can tell on a phone, but the canvas would take twice the graphics memory.
+      dpr = Math.min(window.devicePixelRatio || 1, coarse() ? 2.5 : Infinity);
     if (width !== this.width || height !== this.height || dpr !== this.dpr) {
       this.width = width;
       this.height = height;
@@ -423,4 +427,4 @@ class Stage {
   }
 }
 
-export { Stage };
+export { Stage, coarse };

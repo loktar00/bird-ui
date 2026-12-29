@@ -255,6 +255,130 @@ test('a strict Content-Security-Policy: nests are painted without threads, and w
   }
 });
 
+// A picture of the nests alone, without the birds, which never stand quite still.
+const nests = async page => {
+  await page.waitForFunction(() => !BirdUI.jobs.length);
+  await page.addStyleTag({ content: '.bird-canvas { visibility: hidden }' });
+  await page.waitForTimeout(900);
+  return page.screenshot({ clip: { x: 0, y: 240, width: 1000, height: 300 } });
+};
+test('nests stay when the browser loses its graphics memory, as phones do in the background', async () => {
+  for (const style of ['nest', 'clean']) {
+    const page = await open('/form.html', { html: form.replace('start()', `start({ style: '${style}' })`) }),
+      before = await nests(page);
+    const browser = await page.context().browser().newBrowserCDPSession();
+    await browser.send('Browser.crashGpuProcess').catch(() => {});
+    await page.waitForTimeout(2500);
+    assert.ok(before.equals(await nests(page)), style + ' looks different');
+    await page.waitForFunction(() => !BirdUI.stage.lost);
+    await page.context().close();
+  }
+});
+
+// Brave and others change what a page reads from a canvas, Tor Browser and LibreWolf return a blank one.
+const guarded = kind => `(() => {
+  const spoil = d => { for (let i = 0; i < d.length; i++) d[i] = ${kind === 'noise' ? 'd[i] ^ (Math.random() * 4)' : '255'}; return d; };
+  for (const C of [globalThis.CanvasRenderingContext2D, globalThis.OffscreenCanvasRenderingContext2D]) if (C) {
+    const read = C.prototype.getImageData;
+    C.prototype.getImageData = function (...a) { const image = read.apply(this, a); spoil(image.data); return image; };
+  }
+  if (globalThis.HTMLCanvasElement) {
+    HTMLCanvasElement.prototype.toDataURL = () => 'data:,';
+    HTMLCanvasElement.prototype.toBlob = done => done(null);
+  }
+  if (globalThis.OffscreenCanvas) OffscreenCanvas.prototype.convertToBlob = async () => new Blob([]);
+  if (globalThis.WebGL2RenderingContext) WebGL2RenderingContext.prototype.readPixels = (...a) => spoil(a[6]);
+})();`;
+test('nests look the same where the browser protects canvases from being read', async () => {
+  const shot = async before => {
+    const page = await open('/form.html', { html: form, before }),
+      picture = await nests(page);
+    assert.ok(await page.evaluate(() => BirdUI.helpers.length > 0));
+    assert.deepEqual(page.wrong, []);
+    await page.context().close();
+    return picture;
+  };
+  const plain = await shot();
+  for (const kind of ['noise', 'blank']) {
+    const guard = guarded(kind); // in the page and in the background threads
+    const picture = await shot(
+      `${guard} { const Plain = Blob; window.Blob = class extends Plain { constructor(parts, o) { super(/javascript/.test(o?.type) ? [${JSON.stringify(guard)}, ...parts] : parts, o); } }; }`,
+    );
+    assert.ok(plain.equals(picture), kind + ' got into the picture');
+  }
+});
+
+// One finger on every kind of control of the page with all controls: where, what to read, and what it must say then.
+const touchAll = async page => {
+  const finger = await page.context().newCDPSession(page);
+  await page.evaluate(() => {
+    window.heard = [];
+    for (const type of ['confirm', 'dismiss', 'play']) document.addEventListener(type, () => heard.push(type), true);
+  });
+  const checked = '.checked',
+    value = '.value';
+  for (const [selector, x, y, read, wanted, hold = 40] of [
+    ['[aria-label="Notifications"]', 0.5, 0.5, checked, false],
+    ['[aria-label="Noon"]', 0.5, 0.5, checked, true],
+    ['[aria-label="Large nest"]', 0.5, 0.5, checked, true],
+    ['[aria-label="Rating"]', 0.9, 0.5, value, '5'],
+    ['[aria-label="Volume"]', 0.25, 0.5, value, v => +v > 8 && +v < 42],
+    ['[value="cardinals"]', 0.5, 0.5, checked, true],
+    ['.bird-step.is-more', 0.5, 0.5, null, () => page.evaluate(() => document.querySelector('[aria-label="Quantity"]').value === '6')],
+    ['[aria-label="Like"]', 0.5, 0.5, checked, false],
+    ['[value="day"]', 0.5, 0.5, checked, true],
+    ['[data-birds="hold"]', 0.5, 0.5, null, 'confirm', 1900],
+    ['[data-birds="card"]', 0.5, 0.6, null, 'dismiss'],
+    ['[data-birds="music"]', 0.1, 0.5, null, 'play'],
+  ]) {
+    const element = page.locator(selector).first();
+    await element.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(250);
+    const b = await element.boundingBox();
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width * x, y: b.y + b.height * y }] });
+    await page.waitForTimeout(hold);
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(700);
+    if (read) {
+      const now = await element.evaluate((e, read) => e[read.slice(1)], read);
+      assert.ok(typeof wanted === 'function' ? wanted(now) : now === wanted, `${selector} says ${now}`);
+    } else if (typeof wanted === 'function') assert.ok(await wanted(), selector);
+    else
+      await page
+        .waitForFunction(type => heard.includes(type), wanted, { timeout: 8000 })
+        .catch(() => assert.fail(selector + ' did not answer'));
+  }
+  await page.locator('input[type=password]').tap();
+  await page.keyboard.press('End');
+  await page.keyboard.type('7');
+  assert.equal(await page.locator('.bird-native-field').inputValue(), 'nest427');
+};
+test('on a phone: nothing scrolls sideways, little canvas memory, every control answers a finger', async () => {
+  for (const [width, height, deviceScaleFactor] of [
+    [390, 844, 3.5],
+    [360, 800, 3],
+  ])
+    for (const name of ['index', 'controls']) {
+      const page = await open(`/docs/${name}.html`, { viewport: { width, height }, deviceScaleFactor, isMobile: true, hasTouch: true });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways at ${width}`);
+      assert.ok(await page.evaluate(() => BirdUI.stage.canvas.width <= innerWidth * 2.5 + 1));
+      await page.evaluate(() => BirdUI.theme('crows'));
+      await page.waitForTimeout(3500);
+      await page.waitForFunction(() => !BirdUI.jobs.length);
+      await page.waitForTimeout(1200);
+      const spare = await page.evaluate(
+        () =>
+          BirdUI.controls
+            .flatMap(c => Object.values(c.layers || {}))
+            .filter(l => l.nest.slots[1 - l.nest.on].canvases.some(c => c.width && c.width !== 300)).length,
+      );
+      assert.equal(spare, 0, 'pictures of the last theme are still there');
+      if (name === 'controls') await touchAll(page);
+      assert.deepEqual(page.wrong, []);
+      await page.context().close();
+    }
+});
+
 test('the kit can be imported where there is no page', async () => {
   const { default: kit } = await import('bird-ui-kit');
   assert.equal(typeof kit.start, 'function');

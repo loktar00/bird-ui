@@ -3432,6 +3432,7 @@ function buildBirdGeometry(level) {
 }
 
 // src/stage.js
+var coarse = () => matchMedia("(pointer: coarse)").matches;
 var Stage = class {
   constructor(flock) {
     this.flock = flock;
@@ -3657,7 +3658,7 @@ var Stage = class {
     this.pageHeight = Math.max(root.scrollHeight, window.innerHeight);
     this.pageWidth = root.clientWidth;
     this.canvas.style.display = "";
-    const width = this.pageWidth, height = Math.min(window.innerHeight + this.margin * 2, this.pageHeight), dpr = window.devicePixelRatio || 1;
+    const width = this.pageWidth, height = Math.min(window.innerHeight + this.margin * 2, this.pageHeight), dpr = Math.min(window.devicePixelRatio || 1, coarse() ? 2.5 : Infinity);
     if (width !== this.width || height !== this.height || dpr !== this.dpr) {
       this.width = width;
       this.height = height;
@@ -3836,15 +3837,11 @@ function restore(records) {
 var enter = (el, value) => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, value);
 var filled = (shape, rim = 6, more) => ({ name: "bird-mark", pieces: [{ shape, rim, only: true, tint: "on", ...more }] });
 function hang(canvas, { canvas: sheet, bitmap, box: [x, y, w, h] }) {
-  if (bitmap) canvas.getContext("bitmaprenderer").transferFromImageBitmap(bitmap);
-  else {
-    const g = canvas.getContext("2d");
-    if (g) {
-      canvas.width = sheet.width;
-      canvas.height = sheet.height;
-      g.drawImage(sheet, 0, 0);
-    } else createImageBitmap(sheet).then((b) => canvas.getContext("bitmaprenderer").transferFromImageBitmap(b));
-  }
+  const picture = bitmap || sheet, g = canvas.getContext("2d", { willReadFrequently: true });
+  canvas.width = picture.width;
+  canvas.height = picture.height;
+  g.drawImage(picture, 0, 0);
+  bitmap?.close();
   Object.assign(canvas.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
 }
 var Control = class {
@@ -3988,6 +3985,13 @@ var Control = class {
           pictures.forEach((p, i) => hang(slot.canvases[i], p));
           slot.key = key;
           show(next);
+          clearTimeout(set.tidying);
+          if (coarse())
+            set.tidying = setTimeout(() => {
+              const last = set.slots[1 - set.on];
+              last.key = "";
+              for (const c of last.canvases) c.width = c.height = 0;
+            }, 1e3);
         }
       });
     }
@@ -5981,8 +5985,7 @@ var kit = {
   },
   hire() {
     this.helpers = [];
-    if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof ImageBitmapRenderingContext === "undefined")
-      return;
+    if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return;
     try {
       this.threadAddress = URL.createObjectURL(new Blob([THREAD()], { type: "text/javascript" }));
       for (let n = navigator.hardwareConcurrency > 5 ? 2 : 1; n > 0; n--) {

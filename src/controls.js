@@ -3,7 +3,7 @@ import { SEED_SIZE, STYLES, THEMES, clamp, mix, styleName, themeName } from './t
 import { BATH, BIT, COS_VIEW, SIN_VIEW, bathFloor } from './shaders.js';
 import { Flock, MAX_BITS, TAU, ease, follow, random } from './flock.js';
 import { SONG, THREAD, branch, circle, cup, groove, heart, listenTo, nest, outline, pack, paintOrder, roundRect } from './paint.js';
-import { Stage } from './stage.js';
+import { Stage, coarse } from './stage.js';
 
 /* ---- 6. The controls: native inputs, each with a nest or a branch for its birds ---- */
 
@@ -50,17 +50,15 @@ const enter = (el, value) => Object.getOwnPropertyDescriptor(HTMLInputElement.pr
 // The accent glaze in the recess of a clean control that is on.
 const filled = (shape, rim = 6, more) => ({ name: 'bird-mark', pieces: [{ shape, rim, only: true, tint: 'on', ...more }] });
 
-// Shows a finished picture. One from the background thread is handed over without copying it.
+// Shows a finished picture. The page keeps it in main memory, because whatever lies only in graphics memory is gone when the
+// browser loses that, as phones do in the background. It is copied, never read, so privacy protection has nothing to change.
 function hang(canvas, { canvas: sheet, bitmap, box: [x, y, w, h] }) {
-  if (bitmap) canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap);
-  else {
-    const g = canvas.getContext('2d');
-    if (g) {
-      canvas.width = sheet.width;
-      canvas.height = sheet.height;
-      g.drawImage(sheet, 0, 0);
-    } else createImageBitmap(sheet).then(b => canvas.getContext('bitmaprenderer').transferFromImageBitmap(b));
-  }
+  const picture = bitmap || sheet,
+    g = canvas.getContext('2d', { willReadFrequently: true });
+  canvas.width = picture.width;
+  canvas.height = picture.height;
+  g.drawImage(picture, 0, 0);
+  bitmap?.close();
   Object.assign(canvas.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
 }
 
@@ -225,6 +223,14 @@ class Control {
           pictures.forEach((p, i) => hang(slot.canvases[i], p));
           slot.key = key;
           show(next);
+          // A phone has little memory: once the new picture has faded in, the one of the last theme goes.
+          clearTimeout(set.tidying);
+          if (coarse())
+            set.tidying = setTimeout(() => {
+              const last = set.slots[1 - set.on];
+              last.key = '';
+              for (const c of last.canvases) c.width = c.height = 0;
+            }, 1000);
         },
       });
     }
@@ -2419,8 +2425,7 @@ const kit = {
   },
   hire() {
     this.helpers = [];
-    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof ImageBitmapRenderingContext === 'undefined')
-      return;
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return;
     try {
       this.threadAddress = URL.createObjectURL(new Blob([THREAD()], { type: 'text/javascript' }));
       for (let n = navigator.hardwareConcurrency > 5 ? 2 : 1; n > 0; n--) {
