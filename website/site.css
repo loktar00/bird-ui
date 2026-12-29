@@ -416,6 +416,7 @@ pre code {
   cursor: pointer;
 }
 .table {
+  margin: 0 0 20px;
   overflow-x: auto;
 }
 table {

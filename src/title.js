@@ -3,7 +3,7 @@
 import { SEED_SIZE, clamp, mix } from './themes.js';
 import { BIT, SIN_VIEW } from './shaders.js';
 import { MAX_GRAINS, TAU, ease, random } from './flock.js';
-import { Control, jitter } from './controls.js';
+import { Control, jitter, make } from './controls.js';
 
 // Capital letters as single strokes on a field 100 units high: width, then one path for each stroke.
 const LETTERS = {
@@ -100,13 +100,25 @@ class Title extends Control {
     super.retire();
   }
 
+  // In small letters the birds are smaller too, or they would fill the holes of the letters.
+  get shrink() {
+    return clamp((this.kx * 66) / (this.kit.flock.theme.room * 5.5), 0.42, 1);
+  }
+  get unit() {
+    return super.unit * this.shrink;
+  }
+  settle(spots, options) {
+    super.settle(spots, options);
+    for (const b of this.birds) b.scale = b.info.pixels * b.sizeFactor * this.shrink;
+  }
+
   // As large as the space allows. Narrow pages get one word per line, and taller letters.
   fit() {
     const room = Math.max(240, this.host.parentNode.clientWidth),
       words = this.text.split(/\s+/),
       lines = room < 760 ? words : [words.join(' ')],
       widths = lines.map(line => this.measureLine(line)),
-      margin = room < 760 ? 34 : 60,
+      margin = room < 760 ? 58 : 60,
       most = (+this.el.dataset.height || 300) / 100;
     this.kx = Math.min((room - margin) / Math.max(...widths), most);
     this.ky = Math.min(this.kx * (room < 760 ? 1.45 : 1), most);
@@ -147,7 +159,7 @@ class Title extends Control {
     this.size();
     const share = this.places ? this.invited / Math.max(this.places.length, 1) : 0;
     const unit = this.unit,
-      pace = this.gap(0.47),
+      pace = this.gap(this.kit.flock.theme.room > 28 ? 0.42 : 0.47),
       aside = Math.min(unit * 0.38, this.kx * 7),
       least = pace * 0.8,
       places = [];
@@ -160,6 +172,11 @@ class Title extends Control {
         places.push(this.spot(`${letter}.${stroke}.${i}`, x, y, { reach: 60 }));
       }),
     );
+    // Moonlight on the ground, so that black birds stand out on a dark page. It is only visible in such themes.
+    let strokes = '';
+    this.eachStroke((d, x, y) => (strokes += `<path d="${d}" transform="translate(${x},${y})scale(${this.kx},${this.ky})"/>`));
+    this.light ??= this.host.insertBefore(make('span', 'bird-title-light'), this.el);
+    this.light.innerHTML = `<svg width="${this.width}" height="${this.height}" aria-hidden="true" stroke-width="${clamp(this.kx * 14, 14, 44)}">${strokes}</svg>`;
     // They come in from one end of the word to the other, but not in a strict line.
     places.forEach((s, i) => (s.turn = s.x + jitter(i * 3 + 1) * this.width * 0.16));
     this.places = places.sort((a, b) => a.turn - b.turn);

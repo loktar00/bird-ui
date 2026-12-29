@@ -7,6 +7,8 @@ const REPOSITORY = 'https://github.com/loktar00/bird-ui';
 export const CONTROLS = ['toggle', 'checkbox', 'radio', 'slider', 'segmented-choice', 'hold-button', 'password', 'stepper', 'rating', 'like', 'loading', 'music-player', 'notification-card', 'theme-picker'];
 export const GUIDES = ['themes', 'styles', 'shy-birds', 'seed-title', 'accessibility', 'performance', 'react', 'vue', 'removing'];
 
+// The examples on the page have ids of their own, such as "password".
+const idOf = name => (CONTROLS.includes(name) ? 'control-' + name : name);
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // A few colors are enough. The text of the code stays exactly as it is.
@@ -54,12 +56,12 @@ function section(name, source, folder) {
       // Links between the Markdown files become links within the page.
       link({ href, tokens }) {
         const inside = href.match(/([\w-]+)\.md$/);
-        return `<a href="${inside ? '#' + inside[1] : href}">${this.parser.parseInline(tokens)}</a>`;
+        return `<a href="${inside ? '#' + idOf(inside[1]) : href}">${this.parser.parseInline(tokens)}</a>`;
       },
     },
   });
   const html = marked.parse(source).replace('<!--live-->', () => `<div class="stage">${live}</div>`);
-  return { title, script, html: `<section class="doc ${folder}" id="${name}">\n${html}</section>\n` };
+  return { title, script, html: `<section class="doc ${folder}" id="${idOf(name)}" data-file="${folder === 'control' ? 'controls/' : ''}${name}">\n${html}</section>\n` };
 }
 
 export async function renderPage(root, version) {
@@ -69,7 +71,7 @@ export async function renderPage(root, version) {
   const [start] = await load(['getting-started'], 'guide'),
     controls = await load(CONTROLS, 'control'),
     guides = await load(GUIDES, 'guide');
-  const links = list => list.map(s => `<li><a href="#${s.name}">${s.title}</a></li>`).join('');
+  const links = list => list.map(s => `<li><a href="#${idOf(s.name)}">${s.title}</a></li>`).join('');
   const parts = {
     version,
     repository: REPOSITORY,

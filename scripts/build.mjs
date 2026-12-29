@@ -36,5 +36,5 @@ await writeFile(at('docs/index.html'), await renderPage(root, version));
 await writeFile(at('docs/.nojekyll'), '');
 await copyFile(at('dist/bird-ui.js'), at('docs/site/bird-ui.js'));
 for (const name of ['site.css', 'site.js']) await copyFile(at('website', name), at('docs/site', name));
-for (const name of await readdir(at('website/assets'))) await copyFile(at('website/assets', name), at('docs/site', name));
+for (const name of await readdir(at('website/assets'))) await copyFile(at('website/assets', name), at('docs', name === 'song.mp3' ? '' : 'site', name));
 console.log('Built dist/ and docs/');

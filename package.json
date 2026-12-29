@@ -2,10 +2,35 @@
   "name": "bird-ui-kit",
   "version": "0.1.0",
   "description": "Web form controls operated by flocks of tiny 3D birds.",
+  "private": true,
   "type": "module",
   "license": "MIT",
   "author": "Loktar",
-  "private": true,
+  "keywords": [
+    "forms",
+    "controls",
+    "ui",
+    "three.js",
+    "webgl",
+    "birds"
+  ],
+  "exports": {
+    ".": "./dist/bird-ui.module.js",
+    "./bird-ui.js": "./dist/bird-ui.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "THIRD-PARTY.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test --test-concurrency=1 tests/*.test.mjs"
+  },
+  "peerDependencies": {
+    "three": ">=0.158.0"
+  },
   "devDependencies": {
     "esbuild": "0.28.2",
     "marked": "18.4.5",
@@ -15,8 +40,5 @@
     "react-dom": "19.3.1",
     "three": "0.158.0",
     "vue": "3.5.48"
-  },
-  "scripts": {
-    "build": "node scripts/build.mjs"
   }
 }

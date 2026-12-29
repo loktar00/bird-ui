@@ -43,6 +43,9 @@ function restore(records) {
   }
 }
 
+// Sets a value as the browser itself would. Frameworks that watch the property of the element still notice the change.
+const enter = (el, value) => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, value);
+
 class Control {
   constructor(kit, el, width, height) {
     this.kit = kit;
@@ -495,7 +498,7 @@ class Slider extends Control {
           max = el.max === '' ? 100 : +el.max,
           t = clamp((e.clientX - r.left - m) / (r.width - 2 * m), 0, 1),
           old = el.value;
-        el.value = min + t * (max - min);
+        enter(el, min + t * (max - min));
         if (el.value !== old) fire(el, 'input');
       };
     this.on(el, 'pointerdown', e => {
@@ -809,7 +812,7 @@ class Stepper extends Control {
       place(b, x, 60, 44, 44);
       b.addEventListener('click', () => {
         const old = el.value;
-        if (old === '') el.value = el.min || 0;
+        if (old === '') enter(el, el.min || 0);
         way > 0 ? el.stepUp() : el.stepDown();
         if (el.value !== old) {
           fire(el, 'input');
@@ -866,7 +869,7 @@ class Rating extends Control {
       },
       set = v => {
         if (+el.value === v) return;
-        el.value = v;
+        enter(el, v);
         fire(el, 'input');
       };
     this.on(el, 'pointerdown', e => {
@@ -2053,7 +2056,8 @@ const kit = {
   quality: 3,
   thrift: 1,
   lively: false, // quality: 3 full, 2 simpler shadows and slightly smaller flocks, 1 the least
-  start({ theme = 'songbirds', style = 'nest', shy = true, root = document } = {}) {
+  start(options = {}) {
+    const { theme = 'songbirds', style = 'nest', shy = true, root = document } = options;
     if (!this.flock) {
       this.sheet = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: KIT_CSS }));
       const flock = (this.flock = new Flock()),
@@ -2123,9 +2127,10 @@ const kit = {
         this.stage.build();
       });
     } else {
-      if (theme !== this.wanted) this.theme(theme);
-      this.style(style);
-      this.flock.shy = !!shy;
+      // Already running: only change what was asked for.
+      if (options.theme !== undefined) this.theme(theme);
+      if (options.style !== undefined) this.style(style);
+      if (options.shy !== undefined) this.shy(shy);
     }
     this.refresh(root);
     return this;

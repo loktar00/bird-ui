@@ -26,6 +26,13 @@ const MANNERS = {
 };
 const mannerOf = kind => (kind in MANNERS ? MANNERS[kind] : MANNER);
 
+function distanceToWay(x, y, ax, ay, bx, by) {
+  const dx = bx - ax,
+    dy = by - ay,
+    t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return Math.hypot(x - ax - dx * t, y - ay - dy * t);
+}
+
 const shyness = {
   // Follows the mouse. Fingers and pens are not feared: there is nothing to see before they touch.
   watch(signal) {
@@ -62,8 +69,10 @@ const shyness = {
   watchPointer(dt) {
     const p = this.pointer,
       now = this.time,
-      since = now - p.stirred;
-    if (since > RESTS_AFTER) p.tame ??= [p.lastX, p.lastY];
+      since = now - p.stirred,
+      [fromX, fromY] = p.seen ?? [p.x, p.y]; // where the mouse was in the last step: a quick one passes many birds at once
+    p.seen = [p.x, p.y];
+    if (since > RESTS_AFTER) p.tame ??= [p.lastX ?? -1e4, p.lastY ?? -1e4];
     else if (p.tame && Math.hypot(p.lastX - p.tame[0], p.lastY - p.tame[1]) > SAME_PLACE) p.tame = null;
     const feared = this.shy && !this.reduced && p.mouse && !p.tame && since < RESTS_AFTER,
       startling = feared && !p.pressed && since < 0.12;
@@ -81,7 +90,7 @@ const shyness = {
       }
       if (!startling || !c.visible || b.mode !== 'perch' || !c.manner || c.el.dataset.shy === 'false') continue;
       const [x, y] = this.onScreen(b),
-        d = Math.hypot(x - p.x, y - p.y),
+        d = distanceToWay(x, y, fromX, fromY, p.x, p.y),
         m = c.manner;
       if (d > m.radius * 1.3) continue;
       if (b.spot.doze || b.spot.gray || b.spot.tuck) {

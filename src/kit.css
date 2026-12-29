@@ -711,3 +711,20 @@
   font-size: clamp(60px, 12vw, 200px);
   text-align: center;
 }
+.bird-title-light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: blur(7px);
+  transition: opacity 0.6s;
+}
+.bird-title-light path {
+  fill: none;
+  stroke: rgb(var(--bird-floor));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+[data-bird-theme='crows'] .bird-title-light {
+  opacity: 0.62;
+}
