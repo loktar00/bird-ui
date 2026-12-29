@@ -217,7 +217,7 @@ class Control {
           off,
           width: layer.width,
           height: layer.height,
-          scale: clamp(Math.ceil(window.devicePixelRatio || 1), 2, 3),
+          scale: clamp(Math.ceil((window.devicePixelRatio || 1) * this.kit.scale), 2, 3),
         }),
         done: pictures => {
           pictures.forEach((p, i) => hang(slot.canvases[i], p));
@@ -313,12 +313,24 @@ class Control {
     this.spots = spots;
     this.kit.flock.settle(this, spots, options);
   }
+  /* Everything in a control and all birds are measured in pixels of the kit. BirdUI.size() says how large those are on the page:
+     the browser zooms the elements by it, and places on the page are divided by it. */
   measure() {
-    const r = this.host.getBoundingClientRect();
-    this.nx = r.left + window.scrollX;
-    this.ny = r.top + window.scrollY;
+    const r = this.host.getBoundingClientRect(),
+      { scale, reported } = this.kit;
+    this.nx = r.left / reported + window.scrollX / scale;
+    this.ny = r.top / reported + window.scrollY / scale;
     this.shown = r.width > 0 && r.height > 0;
-    this.hostWidth = r.width;
+    this.hostWidth = r.width / reported;
+  }
+  // The width of the element around the control.
+  get space() {
+    return this.host.parentNode.clientWidth / this.kit.scale;
+  }
+  // Where a finger or a mouse is, counted from the left edge of the control or of an element in it.
+  across(e, el = this.host) {
+    const r = el.getBoundingClientRect();
+    return [e.clientX / this.kit.scale - r.left / this.kit.reported, r.width / this.kit.reported];
   }
   move() {
     const dx = this.nx - this.x,
@@ -521,7 +533,7 @@ class Radio extends Control {
 
 class Slider extends Control {
   constructor(kit, el) {
-    super(kit, el, Math.round(Math.max(220, el.parentNode.clientWidth)), 68);
+    super(kit, el, Math.round(Math.max(220, el.parentNode.clientWidth / kit.scale)), 68);
     this.fluid = true;
     this.size();
     this.reading = make('output', 'bird-text', this.host);
@@ -575,11 +587,11 @@ class Slider extends Control {
   drag() {
     const el = this.el,
       set = e => {
-        const r = this.host.getBoundingClientRect(),
+        const [x, width] = this.across(e),
           m = this.height / 2,
           min = +el.min || 0,
           max = el.max === '' ? 100 : +el.max,
-          t = clamp((e.clientX - r.left - m) / (r.width - 2 * m), 0, 1),
+          t = clamp((x - m) / (width - 2 * m), 0, 1),
           old = el.value;
         enter(el, min + t * (max - min));
         if (el.value !== old) fire(el, 'input');
@@ -709,7 +721,7 @@ class Segment extends Control {
   }
   fit() {
     const n = this.radios.length;
-    this.part = Math.floor(clamp((this.host.parentNode.clientWidth - 36 || 400) / n, 76, +this.el.dataset.part || 134));
+    this.part = Math.floor(clamp((this.space - 36 || 400) / n, 76, +this.el.dataset.part || 134));
     return this.part * n + 12;
   }
   get pill() {
@@ -790,10 +802,7 @@ class Password extends Control {
     this.ids = [];
     this.nextId = 0;
     this.text = '';
-    const index = e => {
-      const r = this.host.getBoundingClientRect();
-      return clamp(Math.round((e.clientX - r.left - this.left) / this.pitch), 0, el.value.length);
-    };
+    const index = e => clamp(Math.round((this.across(e)[0] - this.left) / this.pitch), 0, el.value.length);
     this.on(el, 'pointerdown', e => {
       if (e.button || el.disabled || this.open) return;
       e.preventDefault();
@@ -814,7 +823,7 @@ class Password extends Control {
     this.on(el, 'dblclick', () => el.select());
   }
   fit() {
-    return Math.round(clamp(this.host.parentNode.clientWidth - 24 || 320, 200, 320));
+    return Math.round(clamp(this.space - 24 || 320, 200, 320));
   }
   // Text stands on a branch as it would on the line of a form.
   reshape() {
@@ -958,10 +967,7 @@ class Rating extends Control {
     this.width = this.fit();
     this.size();
     this.reshape();
-    const at = e => {
-        const r = this.host.getBoundingClientRect();
-        return clamp(Math.ceil((e.clientX - r.left) / this.pitch), 1, 5);
-      },
+    const at = e => clamp(Math.ceil(this.across(e)[0] / this.pitch), 1, 5),
       set = v => {
         if (+el.value === v) return;
         enter(el, v);
@@ -988,7 +994,7 @@ class Rating extends Control {
     this.on(el, 'pointercancel', end);
   }
   fit() {
-    this.pitch = Math.floor(clamp((this.host.parentNode.clientWidth - 24 || 360) / 5, 48, 63));
+    this.pitch = Math.floor(clamp((this.space - 24 || 360) / 5, 48, 63));
     return this.pitch * 5;
   }
   round(i, theme) {
@@ -1299,8 +1305,8 @@ class Music extends Control {
     this.on(el, 'click', () => (this.playing ? this.pause() : this.play()));
     const seek = this.seek,
       to = e => {
-        const r = seek.getBoundingClientRect();
-        this.jump(clamp((e.clientX - r.left - 8) / (r.width - 16), 0, 1) * this.duration);
+        const [x, width] = this.across(e, seek);
+        this.jump(clamp((x - 8) / (width - 16), 0, 1) * this.duration);
       };
     seek.addEventListener('pointerdown', e => {
       if (e.button || !this.duration) return;
@@ -1331,7 +1337,7 @@ class Music extends Control {
     });
   }
   fit() {
-    return Math.round(clamp(this.host.parentNode.clientWidth - 24 || 344, 240, 344));
+    return Math.round(clamp(this.space - 24 || 344, 240, 344));
   }
   retire() {
     this.audio?.pause();
@@ -1653,8 +1659,8 @@ class Carried extends Control {
       t = `translate(${p.x.toFixed(2)}px,${(-p.h * COS_VIEW).toFixed(2)}px) rotate(${p.tilt.toFixed(4)}rad) scale(${(1 + p.h * 0.0004).toFixed(4)})`,
       key = t + p.alpha;
     if (this.up) {
-      this.face.style.left = this.x + this.fx - window.scrollX + 'px';
-      this.face.style.top = this.y + this.fy - window.scrollY + 'px';
+      this.face.style.left = this.x + this.fx - this.kit.flock.view.left + 'px';
+      this.face.style.top = this.y + this.fy - this.kit.flock.view.top + 'px';
     }
     if (key !== this.drawn) {
       this.drawn = key;
@@ -1667,7 +1673,7 @@ class Carried extends Control {
   }
   // Height at which the face is above the top edge of the window.
   get outOfSight() {
-    return (Math.max(0, this.y - window.scrollY) + this.height + 90) / COS_VIEW;
+    return (Math.max(0, this.y - this.kit.flock.view.top) + this.height + 90) / COS_VIEW;
   }
 }
 
@@ -1829,17 +1835,19 @@ class Card extends Carried {
     this.write();
     this.on(el, 'pointerdown', e => {
       if (e.button || el.disabled || this.phase !== 'home') return;
-      this.grab = { x: e.clientX, id: e.pointerId, speed: 0, last: e.clientX, at: e.timeStamp };
+      const x = e.clientX / kit.scale;
+      this.grab = { x, id: e.pointerId, speed: 0, last: x, at: e.timeStamp };
       el.setPointerCapture(e.pointerId);
     });
     this.on(el, 'pointermove', e => {
       const g = this.grab;
       if (!g || g.id !== e.pointerId) return;
-      const dt = Math.max(e.timeStamp - g.at, 1);
-      g.speed = mix(g.speed, (e.clientX - g.last) / dt, 0.4);
-      g.last = e.clientX;
+      const x = e.clientX / kit.scale,
+        dt = Math.max(e.timeStamp - g.at, 1);
+      g.speed = mix(g.speed, (x - g.last) / dt, 0.4);
+      g.last = x;
       g.at = e.timeStamp;
-      this.pull = e.clientX - g.x;
+      this.pull = x - g.x;
       if (Math.abs(this.pull) > 5) this.swiped = true;
     });
     const end = e => {
@@ -1870,7 +1878,7 @@ class Card extends Carried {
     this.pull = 0;
   }
   fit() {
-    return Math.round(clamp(this.host.parentNode.clientWidth - 24 || 344, 240, 344));
+    return Math.round(clamp(this.space - 24 || 344, 240, 344));
   }
   // A card tied to a branch. The birds sit on the branch and carry both.
   reshape() {
@@ -1932,9 +1940,9 @@ class Card extends Carried {
   update(dt) {
     super.update(dt);
     const p = this.pose,
-      still = this.kit.flock.reduced;
+      { view, reduced: still } = this.kit.flock;
     this.clock += dt;
-    const run = (this.way > 0 ? window.innerWidth - (this.x - window.scrollX) : this.x - window.scrollX + this.width) + 80;
+    const run = (this.way > 0 ? view.width - (this.x - view.left) : this.x - view.left + this.width) + 80;
     if (this.phase === 'home') {
       if (!still) {
         p.x = this.grab ? this.pull : follow(p.x, 0, 16, dt);
@@ -2028,7 +2036,7 @@ class Flocks extends Control {
   }
   fit() {
     const n = this.radios.length,
-      room = this.host.parentNode.clientWidth - 24 || 640;
+      room = this.space - 24 || 640;
     this.across = clamp(Math.floor(room / 96), 2, n);
     if (this.across < n) this.across = Math.ceil(n / Math.ceil(n / this.across));
     this.part = Math.floor(clamp(room / this.across, 84, 122));
@@ -2200,10 +2208,12 @@ const kit = {
   styleName: 'nest',
   styles: STYLES,
   quality: 3,
+  scale: 1, // the size of the controls, and what getBoundingClientRect makes of it: older browsers leave a zoom out
+  reported: 1,
   thrift: 1,
   lively: false, // quality: 3 full, 2 simpler shadows and slightly smaller flocks, 1 the least
   start(options = {}) {
-    const { theme = 'songbirds', style = 'nest', shy = true, root = document } = options;
+    const { theme = 'songbirds', style = 'nest', shy = true, size = 'auto', root = document } = options;
     if (!this.flock) {
       this.addSheet();
       this.hire();
@@ -2222,6 +2232,8 @@ const kit = {
         },
         { signal },
       );
+      this.narrow = matchMedia('(max-width: 480px)');
+      this.narrow.addEventListener('change', () => this.size(this.wantedSize), { signal });
       const seen = () => {
         this.lastTouch = this.flock.time;
       };
@@ -2247,6 +2259,7 @@ const kit = {
       this.wanted = theme;
       this.styleName = document.documentElement.dataset.birdStyle = styleName(style);
       this.dressPage(this.resolve(theme));
+      this.size(size);
 
       const remeasure = () => {
         this.dirty = this.refit = true;
@@ -2278,6 +2291,7 @@ const kit = {
       if (options.theme !== undefined) this.theme(theme);
       if (options.style !== undefined) this.style(style);
       if (options.shy !== undefined) this.shy(shy);
+      if (options.size !== undefined) this.size(size);
     }
     this.refresh(root);
     return this;
@@ -2305,6 +2319,8 @@ const kit = {
       stage: null,
       drawn: false,
       quality: 3,
+      scale: 1,
+      reported: 1,
       thrift: 1,
       lively: false,
       judged: 0,
@@ -2329,6 +2345,30 @@ const kit = {
   shy(on) {
     if (on === undefined) return !!this.flock?.shy;
     if (this.flock) this.flock.shy = !!on;
+    return this;
+  },
+  /* How large everything is: 1 is the size the kit was drawn for. 'auto' makes it smaller on narrow screens. Text keeps its size
+     and what a finger has to hit stays large enough. */
+  size(value) {
+    if (value === undefined) return this.scale;
+    if (!this.flock) return this;
+    this.wantedSize = value;
+    let scale = value === 'auto' ? (this.narrow.matches ? 0.82 : 1) : clamp(+value || 1, 0.6, 1.5);
+    if (!CSS.supports('zoom', '0.5')) scale = 1;
+    if (scale === this.scale) return this;
+    this.scale = scale;
+    const set = document.documentElement.style;
+    for (const [name, length] of [
+      ['size', scale],
+      ['least-text', scale < 1 ? 16 / scale + 'px' : ''],
+      ['least-touch', scale < 1 ? 44 / scale + 'px' : ''],
+    ])
+      set.setProperty('--bird-' + name, length);
+    const probe = make('span', 'bird-ui', document.body);
+    probe.style.cssText = 'position:absolute;width:100px;height:1px;margin:0';
+    this.reported = probe.getBoundingClientRect().width / 100;
+    probe.remove();
+    this.dirty = this.refit = this.flock.changed = true;
     return this;
   },
   refresh(root = document) {
@@ -2541,11 +2581,18 @@ const kit = {
     }
     this.dirty = false;
     flock.reduced = this.calm.matches;
-    Object.assign(flock.view, { left: window.scrollX, top: window.scrollY, width: window.innerWidth, height: window.innerHeight });
+    const { scale } = this;
+    Object.assign(flock.view, {
+      left: window.scrollX / scale,
+      top: window.scrollY / scale,
+      width: window.innerWidth / scale,
+      height: window.innerHeight / scale,
+      scale,
+    });
     const p = flock.pointer;
     if (p.cx !== undefined) {
-      p.x = p.cx + window.scrollX;
-      p.y = p.cy + window.scrollY;
+      p.x = (p.cx + window.scrollX) / scale;
+      p.y = (p.cy + window.scrollY) / scale;
     }
     for (const c of this.controls) c.move();
     this.refit = false;

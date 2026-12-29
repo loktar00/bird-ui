@@ -322,7 +322,7 @@ const touchAll = async page => {
     ['[aria-label="Noon"]', 0.5, 0.5, checked, true],
     ['[aria-label="Large nest"]', 0.5, 0.5, checked, true],
     ['[aria-label="Rating"]', 0.9, 0.5, value, '5'],
-    ['[aria-label="Volume"]', 0.25, 0.5, value, v => +v > 8 && +v < 42],
+    ['[aria-label="Volume"]', 0.25, 0.5, value, v => +v > 14 && +v < 26],
     ['[value="cardinals"]', 0.5, 0.5, checked, true],
     ['.bird-step.is-more', 0.5, 0.5, null, () => page.evaluate(() => document.querySelector('[aria-label="Quantity"]').value === '6')],
     ['[aria-label="Like"]', 0.5, 0.5, checked, false],
@@ -377,6 +377,70 @@ test('on a phone: nothing scrolls sideways, little canvas memory, every control 
       assert.deepEqual(page.wrong, []);
       await page.context().close();
     }
+});
+
+test('size: smaller on phones, as wanted on request, and always 44 pixels for a finger', async () => {
+  const widthOf = (page, id) => page.evaluate(id => document.getElementById(id).closest('.bird-ui').getBoundingClientRect().width, id),
+    near = (a, b) => assert.ok(Math.abs(a - b) < 0.6, `${a} is not ${b}`);
+  const desk = await open('/form.html', { html: form });
+  await settled(desk);
+  assert.equal(await desk.evaluate(() => BirdUI.size()), 1);
+  near(await widthOf(desk, 'on'), 146);
+  await desk.evaluate(() => BirdUI.size(0.7));
+  await settled(desk);
+  near(await widthOf(desk, 'on'), 146 * 0.7);
+  // The birds stand inside the smaller control, seen in pixels of the page.
+  assert.ok(
+    await desk.evaluate(() => {
+      const c = BirdUI.controls.find(c => c.el.id === 'on'),
+        r = c.host.getBoundingClientRect(),
+        k = BirdUI.size();
+      return c.birds.length > 3 && c.birds.every(b => b.x * k > r.left + r.width / 2 && b.x * k < r.right + 4);
+    }),
+  );
+  await desk.mouse.click(...(await middle(desk, '#on')).slice(0, 2));
+  assert.equal(await desk.locator('#on').isChecked(), false);
+  assert.deepEqual(desk.wrong, []);
+
+  const page = await open('/docs/controls.html', { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
+  assert.equal(await page.evaluate(() => BirdUI.size()), 0.82);
+  const missed = await page.evaluate(() => {
+    const out = [];
+    for (const e of document.querySelectorAll('.live input:not([type=number], :disabled), .live button:not(:disabled)')) {
+      e.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const r = e.getBoundingClientRect(),
+        x = e.dataset.birds === 'music' ? r.left + 30 * BirdUI.size() : r.left + r.width / 2, // the rest of it is the position in the song
+        y = r.top + r.height / 2;
+      if (!r.width) continue;
+      for (const [dx, dy] of [
+        [-21.5, 0],
+        [21.5, 0],
+        [0, -21.5],
+        [0, 21.5],
+      ]) {
+        const hit = document.elementFromPoint(x + dx, y + dy);
+        if (hit !== e && !e.contains(hit)) out.push([e.getAttribute('aria-label') || e.className, dx, dy]);
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(missed, []);
+
+  // The menu of the website.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  const menu = page.getByRole('button', { name: 'Menu' }),
+    links = page.locator('#sections a');
+  assert.equal(await links.first().isVisible(), false);
+  await menu.tap();
+  assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual(await links.allTextContents(), ['All controls', 'Start', 'Controls', 'Guides', 'GitHub']);
+  for (const link of await links.all()) assert.ok((await link.boundingBox()).height >= 44);
+  await page.keyboard.press('Escape');
+  assert.equal(await links.first().isVisible(), false);
+  await menu.tap();
+  await links.nth(3).tap();
+  await page.waitForURL(/index\.html#guides$/);
+  assert.deepEqual(page.wrong, []);
 });
 
 test('the kit can be imported where there is no page', async () => {

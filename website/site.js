@@ -36,6 +36,19 @@ const { theme = 'songbirds', style = 'nest' } = memory.read();
 BirdUI.start({ theme, style });
 showChoice();
 
+// On small screens the links open from a button.
+{
+  const button = document.querySelector('.menu'),
+    open = on => button.setAttribute('aria-expanded', on);
+  button.addEventListener('click', () => open(button.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', e => e.target.closest('.menu') || open(false));
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return;
+    open(false);
+    button.focus();
+  });
+}
+
 byId('throw')?.addEventListener('click', () => byId('title').dispatchEvent(new Event('throwseed')));
 
 for (const button of document.querySelectorAll('.copy'))

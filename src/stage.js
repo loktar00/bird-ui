@@ -279,8 +279,12 @@ class Stage {
   draw() {
     if (!this.ready || this.lost) return;
     const u = this.uniforms,
-      shadow = this.shadows;
-    u.uView.value.set(0, this.top, this.width, this.height);
+      shadow = this.shadows,
+      { scale } = this.flock.view, // birds are measured in pixels of the kit, see Control.measure
+      viewTop = this.top / scale,
+      width = this.width / scale,
+      height = this.height / scale;
+    u.uView.value.set(0, viewTop, width, height);
     for (const b of this.batches) b.count = 0;
     shadow.count = 0;
     const crowded = this.flock.inAir > 70;
@@ -289,18 +293,13 @@ class Stage {
     for (const b of this.flock.birds) {
       if (b.mode === 'gone' || shadow.count >= shadow.most) continue;
       const S = b.scale * (1 + Math.max(b.y, 0) * 0.0009),
-        screenY = b.z * SIN_VIEW - b.y * COS_VIEW - this.top,
+        screenY = b.z * SIN_VIEW - b.y * COS_VIEW - viewTop,
         reach = S * 3.2;
-      const groundY = b.z * SIN_VIEW - this.top;
-      if (
-        b.x < -reach ||
-        b.x > this.width + reach ||
-        Math.max(screenY, groundY) < -reach ||
-        Math.min(screenY, groundY) > this.height + reach
-      )
+      const groundY = b.z * SIN_VIEW - viewTop;
+      if (b.x < -reach || b.x > width + reach || Math.max(screenY, groundY) < -reach || Math.min(screenY, groundY) > height + reach)
         continue;
       // Nobody sees the detail of a bird that crosses in a crowd.
-      const size = S * this.dpr,
+      const size = S * this.dpr * scale,
         quick = b.mode === 'fly' && (crowded || this.light) ? 1.7 : 1;
       let batch = this.batches[size > 74 * quick ? 2 : size > 30 * quick ? 1 : 0];
       if (batch.count >= batch.most) batch = this.batches[1];
@@ -366,7 +365,7 @@ class Stage {
       let q = shadow.count++ * shadow.stride,
         soft = lift / S;
       sd[q++] = b.x + lift * 0.4 + S * 0.08;
-      sd[q++] = groundY + this.top + lift * 0.1 + S * 0.04 - (b.spot?.ground || 0) * COS_VIEW;
+      sd[q++] = groundY + viewTop + lift * 0.1 + S * 0.04 - (b.spot?.ground || 0) * COS_VIEW;
       sd[q++] = S;
       sd[q++] = this.softShadows ? Math.min(soft * 0.075, crowded ? 0.7 : 0.95) : Math.min(soft * 0.05, 0.4);
       sd[q++] = b.yaw;
@@ -419,7 +418,7 @@ class Stage {
       b.mesh.visible = b.shown;
       if (!b.shown) continue;
       const u = b.mesh.material.uniforms;
-      u.uSpot.value.set(b.x, b.y, this.dpr, b.y / SIN_VIEW);
+      u.uSpot.value.set(b.x, b.y, this.dpr * this.flock.view.scale, b.y / SIN_VIEW);
       u.uSamples.value = this.dpr > 1.6 || this.samples < 4 ? 2 : 4;
       u.uWater.value.set(b.level, b.time, b.lively, b.spring);
       b.rings.forEach((r, i) => u.uRings.value[i].fromArray(r));

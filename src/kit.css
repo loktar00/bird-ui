@@ -13,6 +13,13 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* A smaller control keeps its text as large as the text around it. */
+.bird-ui,
+.bird-sky {
+  zoom: var(--bird-size, 1);
+  font: inherit;
+  font-size: calc(1em / var(--bird-size, 1));
+}
 .bird-ui {
   position: relative;
   margin: 12px;
@@ -20,7 +27,6 @@
   vertical-align: middle;
   box-sizing: border-box;
   color: var(--bird-ink);
-  font: inherit;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -112,9 +118,11 @@
 }
 .bird-native {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  /* A small control reaches a little further than it looks, so a finger can hit it. */
+  left: min(0px, (100% - var(--bird-least-touch, 0px)) / 2);
+  top: min(0px, (100% - var(--bird-least-touch, 0px)) / 2);
+  width: max(100%, var(--bird-least-touch, 0px));
+  height: max(100%, var(--bird-least-touch, 0px));
   margin: 0;
   padding: 0;
   border: 0;
@@ -234,7 +242,7 @@
 .bird-card-face small,
 .bird-card-face time {
   font-weight: 400;
-  font-size: 0.875em;
+  font-size: max(0.875em, var(--bird-least-text, 0px));
   color: var(--bird-face-soft);
 }
 .bird-native-card {
@@ -347,6 +355,7 @@
   }
 }
 .bird-native-number {
+  min-height: var(--bird-least-touch, 0px);
   opacity: 1;
   inset: auto;
   color: var(--bird-ink);
@@ -379,6 +388,12 @@
   place-items: center;
   touch-action: manipulation;
   transition: opacity 0.2s;
+}
+.bird-step::after,
+.bird-reveal::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - var(--bird-least-touch, 0px)) / 2) min(0px, (100% - var(--bird-least-touch, 0px)) / 2);
 }
 .bird-step svg {
   transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
@@ -448,7 +463,7 @@
 }
 .bird-clock small {
   display: block;
-  font-size: 0.82em;
+  font-size: max(0.82em, var(--bird-least-text, 0px));
   font-weight: 400;
   color: var(--bird-soft);
 }
@@ -472,7 +487,7 @@
   bottom: 8px;
   pointer-events: none;
   color: var(--bird-soft);
-  font-size: 0.94em;
+  font-size: max(0.94em, var(--bird-least-text, 0px));
   transition: color 0.3s;
 }
 .bird-flock-name::after {

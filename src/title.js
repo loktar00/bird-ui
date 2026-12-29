@@ -125,7 +125,7 @@ class Title extends Control {
 
   // As large as the space allows. Narrow pages get one word per line, and taller letters.
   fit() {
-    const room = Math.max(240, this.host.parentNode.clientWidth),
+    const room = Math.max(240, this.space),
       words = this.text.split(/\s+/),
       lines = room < 760 ? words : [words.join(' ')],
       widths = lines.map(line => this.measureLine(line)),

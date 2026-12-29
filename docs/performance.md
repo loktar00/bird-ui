@@ -27,6 +27,6 @@ Without it the browser reports one blocked worker in the console, and the painti
 
 ## Browsers
 
-The kit needs WebGL 2 and the CSS selector `:has()`. That means Chrome and Edge 105, Safari 15.4, Firefox 121, or anything newer. The automatic tests run in Chromium.
+The kit needs WebGL 2 and the CSS selector `:has()`. That means Chrome and Edge 105, Safari 15.4, Firefox 121, or anything newer. Controls in another size than 1 need Firefox 126. The automatic tests run in Chromium.
 
 Browsers that protect against fingerprinting, such as Brave, change or blank what a page reads from a canvas. The kit never reads one, so nothing needs to be switched off for it.

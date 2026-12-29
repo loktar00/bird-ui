@@ -34,7 +34,8 @@
 
 <header class="bar">
   <a class="home" href="index.html#top">Bird UI</a>
-  <nav aria-label="Sections">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="sections">Menu</button>
+  <nav id="sections" aria-label="Sections">
     <a href="controls.html" aria-current="page">All controls</a>
     <a href="index.html#getting-started">Start</a>
     <a href="index.html#controls">Controls</a>
@@ -70,7 +71,7 @@
         </div>
         <a href="index.html#control-toggle">Toggle</a>
       </div>
-      <div class="cell">
+      <div class="cell half">
         <div class="live">
           <input type="checkbox" data-birds data-size="small" checked aria-label="Dawn">
           <input type="checkbox" data-birds data-size="small" aria-label="Noon">
@@ -78,7 +79,7 @@
         </div>
         <a href="index.html#control-checkbox">Checkbox</a>
       </div>
-      <div class="cell">
+      <div class="cell half">
         <div class="live">
           <input type="radio" name="size" value="small" data-birds aria-label="Small nest">
           <input type="radio" name="size" value="medium" data-birds checked aria-label="Medium nest">
@@ -109,11 +110,11 @@
         <div class="live"><input type="number" min="0" max="12" value="5" data-birds aria-label="Quantity"></div>
         <a href="index.html#control-stepper">Stepper</a>
       </div>
-      <div class="cell">
+      <div class="cell half">
         <div class="live"><progress id="loading" max="100" value="30" data-birds aria-label="Loading"></progress></div>
         <a href="index.html#control-loading">Loading</a>
       </div>
-      <div class="cell">
+      <div class="cell half">
         <div class="live"><input type="checkbox" data-birds="like" data-count="128" checked aria-label="Like"></div>
         <a href="index.html#control-like">Like</a>
       </div>

@@ -1,7 +1,7 @@
 /*! Bird UI 0.1.0 | (c) Loktar | MIT License */
 
 // src/kit.css
-var kit_default = ".bird-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  z-index: 40;\n  pointer-events: none;\n  display: block;\n}\n.bird-sky {\n  position: fixed;\n  inset: 0;\n  z-index: 39;\n  overflow: hidden;\n  pointer-events: none;\n}\n.bird-ui {\n  position: relative;\n  margin: 12px;\n  display: inline-block;\n  vertical-align: middle;\n  box-sizing: border-box;\n  color: var(--bird-ink);\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n  user-select: none;\n  -webkit-user-select: none;\n  text-align: left;\n}\n.bird-tray,\n.bird-ring {\n  position: absolute;\n  max-width: none;\n  pointer-events: none;\n  transition:\n    opacity 0.7s ease,\n    filter 0.18s ease,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-tray {\n  opacity: 0;\n}\n.bird-tray.is-on {\n  opacity: 1;\n}\n.bird-ring {\n  left: 0;\n  top: 0;\n  opacity: 0;\n  transition-duration: 0.12s;\n}\n.bird-ring svg {\n  display: block;\n  width: 1px;\n  height: 1px;\n  overflow: visible;\n}\n.bird-ring * {\n  fill: none;\n  stroke: #4076de;\n  stroke-width: 2.5;\n}\n.bird-ui:has(.bird-native:focus-visible) .bird-ring {\n  opacity: 1;\n}\n.bird-ui:not(.bird-off):hover .bird-tray {\n  filter: brightness(1.035);\n}\n.bird-ui:not(.bird-off):has(.bird-native:active) .bird-tray {\n  transform: scale(0.985);\n  filter: brightness(0.975);\n}\n.bird-ui.bird-off .bird-tray {\n  filter: saturate(0.45) opacity(var(--bird-asleep, 0.55));\n}\n.bird-ui.bird-off .bird-moss,\n.bird-ui.bird-off .bird-pad {\n  display: none;\n}\n.bird-pad,\n.bird-knob,\n.bird-moss,\n.bird-trace {\n  position: absolute;\n  left: 0;\n  top: 0;\n  border-radius: 99px;\n  pointer-events: none;\n}\n.bird-pad {\n  background: radial-gradient(closest-side, var(--bird-pad) 45%, transparent 96%);\n  transition:\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),\n    opacity 0.16s;\n}\n.bird-moss {\n  inset: 1px;\n  background: var(--bird-moss);\n  opacity: 0;\n  filter: blur(1.5px);\n  transition: opacity 0.25s;\n}\n.bird-trace {\n  border: 1px dashed var(--bird-soft);\n  opacity: 0;\n  transition: opacity 0.4s;\n}\n.bird-trace {\n  scale: 0.985;\n}\n.bird-ui.bird-off .bird-text {\n  opacity: 0.5;\n}\n.bird-native {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  opacity: 0;\n  cursor: pointer;\n  touch-action: manipulation;\n  appearance: none;\n  -webkit-appearance: none;\n}\n.bird-native:disabled {\n  cursor: not-allowed;\n}\n.bird-text {\n  position: absolute;\n  pointer-events: none;\n  font-variant-numeric: tabular-nums;\n}\n.bird-above {\n  z-index: 41;\n}\n.bird-word {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  z-index: 41;\n  font-weight: 500;\n  color: var(--bird-floor-soft);\n  transition: color 0.25s;\n}\n.bird-word > span {\n  position: relative;\n  padding: 0 8px;\n  line-height: 1.3;\n}\n.bird-word > span::before {\n  content: '';\n  position: absolute;\n  inset: -1px;\n  border-radius: 14px;\n  background: rgb(var(--bird-floor));\n  opacity: 0;\n  filter: blur(3px);\n  z-index: -1;\n  transition: opacity 0.25s;\n}\n.bird-segment-part {\n  position: absolute;\n  top: 0;\n  height: 100%;\n  display: block;\n  cursor: pointer;\n}\n.bird-segment-part.is-on .bird-word {\n  color: var(--bird-floor-ink);\n}\n.bird-segment-part.is-on .bird-word > span::before {\n  opacity: 0.86;\n}\n.bird-face {\n  position: absolute;\n  box-sizing: border-box;\n  pointer-events: none;\n  will-change: transform;\n}\n.bird-cast {\n  position: absolute;\n  border-radius: 28px;\n  background: var(--bird-drop);\n  filter: blur(11px);\n  opacity: 0;\n  pointer-events: none;\n}\n.bird-face-words {\n  position: absolute;\n  inset: 0;\n  box-sizing: border-box;\n  transition: opacity 0.3s;\n}\n.bird-hold-face .bird-face-words {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 500;\n  color: var(--bird-danger);\n}\n:root .bird-ui.bird-off .bird-face .bird-face-words {\n  color: var(--bird-floor-soft);\n  opacity: 0.8;\n}\n.bird-card-face .bird-face-words {\n  border-radius: 4px 4px 14px 14px;\n  padding: 6px 22px 0;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 3px;\n  color: var(--bird-face-ink);\n  line-height: 1.35;\n  background: var(--bird-face);\n  border: 1px solid var(--bird-edge);\n  box-shadow: 0 10px 22px -8px var(--bird-drop);\n  transition: background 0.5s;\n}\n.bird-card-face .bird-tray {\n  z-index: 1;\n}\n.bird-card-face b {\n  font-weight: 600;\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n}\n.bird-card-face small,\n.bird-card-face time {\n  font-weight: 400;\n  font-size: 0.875em;\n  color: var(--bird-face-soft);\n}\n.bird-native-card {\n  touch-action: pan-y;\n  cursor: grab;\n}\n.bird-native-card:active {\n  cursor: grabbing;\n}\n.bird-native-field {\n  opacity: 1;\n  cursor: text;\n  color: transparent !important;\n  caret-color: transparent;\n  outline: 0;\n  font: inherit;\n  padding: 0 14px 20px;\n  width: calc(100% - 66px);\n  user-select: text;\n  -webkit-user-select: text;\n}\n.bird-native-field::placeholder {\n  color: var(--bird-soft);\n  opacity: 1;\n}\n.bird-native-field::selection {\n  background: transparent;\n  color: transparent;\n}\n.bird-native-field:-webkit-autofill {\n  -webkit-text-fill-color: transparent;\n  transition: background-color 99999s;\n}\n.bird-caret {\n  position: absolute;\n  width: 2px;\n  height: 26px;\n  border-radius: 2px;\n  background: var(--bird-ink);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 41;\n}\n.bird-native-field:focus ~ .bird-caret {\n  animation: bird-caret 1.1s steps(1) infinite;\n}\n@keyframes bird-caret {\n  0% {\n    opacity: 1;\n  }\n  55% {\n    opacity: 0;\n  }\n}\n.bird-selection {\n  position: absolute;\n  height: 38px;\n  border-radius: 9px;\n  background: var(--bird-focus);\n  opacity: 0;\n  pointer-events: none;\n}\n.is-open .bird-native-field {\n  color: var(--bird-ink) !important;\n  caret-color: auto;\n}\n.is-open .bird-native-field::selection {\n  background: var(--bird-focus);\n  color: var(--bird-page);\n}\n.is-open .bird-caret,\n.is-open .bird-selection {\n  display: none;\n}\n.is-open .bird-native-field:-webkit-autofill {\n  -webkit-text-fill-color: var(--bird-ink);\n}\n.bird-reveal {\n  position: absolute;\n  right: 0;\n  top: 4px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 18px;\n  background: none;\n  font: inherit;\n  font-weight: 500;\n  color: var(--bird-accent);\n  cursor: pointer;\n  z-index: 42;\n  transition:\n    background 0.15s,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-reveal:active {\n  transform: scale(0.96);\n}\n.bird-reveal:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n.bird-reveal:focus-visible {\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 0;\n}\n@media (hover: hover) {\n  .bird-reveal:hover:not(:disabled) {\n    background: var(--bird-hair);\n  }\n}\n.bird-native-number {\n  opacity: 1;\n  inset: auto;\n  color: var(--bird-ink);\n  text-align: center;\n  font: inherit;\n  font-size: 2.1em;\n  font-weight: 500;\n  outline: 0;\n  cursor: text;\n  -moz-appearance: textfield;\n  user-select: text;\n  -webkit-user-select: text;\n  font-variant-numeric: tabular-nums;\n}\n.bird-native-number::-webkit-inner-spin-button,\n.bird-native-number::-webkit-outer-spin-button {\n  appearance: none;\n  -webkit-appearance: none;\n  margin: 0;\n}\n.bird-step {\n  position: absolute;\n  border: 0;\n  padding: 0;\n  background: none;\n  color: var(--bird-floor-ink);\n  border-radius: 50%;\n  cursor: pointer;\n  display: grid;\n  place-items: center;\n  touch-action: manipulation;\n  transition: opacity 0.2s;\n}\n.bird-step svg {\n  transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-step:active svg {\n  transform: scale(0.8);\n}\n.bird-step:disabled {\n  opacity: 0.32;\n  cursor: default;\n}\n.bird-step:focus-visible {\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 8px;\n}\n.bird-wire {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  overflow: visible;\n  pointer-events: none;\n}\n.bird-wire path {\n  fill: none;\n  stroke: var(--bird-line);\n  stroke-width: 1.5;\n  stroke-linecap: round;\n}\n.bird-wire .is-played {\n  stroke: var(--bird-accent);\n  stroke-width: 2.6;\n}\n.bird-wire circle {\n  fill: var(--bird-accent);\n}\n.bird-seek {\n  inset: auto;\n  opacity: 0;\n  touch-action: pan-y;\n}\n.bird-ui:has(.bird-seek:focus-visible) .bird-ring {\n  opacity: 0;\n}\n.bird-seek:focus-visible {\n  opacity: 1;\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 2px;\n  border-radius: 16px;\n}\n.bird-seek::-webkit-slider-thumb,\n.bird-seek::-webkit-slider-runnable-track {\n  opacity: 0;\n}\n.bird-seek::-moz-range-thumb,\n.bird-seek::-moz-range-track {\n  opacity: 0;\n}\n.bird-clock {\n  right: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 46px;\n  text-align: right;\n  font-weight: 500;\n  line-height: 1.3;\n}\n.bird-clock small {\n  display: block;\n  font-size: 0.82em;\n  font-weight: 400;\n  color: var(--bird-soft);\n}\n.bird-moss.is-round {\n  inset: auto;\n  transition:\n    left 0.2s,\n    top 0.2s,\n    opacity 0.2s;\n}\n.bird-flock-part {\n  position: absolute;\n  display: block;\n  cursor: pointer;\n  text-align: center;\n}\n.bird-flock-name {\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 8px;\n  pointer-events: none;\n  color: var(--bird-soft);\n  font-size: 0.94em;\n  transition: color 0.3s;\n}\n.bird-flock-name::after {\n  content: '';\n  position: absolute;\n  left: 50%;\n  bottom: -6px;\n  width: 22px;\n  height: 2.5px;\n  margin-left: -11px;\n  border-radius: 2px;\n  background: var(--bird-accent);\n  opacity: 0;\n  transform: scaleX(0.2);\n  transition:\n    opacity 0.2s,\n    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.is-on .bird-flock-name {\n  color: var(--bird-ink);\n  font-weight: 500;\n}\n.is-on .bird-flock-name::after {\n  opacity: 1;\n  transform: none;\n}\n.bird-flock-part:has(:focus-visible)::before {\n  content: '';\n  position: absolute;\n  left: 50%;\n  top: -6px;\n  width: 80px;\n  height: 80px;\n  margin-left: -40px;\n  border-radius: 50%;\n  border: 2.5px solid var(--bird-focus);\n  box-sizing: border-box;\n}\n.bird-play {\n  position: absolute;\n  display: grid;\n  place-items: center;\n  pointer-events: none;\n  color: var(--bird-floor-ink);\n}\n.bird-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (prefers-reduced-motion: reduce) {\n  .bird-tray,\n  .bird-pad,\n  .bird-face,\n  .bird-ring {\n    transition-duration: 0.01s;\n  }\n  .bird-native-field:focus ~ .bird-caret {\n    animation: none;\n    opacity: 1;\n  }\n}\n.bird-segment-part:has(:focus-visible) .bird-word > span {\n  outline: 2px solid var(--bird-focus);\n  outline-offset: 1px;\n  border-radius: 10px;\n}\n.bird-none .bird-ui:not(:has(.bird-pad)):has(.bird-native:checked)::after {\n  content: '\\2713';\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  font-size: 1.8em;\n  pointer-events: none;\n}\n.bird-none .bird-pad {\n  background: var(--bird-soft);\n}\n\n.bird-lines {\n  position: absolute;\n  pointer-events: none;\n  opacity: 0;\n  transition:\n    opacity 0.28s ease,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),\n    filter 0.15s;\n}\n.bird-lines > span {\n  position: absolute;\n  left: 0;\n  top: 0;\n  width: 100%;\n  height: 100%;\n}\n.bird-piece {\n  position: absolute;\n  max-width: none;\n  opacity: 0;\n  transition: opacity 0.7s ease;\n}\n.bird-piece.is-on {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-lines {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-tray {\n  opacity: 0;\n}\n[data-bird-swap] .bird-tray {\n  transition-duration: 0.28s;\n}\n.bird-lines .bird-mark {\n  opacity: 0;\n  transition:\n    opacity 0.2s,\n    transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-lines .bird-mark.is-on {\n  opacity: 1;\n}\n.bird-hold-face .bird-lines .bird-mark {\n  transition: none;\n}\n.bird-thumb {\n  transition: transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-lines .bird-press,\n.bird-lines .bird-matte {\n  opacity: 0;\n  transition: opacity 0.09s;\n}\n.is-pressed > .bird-press,\n.bird-ui:has(.bird-native:not(.bird-seek):active) > .bird-lines > .bird-press {\n  opacity: 1;\n}\n.bird-ui:has(.bird-step.is-less:active) > .bird-lines > .bird-press.is-less,\n.bird-ui:has(.bird-step.is-more:active) > .bird-lines > .bird-press.is-more,\n.bird-ui:not(.bird-off):has(.bird-step.is-less:disabled) > .bird-lines > .bird-matte.is-less,\n.bird-ui:not(.bird-off):has(.bird-step.is-more:disabled) > .bird-lines > .bird-matte.is-more {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-step:active svg,\n[data-bird-style='clean'] .bird-ui:has(.bird-native:not(.bird-seek):active) > .bird-play svg {\n  transform: translateY(1px) scale(0.92);\n}\n.bird-lines .bird-halo {\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.bird-halo svg {\n  display: block;\n  overflow: visible;\n}\n.bird-halo * {\n  fill: none;\n  stroke: var(--bird-accent);\n  stroke-width: 1.5;\n}\n@media (hover: hover) {\n  .bird-ui:not(.bird-off, .is-many):hover .bird-halo {\n    opacity: 0.7;\n  }\n}\n.bird-ui:not(.bird-off, .is-many):has(.bird-native:active) .bird-lines {\n  filter: brightness(0.96);\n}\n[data-bird-style='clean'] .bird-pad,\n[data-bird-style='clean'] .bird-moss,\n[data-bird-style='clean'] .bird-word > span::before {\n  opacity: 0 !important;\n}\n.bird-wire .is-shade,\n.bird-wire .is-shine {\n  display: none;\n}\n[data-bird-style='clean'] .bird-wire path {\n  display: inline;\n  stroke-width: 5;\n}\n[data-bird-style='clean'] .bird-wire path:not([class]) {\n  stroke: var(--bird-rail);\n  paint-order: stroke;\n}\n[data-bird-style='clean'] .bird-wire .is-shade {\n  stroke: var(--bird-clay);\n  stroke-width: 6.6;\n  filter: drop-shadow(2px 4px 2.5px var(--bird-drop));\n}\n[data-bird-style='clean'] .bird-wire .is-played {\n  stroke: var(--bird-rail-on);\n}\n[data-bird-style='clean'] .bird-wire .is-shine {\n  stroke: rgba(255, 255, 255, 0.55);\n  stroke-width: 1.2;\n  transform: translate(-0.4px, -1.2px);\n}\n[data-bird-style='clean'] .bird-wire circle {\n  r: 6px;\n  stroke: var(--bird-clay);\n  stroke-width: 1;\n}\n[data-bird-style='clean'] .bird-card-face .bird-face-words {\n  top: -4px;\n  background: none;\n  border-color: transparent;\n  box-shadow: none;\n}\n.bird-style-part {\n  position: absolute;\n  display: block;\n  cursor: pointer;\n}\n.bird-style-part .bird-flock-name {\n  left: 0;\n  right: auto;\n  top: 50%;\n  bottom: auto;\n  width: 54px;\n  text-align: right;\n  transform: translateY(-50%);\n}\n.bird-style-part.is-second .bird-flock-name {\n  left: auto;\n  right: 0;\n  text-align: left;\n}\n.bird-style-part:has(:focus-visible) .bird-flock-name {\n  outline: 2.5px solid var(--bird-focus);\n  outline-offset: 4px;\n  border-radius: 8px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .bird-lines,\n  .bird-piece,\n  .bird-lines .bird-mark,\n  .bird-thumb {\n    transition-duration: 0.01s;\n  }\n}\n.bird-title {\n  display: block;\n  margin: 0 auto;\n}\n.bird-title .bird-native {\n  cursor: default;\n  pointer-events: none;\n}\n.bird-none .bird-title .bird-native {\n  opacity: 1;\n  font-size: clamp(60px, 12vw, 200px);\n  text-align: center;\n}\n.bird-title-light {\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  filter: blur(7px);\n  transition: opacity 0.6s;\n}\n.bird-title-light path {\n  fill: none;\n  stroke: rgb(var(--bird-floor));\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  vector-effect: non-scaling-stroke;\n}\n[data-bird-theme='crows'] .bird-title-light {\n  opacity: 0.62;\n}\n";
+var kit_default = ".bird-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  z-index: 40;\n  pointer-events: none;\n  display: block;\n}\n.bird-sky {\n  position: fixed;\n  inset: 0;\n  z-index: 39;\n  overflow: hidden;\n  pointer-events: none;\n}\n/* A smaller control keeps its text as large as the text around it. */\n.bird-ui,\n.bird-sky {\n  zoom: var(--bird-size, 1);\n  font: inherit;\n  font-size: calc(1em / var(--bird-size, 1));\n}\n.bird-ui {\n  position: relative;\n  margin: 12px;\n  display: inline-block;\n  vertical-align: middle;\n  box-sizing: border-box;\n  color: var(--bird-ink);\n  -webkit-tap-highlight-color: transparent;\n  user-select: none;\n  -webkit-user-select: none;\n  text-align: left;\n}\n.bird-tray,\n.bird-ring {\n  position: absolute;\n  max-width: none;\n  pointer-events: none;\n  transition:\n    opacity 0.7s ease,\n    filter 0.18s ease,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-tray {\n  opacity: 0;\n}\n.bird-tray.is-on {\n  opacity: 1;\n}\n.bird-ring {\n  left: 0;\n  top: 0;\n  opacity: 0;\n  transition-duration: 0.12s;\n}\n.bird-ring svg {\n  display: block;\n  width: 1px;\n  height: 1px;\n  overflow: visible;\n}\n.bird-ring * {\n  fill: none;\n  stroke: #4076de;\n  stroke-width: 2.5;\n}\n.bird-ui:has(.bird-native:focus-visible) .bird-ring {\n  opacity: 1;\n}\n.bird-ui:not(.bird-off):hover .bird-tray {\n  filter: brightness(1.035);\n}\n.bird-ui:not(.bird-off):has(.bird-native:active) .bird-tray {\n  transform: scale(0.985);\n  filter: brightness(0.975);\n}\n.bird-ui.bird-off .bird-tray {\n  filter: saturate(0.45) opacity(var(--bird-asleep, 0.55));\n}\n.bird-ui.bird-off .bird-moss,\n.bird-ui.bird-off .bird-pad {\n  display: none;\n}\n.bird-pad,\n.bird-knob,\n.bird-moss,\n.bird-trace {\n  position: absolute;\n  left: 0;\n  top: 0;\n  border-radius: 99px;\n  pointer-events: none;\n}\n.bird-pad {\n  background: radial-gradient(closest-side, var(--bird-pad) 45%, transparent 96%);\n  transition:\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),\n    opacity 0.16s;\n}\n.bird-moss {\n  inset: 1px;\n  background: var(--bird-moss);\n  opacity: 0;\n  filter: blur(1.5px);\n  transition: opacity 0.25s;\n}\n.bird-trace {\n  border: 1px dashed var(--bird-soft);\n  opacity: 0;\n  transition: opacity 0.4s;\n}\n.bird-trace {\n  scale: 0.985;\n}\n.bird-ui.bird-off .bird-text {\n  opacity: 0.5;\n}\n.bird-native {\n  position: absolute;\n  /* A small control reaches a little further than it looks, so a finger can hit it. */\n  left: min(0px, (100% - var(--bird-least-touch, 0px)) / 2);\n  top: min(0px, (100% - var(--bird-least-touch, 0px)) / 2);\n  width: max(100%, var(--bird-least-touch, 0px));\n  height: max(100%, var(--bird-least-touch, 0px));\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  opacity: 0;\n  cursor: pointer;\n  touch-action: manipulation;\n  appearance: none;\n  -webkit-appearance: none;\n}\n.bird-native:disabled {\n  cursor: not-allowed;\n}\n.bird-text {\n  position: absolute;\n  pointer-events: none;\n  font-variant-numeric: tabular-nums;\n}\n.bird-above {\n  z-index: 41;\n}\n.bird-word {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  z-index: 41;\n  font-weight: 500;\n  color: var(--bird-floor-soft);\n  transition: color 0.25s;\n}\n.bird-word > span {\n  position: relative;\n  padding: 0 8px;\n  line-height: 1.3;\n}\n.bird-word > span::before {\n  content: '';\n  position: absolute;\n  inset: -1px;\n  border-radius: 14px;\n  background: rgb(var(--bird-floor));\n  opacity: 0;\n  filter: blur(3px);\n  z-index: -1;\n  transition: opacity 0.25s;\n}\n.bird-segment-part {\n  position: absolute;\n  top: 0;\n  height: 100%;\n  display: block;\n  cursor: pointer;\n}\n.bird-segment-part.is-on .bird-word {\n  color: var(--bird-floor-ink);\n}\n.bird-segment-part.is-on .bird-word > span::before {\n  opacity: 0.86;\n}\n.bird-face {\n  position: absolute;\n  box-sizing: border-box;\n  pointer-events: none;\n  will-change: transform;\n}\n.bird-cast {\n  position: absolute;\n  border-radius: 28px;\n  background: var(--bird-drop);\n  filter: blur(11px);\n  opacity: 0;\n  pointer-events: none;\n}\n.bird-face-words {\n  position: absolute;\n  inset: 0;\n  box-sizing: border-box;\n  transition: opacity 0.3s;\n}\n.bird-hold-face .bird-face-words {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 500;\n  color: var(--bird-danger);\n}\n:root .bird-ui.bird-off .bird-face .bird-face-words {\n  color: var(--bird-floor-soft);\n  opacity: 0.8;\n}\n.bird-card-face .bird-face-words {\n  border-radius: 4px 4px 14px 14px;\n  padding: 6px 22px 0;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 3px;\n  color: var(--bird-face-ink);\n  line-height: 1.35;\n  background: var(--bird-face);\n  border: 1px solid var(--bird-edge);\n  box-shadow: 0 10px 22px -8px var(--bird-drop);\n  transition: background 0.5s;\n}\n.bird-card-face .bird-tray {\n  z-index: 1;\n}\n.bird-card-face b {\n  font-weight: 600;\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n}\n.bird-card-face small,\n.bird-card-face time {\n  font-weight: 400;\n  font-size: max(0.875em, var(--bird-least-text, 0px));\n  color: var(--bird-face-soft);\n}\n.bird-native-card {\n  touch-action: pan-y;\n  cursor: grab;\n}\n.bird-native-card:active {\n  cursor: grabbing;\n}\n.bird-native-field {\n  opacity: 1;\n  cursor: text;\n  color: transparent !important;\n  caret-color: transparent;\n  outline: 0;\n  font: inherit;\n  padding: 0 14px 20px;\n  width: calc(100% - 66px);\n  user-select: text;\n  -webkit-user-select: text;\n}\n.bird-native-field::placeholder {\n  color: var(--bird-soft);\n  opacity: 1;\n}\n.bird-native-field::selection {\n  background: transparent;\n  color: transparent;\n}\n.bird-native-field:-webkit-autofill {\n  -webkit-text-fill-color: transparent;\n  transition: background-color 99999s;\n}\n.bird-caret {\n  position: absolute;\n  width: 2px;\n  height: 26px;\n  border-radius: 2px;\n  background: var(--bird-ink);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 41;\n}\n.bird-native-field:focus ~ .bird-caret {\n  animation: bird-caret 1.1s steps(1) infinite;\n}\n@keyframes bird-caret {\n  0% {\n    opacity: 1;\n  }\n  55% {\n    opacity: 0;\n  }\n}\n.bird-selection {\n  position: absolute;\n  height: 38px;\n  border-radius: 9px;\n  background: var(--bird-focus);\n  opacity: 0;\n  pointer-events: none;\n}\n.is-open .bird-native-field {\n  color: var(--bird-ink) !important;\n  caret-color: auto;\n}\n.is-open .bird-native-field::selection {\n  background: var(--bird-focus);\n  color: var(--bird-page);\n}\n.is-open .bird-caret,\n.is-open .bird-selection {\n  display: none;\n}\n.is-open .bird-native-field:-webkit-autofill {\n  -webkit-text-fill-color: var(--bird-ink);\n}\n.bird-reveal {\n  position: absolute;\n  right: 0;\n  top: 4px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 18px;\n  background: none;\n  font: inherit;\n  font-weight: 500;\n  color: var(--bird-accent);\n  cursor: pointer;\n  z-index: 42;\n  transition:\n    background 0.15s,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-reveal:active {\n  transform: scale(0.96);\n}\n.bird-reveal:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n.bird-reveal:focus-visible {\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 0;\n}\n@media (hover: hover) {\n  .bird-reveal:hover:not(:disabled) {\n    background: var(--bird-hair);\n  }\n}\n.bird-native-number {\n  min-height: var(--bird-least-touch, 0px);\n  opacity: 1;\n  inset: auto;\n  color: var(--bird-ink);\n  text-align: center;\n  font: inherit;\n  font-size: 2.1em;\n  font-weight: 500;\n  outline: 0;\n  cursor: text;\n  -moz-appearance: textfield;\n  user-select: text;\n  -webkit-user-select: text;\n  font-variant-numeric: tabular-nums;\n}\n.bird-native-number::-webkit-inner-spin-button,\n.bird-native-number::-webkit-outer-spin-button {\n  appearance: none;\n  -webkit-appearance: none;\n  margin: 0;\n}\n.bird-step {\n  position: absolute;\n  border: 0;\n  padding: 0;\n  background: none;\n  color: var(--bird-floor-ink);\n  border-radius: 50%;\n  cursor: pointer;\n  display: grid;\n  place-items: center;\n  touch-action: manipulation;\n  transition: opacity 0.2s;\n}\n.bird-step::after,\n.bird-reveal::after {\n  content: '';\n  position: absolute;\n  inset: min(0px, (100% - var(--bird-least-touch, 0px)) / 2) min(0px, (100% - var(--bird-least-touch, 0px)) / 2);\n}\n.bird-step svg {\n  transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-step:active svg {\n  transform: scale(0.8);\n}\n.bird-step:disabled {\n  opacity: 0.32;\n  cursor: default;\n}\n.bird-step:focus-visible {\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 8px;\n}\n.bird-wire {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  overflow: visible;\n  pointer-events: none;\n}\n.bird-wire path {\n  fill: none;\n  stroke: var(--bird-line);\n  stroke-width: 1.5;\n  stroke-linecap: round;\n}\n.bird-wire .is-played {\n  stroke: var(--bird-accent);\n  stroke-width: 2.6;\n}\n.bird-wire circle {\n  fill: var(--bird-accent);\n}\n.bird-seek {\n  inset: auto;\n  opacity: 0;\n  touch-action: pan-y;\n}\n.bird-ui:has(.bird-seek:focus-visible) .bird-ring {\n  opacity: 0;\n}\n.bird-seek:focus-visible {\n  opacity: 1;\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 2px;\n  border-radius: 16px;\n}\n.bird-seek::-webkit-slider-thumb,\n.bird-seek::-webkit-slider-runnable-track {\n  opacity: 0;\n}\n.bird-seek::-moz-range-thumb,\n.bird-seek::-moz-range-track {\n  opacity: 0;\n}\n.bird-clock {\n  right: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 46px;\n  text-align: right;\n  font-weight: 500;\n  line-height: 1.3;\n}\n.bird-clock small {\n  display: block;\n  font-size: max(0.82em, var(--bird-least-text, 0px));\n  font-weight: 400;\n  color: var(--bird-soft);\n}\n.bird-moss.is-round {\n  inset: auto;\n  transition:\n    left 0.2s,\n    top 0.2s,\n    opacity 0.2s;\n}\n.bird-flock-part {\n  position: absolute;\n  display: block;\n  cursor: pointer;\n  text-align: center;\n}\n.bird-flock-name {\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 8px;\n  pointer-events: none;\n  color: var(--bird-soft);\n  font-size: max(0.94em, var(--bird-least-text, 0px));\n  transition: color 0.3s;\n}\n.bird-flock-name::after {\n  content: '';\n  position: absolute;\n  left: 50%;\n  bottom: -6px;\n  width: 22px;\n  height: 2.5px;\n  margin-left: -11px;\n  border-radius: 2px;\n  background: var(--bird-accent);\n  opacity: 0;\n  transform: scaleX(0.2);\n  transition:\n    opacity 0.2s,\n    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.is-on .bird-flock-name {\n  color: var(--bird-ink);\n  font-weight: 500;\n}\n.is-on .bird-flock-name::after {\n  opacity: 1;\n  transform: none;\n}\n.bird-flock-part:has(:focus-visible)::before {\n  content: '';\n  position: absolute;\n  left: 50%;\n  top: -6px;\n  width: 80px;\n  height: 80px;\n  margin-left: -40px;\n  border-radius: 50%;\n  border: 2.5px solid var(--bird-focus);\n  box-sizing: border-box;\n}\n.bird-play {\n  position: absolute;\n  display: grid;\n  place-items: center;\n  pointer-events: none;\n  color: var(--bird-floor-ink);\n}\n.bird-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (prefers-reduced-motion: reduce) {\n  .bird-tray,\n  .bird-pad,\n  .bird-face,\n  .bird-ring {\n    transition-duration: 0.01s;\n  }\n  .bird-native-field:focus ~ .bird-caret {\n    animation: none;\n    opacity: 1;\n  }\n}\n.bird-segment-part:has(:focus-visible) .bird-word > span {\n  outline: 2px solid var(--bird-focus);\n  outline-offset: 1px;\n  border-radius: 10px;\n}\n.bird-none .bird-ui:not(:has(.bird-pad)):has(.bird-native:checked)::after {\n  content: '\\2713';\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  font-size: 1.8em;\n  pointer-events: none;\n}\n.bird-none .bird-pad {\n  background: var(--bird-soft);\n}\n\n.bird-lines {\n  position: absolute;\n  pointer-events: none;\n  opacity: 0;\n  transition:\n    opacity 0.28s ease,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),\n    filter 0.15s;\n}\n.bird-lines > span {\n  position: absolute;\n  left: 0;\n  top: 0;\n  width: 100%;\n  height: 100%;\n}\n.bird-piece {\n  position: absolute;\n  max-width: none;\n  opacity: 0;\n  transition: opacity 0.7s ease;\n}\n.bird-piece.is-on {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-lines {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-tray {\n  opacity: 0;\n}\n[data-bird-swap] .bird-tray {\n  transition-duration: 0.28s;\n}\n.bird-lines .bird-mark {\n  opacity: 0;\n  transition:\n    opacity 0.2s,\n    transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-lines .bird-mark.is-on {\n  opacity: 1;\n}\n.bird-hold-face .bird-lines .bird-mark {\n  transition: none;\n}\n.bird-thumb {\n  transition: transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-lines .bird-press,\n.bird-lines .bird-matte {\n  opacity: 0;\n  transition: opacity 0.09s;\n}\n.is-pressed > .bird-press,\n.bird-ui:has(.bird-native:not(.bird-seek):active) > .bird-lines > .bird-press {\n  opacity: 1;\n}\n.bird-ui:has(.bird-step.is-less:active) > .bird-lines > .bird-press.is-less,\n.bird-ui:has(.bird-step.is-more:active) > .bird-lines > .bird-press.is-more,\n.bird-ui:not(.bird-off):has(.bird-step.is-less:disabled) > .bird-lines > .bird-matte.is-less,\n.bird-ui:not(.bird-off):has(.bird-step.is-more:disabled) > .bird-lines > .bird-matte.is-more {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-step:active svg,\n[data-bird-style='clean'] .bird-ui:has(.bird-native:not(.bird-seek):active) > .bird-play svg {\n  transform: translateY(1px) scale(0.92);\n}\n.bird-lines .bird-halo {\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.bird-halo svg {\n  display: block;\n  overflow: visible;\n}\n.bird-halo * {\n  fill: none;\n  stroke: var(--bird-accent);\n  stroke-width: 1.5;\n}\n@media (hover: hover) {\n  .bird-ui:not(.bird-off, .is-many):hover .bird-halo {\n    opacity: 0.7;\n  }\n}\n.bird-ui:not(.bird-off, .is-many):has(.bird-native:active) .bird-lines {\n  filter: brightness(0.96);\n}\n[data-bird-style='clean'] .bird-pad,\n[data-bird-style='clean'] .bird-moss,\n[data-bird-style='clean'] .bird-word > span::before {\n  opacity: 0 !important;\n}\n.bird-wire .is-shade,\n.bird-wire .is-shine {\n  display: none;\n}\n[data-bird-style='clean'] .bird-wire path {\n  display: inline;\n  stroke-width: 5;\n}\n[data-bird-style='clean'] .bird-wire path:not([class]) {\n  stroke: var(--bird-rail);\n  paint-order: stroke;\n}\n[data-bird-style='clean'] .bird-wire .is-shade {\n  stroke: var(--bird-clay);\n  stroke-width: 6.6;\n  filter: drop-shadow(2px 4px 2.5px var(--bird-drop));\n}\n[data-bird-style='clean'] .bird-wire .is-played {\n  stroke: var(--bird-rail-on);\n}\n[data-bird-style='clean'] .bird-wire .is-shine {\n  stroke: rgba(255, 255, 255, 0.55);\n  stroke-width: 1.2;\n  transform: translate(-0.4px, -1.2px);\n}\n[data-bird-style='clean'] .bird-wire circle {\n  r: 6px;\n  stroke: var(--bird-clay);\n  stroke-width: 1;\n}\n[data-bird-style='clean'] .bird-card-face .bird-face-words {\n  top: -4px;\n  background: none;\n  border-color: transparent;\n  box-shadow: none;\n}\n.bird-style-part {\n  position: absolute;\n  display: block;\n  cursor: pointer;\n}\n.bird-style-part .bird-flock-name {\n  left: 0;\n  right: auto;\n  top: 50%;\n  bottom: auto;\n  width: 54px;\n  text-align: right;\n  transform: translateY(-50%);\n}\n.bird-style-part.is-second .bird-flock-name {\n  left: auto;\n  right: 0;\n  text-align: left;\n}\n.bird-style-part:has(:focus-visible) .bird-flock-name {\n  outline: 2.5px solid var(--bird-focus);\n  outline-offset: 4px;\n  border-radius: 8px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .bird-lines,\n  .bird-piece,\n  .bird-lines .bird-mark,\n  .bird-thumb {\n    transition-duration: 0.01s;\n  }\n}\n.bird-title {\n  display: block;\n  margin: 0 auto;\n}\n.bird-title .bird-native {\n  cursor: default;\n  pointer-events: none;\n}\n.bird-none .bird-title .bird-native {\n  opacity: 1;\n  font-size: clamp(60px, 12vw, 200px);\n  text-align: center;\n}\n.bird-title-light {\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  filter: blur(7px);\n  transition: opacity 0.6s;\n}\n.bird-title-light path {\n  fill: none;\n  stroke: rgb(var(--bird-floor));\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  vector-effect: non-scaling-stroke;\n}\n[data-bird-theme='crows'] .bird-title-light {\n  opacity: 0.62;\n}\n";
 
 // src/themes.js
 var clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
@@ -3679,8 +3679,8 @@ var Stage = class {
   }
   draw() {
     if (!this.ready || this.lost) return;
-    const u = this.uniforms, shadow = this.shadows;
-    u.uView.value.set(0, this.top, this.width, this.height);
+    const u = this.uniforms, shadow = this.shadows, { scale } = this.flock.view, viewTop = this.top / scale, width = this.width / scale, height = this.height / scale;
+    u.uView.value.set(0, viewTop, width, height);
     for (const b of this.batches) b.count = 0;
     shadow.count = 0;
     const crowded = this.flock.inAir > 70;
@@ -3688,11 +3688,11 @@ var Stage = class {
     this.drawBaths();
     for (const b of this.flock.birds) {
       if (b.mode === "gone" || shadow.count >= shadow.most) continue;
-      const S = b.scale * (1 + Math.max(b.y, 0) * 9e-4), screenY = b.z * SIN_VIEW - b.y * COS_VIEW - this.top, reach2 = S * 3.2;
-      const groundY = b.z * SIN_VIEW - this.top;
-      if (b.x < -reach2 || b.x > this.width + reach2 || Math.max(screenY, groundY) < -reach2 || Math.min(screenY, groundY) > this.height + reach2)
+      const S = b.scale * (1 + Math.max(b.y, 0) * 9e-4), screenY = b.z * SIN_VIEW - b.y * COS_VIEW - viewTop, reach2 = S * 3.2;
+      const groundY = b.z * SIN_VIEW - viewTop;
+      if (b.x < -reach2 || b.x > width + reach2 || Math.max(screenY, groundY) < -reach2 || Math.min(screenY, groundY) > height + reach2)
         continue;
-      const size = S * this.dpr, quick = b.mode === "fly" && (crowded || this.light) ? 1.7 : 1;
+      const size = S * this.dpr * scale, quick = b.mode === "fly" && (crowded || this.light) ? 1.7 : 1;
       let batch = this.batches[size > 74 * quick ? 2 : size > 30 * quick ? 1 : 0];
       if (batch.count >= batch.most) batch = this.batches[1];
       const d = batch.data;
@@ -3745,7 +3745,7 @@ var Stage = class {
       const lift = Math.max(b.y + b.hop - (b.spot?.ground || 0), 0), sd = shadow.data;
       let q = shadow.count++ * shadow.stride, soft = lift / S;
       sd[q++] = b.x + lift * 0.4 + S * 0.08;
-      sd[q++] = groundY + this.top + lift * 0.1 + S * 0.04 - (b.spot?.ground || 0) * COS_VIEW;
+      sd[q++] = groundY + viewTop + lift * 0.1 + S * 0.04 - (b.spot?.ground || 0) * COS_VIEW;
       sd[q++] = S;
       sd[q++] = this.softShadows ? Math.min(soft * 0.075, crowded ? 0.7 : 0.95) : Math.min(soft * 0.05, 0.4);
       sd[q++] = b.yaw;
@@ -3794,7 +3794,7 @@ var Stage = class {
       b.mesh.visible = b.shown;
       if (!b.shown) continue;
       const u = b.mesh.material.uniforms;
-      u.uSpot.value.set(b.x, b.y, this.dpr, b.y / SIN_VIEW);
+      u.uSpot.value.set(b.x, b.y, this.dpr * this.flock.view.scale, b.y / SIN_VIEW);
       u.uSamples.value = this.dpr > 1.6 || this.samples < 4 ? 2 : 4;
       u.uWater.value.set(b.level, b.time, b.lively, b.spring);
       b.rings.forEach((r, i) => u.uRings.value[i].fromArray(r));
@@ -3979,7 +3979,7 @@ var Control = class {
           off,
           width: layer.width,
           height: layer.height,
-          scale: clamp(Math.ceil(window.devicePixelRatio || 1), 2, 3)
+          scale: clamp(Math.ceil((window.devicePixelRatio || 1) * this.kit.scale), 2, 3)
         }),
         done: (pictures) => {
           pictures.forEach((p, i) => hang(slot.canvases[i], p));
@@ -4059,12 +4059,23 @@ var Control = class {
     this.spots = spots;
     this.kit.flock.settle(this, spots, options);
   }
+  /* Everything in a control and all birds are measured in pixels of the kit. BirdUI.size() says how large those are on the page:
+     the browser zooms the elements by it, and places on the page are divided by it. */
   measure() {
-    const r = this.host.getBoundingClientRect();
-    this.nx = r.left + window.scrollX;
-    this.ny = r.top + window.scrollY;
+    const r = this.host.getBoundingClientRect(), { scale, reported } = this.kit;
+    this.nx = r.left / reported + window.scrollX / scale;
+    this.ny = r.top / reported + window.scrollY / scale;
     this.shown = r.width > 0 && r.height > 0;
-    this.hostWidth = r.width;
+    this.hostWidth = r.width / reported;
+  }
+  // The width of the element around the control.
+  get space() {
+    return this.host.parentNode.clientWidth / this.kit.scale;
+  }
+  // Where a finger or a mouse is, counted from the left edge of the control or of an element in it.
+  across(e, el = this.host) {
+    const r = el.getBoundingClientRect();
+    return [e.clientX / this.kit.scale - r.left / this.kit.reported, r.width / this.kit.reported];
   }
   move() {
     const dx = this.nx - this.x, dy = this.ny - this.y;
@@ -4243,7 +4254,7 @@ var Radio = class _Radio extends Control {
 };
 var Slider = class extends Control {
   constructor(kit2, el) {
-    super(kit2, el, Math.round(Math.max(220, el.parentNode.clientWidth)), 68);
+    super(kit2, el, Math.round(Math.max(220, el.parentNode.clientWidth / kit2.scale)), 68);
     this.fluid = true;
     this.size();
     this.reading = make("output", "bird-text", this.host);
@@ -4295,7 +4306,7 @@ var Slider = class extends Control {
   // Map the pointer to the drawn track, not to the browser's own hidden thumb.
   drag() {
     const el = this.el, set = (e) => {
-      const r = this.host.getBoundingClientRect(), m = this.height / 2, min = +el.min || 0, max = el.max === "" ? 100 : +el.max, t = clamp((e.clientX - r.left - m) / (r.width - 2 * m), 0, 1), old = el.value;
+      const [x, width] = this.across(e), m = this.height / 2, min = +el.min || 0, max = el.max === "" ? 100 : +el.max, t = clamp((x - m) / (width - 2 * m), 0, 1), old = el.value;
       enter(el, min + t * (max - min));
       if (el.value !== old) fire(el, "input");
     };
@@ -4410,7 +4421,7 @@ var Segment = class extends Control {
   }
   fit() {
     const n = this.radios.length;
-    this.part = Math.floor(clamp((this.host.parentNode.clientWidth - 36 || 400) / n, 76, +this.el.dataset.part || 134));
+    this.part = Math.floor(clamp((this.space - 36 || 400) / n, 76, +this.el.dataset.part || 134));
     return this.part * n + 12;
   }
   get pill() {
@@ -4478,10 +4489,7 @@ var Password = class extends Control {
     this.ids = [];
     this.nextId = 0;
     this.text = "";
-    const index = (e) => {
-      const r = this.host.getBoundingClientRect();
-      return clamp(Math.round((e.clientX - r.left - this.left) / this.pitch), 0, el.value.length);
-    };
+    const index = (e) => clamp(Math.round((this.across(e)[0] - this.left) / this.pitch), 0, el.value.length);
     this.on(el, "pointerdown", (e) => {
       if (e.button || el.disabled || this.open) return;
       e.preventDefault();
@@ -4502,7 +4510,7 @@ var Password = class extends Control {
     this.on(el, "dblclick", () => el.select());
   }
   fit() {
-    return Math.round(clamp(this.host.parentNode.clientWidth - 24 || 320, 200, 320));
+    return Math.round(clamp(this.space - 24 || 320, 200, 320));
   }
   // Text stands on a branch as it would on the line of a form.
   reshape() {
@@ -4634,10 +4642,7 @@ var Rating = class extends Control {
     this.width = this.fit();
     this.size();
     this.reshape();
-    const at = (e) => {
-      const r = this.host.getBoundingClientRect();
-      return clamp(Math.ceil((e.clientX - r.left) / this.pitch), 1, 5);
-    }, set = (v) => {
+    const at = (e) => clamp(Math.ceil(this.across(e)[0] / this.pitch), 1, 5), set = (v) => {
       if (+el.value === v) return;
       enter(el, v);
       fire(el, "input");
@@ -4663,7 +4668,7 @@ var Rating = class extends Control {
     this.on(el, "pointercancel", end);
   }
   fit() {
-    this.pitch = Math.floor(clamp((this.host.parentNode.clientWidth - 24 || 360) / 5, 48, 63));
+    this.pitch = Math.floor(clamp((this.space - 24 || 360) / 5, 48, 63));
     return this.pitch * 5;
   }
   round(i, theme) {
@@ -4939,8 +4944,8 @@ var Music = class extends Control {
     this.reshape();
     this.on(el, "click", () => this.playing ? this.pause() : this.play());
     const seek = this.seek, to = (e) => {
-      const r = seek.getBoundingClientRect();
-      this.jump(clamp((e.clientX - r.left - 8) / (r.width - 16), 0, 1) * this.duration);
+      const [x, width] = this.across(e, seek);
+      this.jump(clamp((x - 8) / (width - 16), 0, 1) * this.duration);
     };
     seek.addEventListener("pointerdown", (e) => {
       if (e.button || !this.duration) return;
@@ -4971,7 +4976,7 @@ var Music = class extends Control {
     });
   }
   fit() {
-    return Math.round(clamp(this.host.parentNode.clientWidth - 24 || 344, 240, 344));
+    return Math.round(clamp(this.space - 24 || 344, 240, 344));
   }
   retire() {
     this.audio?.pause();
@@ -5251,8 +5256,8 @@ var Carried = class extends Control {
   drawFace() {
     const p = this.pose, t = `translate(${p.x.toFixed(2)}px,${(-p.h * COS_VIEW).toFixed(2)}px) rotate(${p.tilt.toFixed(4)}rad) scale(${(1 + p.h * 4e-4).toFixed(4)})`, key = t + p.alpha;
     if (this.up) {
-      this.face.style.left = this.x + this.fx - window.scrollX + "px";
-      this.face.style.top = this.y + this.fy - window.scrollY + "px";
+      this.face.style.left = this.x + this.fx - this.kit.flock.view.left + "px";
+      this.face.style.top = this.y + this.fy - this.kit.flock.view.top + "px";
     }
     if (key !== this.drawn) {
       this.drawn = key;
@@ -5264,7 +5269,7 @@ var Carried = class extends Control {
   }
   // Height at which the face is above the top edge of the window.
   get outOfSight() {
-    return (Math.max(0, this.y - window.scrollY) + this.height + 90) / COS_VIEW;
+    return (Math.max(0, this.y - this.kit.flock.view.top) + this.height + 90) / COS_VIEW;
   }
 };
 var Hold = class extends Carried {
@@ -5416,17 +5421,18 @@ var Card = class extends Carried {
     this.write();
     this.on(el, "pointerdown", (e) => {
       if (e.button || el.disabled || this.phase !== "home") return;
-      this.grab = { x: e.clientX, id: e.pointerId, speed: 0, last: e.clientX, at: e.timeStamp };
+      const x = e.clientX / kit2.scale;
+      this.grab = { x, id: e.pointerId, speed: 0, last: x, at: e.timeStamp };
       el.setPointerCapture(e.pointerId);
     });
     this.on(el, "pointermove", (e) => {
       const g = this.grab;
       if (!g || g.id !== e.pointerId) return;
-      const dt = Math.max(e.timeStamp - g.at, 1);
-      g.speed = mix(g.speed, (e.clientX - g.last) / dt, 0.4);
-      g.last = e.clientX;
+      const x = e.clientX / kit2.scale, dt = Math.max(e.timeStamp - g.at, 1);
+      g.speed = mix(g.speed, (x - g.last) / dt, 0.4);
+      g.last = x;
       g.at = e.timeStamp;
-      this.pull = e.clientX - g.x;
+      this.pull = x - g.x;
       if (Math.abs(this.pull) > 5) this.swiped = true;
     });
     const end = (e) => {
@@ -5457,7 +5463,7 @@ var Card = class extends Carried {
     this.pull = 0;
   }
   fit() {
-    return Math.round(clamp(this.host.parentNode.clientWidth - 24 || 344, 240, 344));
+    return Math.round(clamp(this.space - 24 || 344, 240, 344));
   }
   // A card tied to a branch. The birds sit on the branch and carry both.
   reshape() {
@@ -5517,9 +5523,9 @@ var Card = class extends Carried {
   }
   update(dt) {
     super.update(dt);
-    const p = this.pose, still = this.kit.flock.reduced;
+    const p = this.pose, { view, reduced: still } = this.kit.flock;
     this.clock += dt;
-    const run = (this.way > 0 ? window.innerWidth - (this.x - window.scrollX) : this.x - window.scrollX + this.width) + 80;
+    const run = (this.way > 0 ? view.width - (this.x - view.left) : this.x - view.left + this.width) + 80;
     if (this.phase === "home") {
       if (!still) {
         p.x = this.grab ? this.pull : follow(p.x, 0, 16, dt);
@@ -5607,7 +5613,7 @@ var Flocks = class extends Control {
     });
   }
   fit() {
-    const n = this.radios.length, room = this.host.parentNode.clientWidth - 24 || 640;
+    const n = this.radios.length, room = this.space - 24 || 640;
     this.across = clamp(Math.floor(room / 96), 2, n);
     if (this.across < n) this.across = Math.ceil(n / Math.ceil(n / this.across));
     this.part = Math.floor(clamp(room / this.across, 84, 122));
@@ -5768,11 +5774,14 @@ var kit = {
   styleName: "nest",
   styles: STYLES,
   quality: 3,
+  scale: 1,
+  // the size of the controls, and what getBoundingClientRect makes of it: older browsers leave a zoom out
+  reported: 1,
   thrift: 1,
   lively: false,
   // quality: 3 full, 2 simpler shadows and slightly smaller flocks, 1 the least
   start(options = {}) {
-    const { theme = "songbirds", style = "nest", shy = true, root = document } = options;
+    const { theme = "songbirds", style = "nest", shy = true, size = "auto", root = document } = options;
     if (!this.flock) {
       this.addSheet();
       this.hire();
@@ -5790,6 +5799,8 @@ var kit = {
         },
         { signal }
       );
+      this.narrow = matchMedia("(max-width: 480px)");
+      this.narrow.addEventListener("change", () => this.size(this.wantedSize), { signal });
       const seen = () => {
         this.lastTouch = this.flock.time;
       };
@@ -5815,6 +5826,7 @@ var kit = {
       this.wanted = theme;
       this.styleName = document.documentElement.dataset.birdStyle = styleName(style);
       this.dressPage(this.resolve(theme));
+      this.size(size);
       const remeasure = () => {
         this.dirty = this.refit = true;
       };
@@ -5844,6 +5856,7 @@ var kit = {
       if (options.theme !== void 0) this.theme(theme);
       if (options.style !== void 0) this.style(style);
       if (options.shy !== void 0) this.shy(shy);
+      if (options.size !== void 0) this.size(size);
     }
     this.refresh(root);
     return this;
@@ -5871,6 +5884,8 @@ var kit = {
       stage: null,
       drawn: false,
       quality: 3,
+      scale: 1,
+      reported: 1,
       thrift: 1,
       lively: false,
       judged: 0
@@ -5895,6 +5910,30 @@ var kit = {
   shy(on) {
     if (on === void 0) return !!this.flock?.shy;
     if (this.flock) this.flock.shy = !!on;
+    return this;
+  },
+  /* How large everything is: 1 is the size the kit was drawn for. 'auto' makes it smaller on narrow screens. Text keeps its size
+     and what a finger has to hit stays large enough. */
+  size(value) {
+    if (value === void 0) return this.scale;
+    if (!this.flock) return this;
+    this.wantedSize = value;
+    let scale = value === "auto" ? this.narrow.matches ? 0.82 : 1 : clamp(+value || 1, 0.6, 1.5);
+    if (!CSS.supports("zoom", "0.5")) scale = 1;
+    if (scale === this.scale) return this;
+    this.scale = scale;
+    const set = document.documentElement.style;
+    for (const [name, length] of [
+      ["size", scale],
+      ["least-text", scale < 1 ? 16 / scale + "px" : ""],
+      ["least-touch", scale < 1 ? 44 / scale + "px" : ""]
+    ])
+      set.setProperty("--bird-" + name, length);
+    const probe = make("span", "bird-ui", document.body);
+    probe.style.cssText = "position:absolute;width:100px;height:1px;margin:0";
+    this.reported = probe.getBoundingClientRect().width / 100;
+    probe.remove();
+    this.dirty = this.refit = this.flock.changed = true;
     return this;
   },
   refresh(root = document) {
@@ -6093,11 +6132,18 @@ var kit = {
     }
     this.dirty = false;
     flock.reduced = this.calm.matches;
-    Object.assign(flock.view, { left: window.scrollX, top: window.scrollY, width: window.innerWidth, height: window.innerHeight });
+    const { scale } = this;
+    Object.assign(flock.view, {
+      left: window.scrollX / scale,
+      top: window.scrollY / scale,
+      width: window.innerWidth / scale,
+      height: window.innerHeight / scale,
+      scale
+    });
     const p = flock.pointer;
     if (p.cx !== void 0) {
-      p.x = p.cx + window.scrollX;
-      p.y = p.cy + window.scrollY;
+      p.x = (p.cx + window.scrollX) / scale;
+      p.y = (p.cy + window.scrollY) / scale;
     }
     for (const c of this.controls) c.move();
     this.refit = false;
@@ -6415,7 +6461,7 @@ var Title = class extends Control {
   }
   // As large as the space allows. Narrow pages get one word per line, and taller letters.
   fit() {
-    const room = Math.max(240, this.host.parentNode.clientWidth), words = this.text.split(/\s+/), lines = room < 760 ? words : [words.join(" ")], widths = lines.map((line) => this.measureLine(line)), margin = room < 760 ? 58 : 60, most = (+this.el.dataset.height || 300) / 100;
+    const room = Math.max(240, this.space), words = this.text.split(/\s+/), lines = room < 760 ? words : [words.join(" ")], widths = lines.map((line) => this.measureLine(line)), margin = room < 760 ? 58 : 60, most = (+this.el.dataset.height || 300) / 100;
     this.kx = Math.min((room - margin) / Math.max(...widths), most);
     this.ky = Math.min(this.kx * (room < 760 ? 1.45 : 1), most);
     this.rows = lines.map((line, i) => ({ line, width: widths[i] * this.kx }));

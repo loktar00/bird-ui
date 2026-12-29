@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Fixed: black boxes in place of nests and ceramic, seen in Brave on Android. The pictures of the controls now stay when the browser loses its graphics memory.
+- Controls and birds are a little smaller on phones. `BirdUI.size()` and the option `size` set any other size.
+- The website has a menu on small screens, and small controls share a row there.
 - The website has a picture and a description for link previews.
 - Less memory on phones: a slightly smaller canvas for the birds, and only the pictures of the current theme are kept.
 

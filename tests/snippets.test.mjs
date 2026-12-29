@@ -175,11 +175,13 @@ const virtual = files => ({
 });
 
 const guides = {
-  async 'getting-started'([whole, later, module]) {
+  async 'getting-started'([whole, size, later, module]) {
     const page = await open('/dist/hello.html', { html: whole.code });
     await page.click('label');
     assert.equal(await text(page, '#answer'), 'Hello');
     assert.equal(await page.evaluate(() => BirdUI.theme()), 'cardinals');
+    await page.evaluate(code => new Function(code)(), size.code);
+    await said(page, '0.9');
     await page.evaluate(code => new Function(code)(), later.code);
     assert.equal(await page.evaluate(() => BirdUI.controls.length), 2);
     await settled(page);

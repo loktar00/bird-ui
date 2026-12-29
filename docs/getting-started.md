@@ -39,7 +39,19 @@ Every control stays the native element it was. Its value, its events, its label 
 | `theme` | `'songbirds'`, `'goldfinches'`, `'bluejays'`, `'cardinals'`, `'snowbirds'`, `'crows'`, `'auto'` | The flock and its colors. See [themes](themes.md). |
 | `style` | `'nest'`, `'clean'` | What the birds sit on. See [styles](styles.md). |
 | `shy` | `true`, `false` | Whether birds keep away from the mouse. See [shy birds](shy-birds.md). |
+| `size` | `'auto'`, or a number from `0.6` to `1.5` | How large the controls and birds are. `'auto'` is 0.82 on screens up to 480 pixels wide and 1 on all others. |
 | `root` | an element | Only looks for controls inside this element. |
+
+## Size
+
+On phones the controls are a little smaller, so that more of them fit on the screen. Birds, containers and the space around them shrink together. Text keeps the size of your page, and a finger always has at least 44 pixels to hit. Choose a size of your own, at the start or later:
+
+```js
+BirdUI.size(0.9);
+console.log(BirdUI.size()); // 0.9
+```
+
+`BirdUI.size('auto')` goes back to the size that fits the screen. Browsers without the CSS property `zoom`, such as Firefox before 126, always use 1.
 
 ## Controls that come later
 
