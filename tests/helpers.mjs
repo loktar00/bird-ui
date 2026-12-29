@@ -8,9 +8,21 @@ export const root = fileURLToPath(new URL('..', import.meta.url));
 export const read = (...parts) => readFile(join(root, ...parts), 'utf8').then(text => text.replace(/\r\n/g, '\n'));
 
 // The code blocks of a Markdown file, exactly as printed.
-export const blocksOf = markdown => [...markdown.matchAll(/^```(\w+)([^\n]*)\n([\s\S]*?)\n```$/gm)].map(([, language, more, code]) => ({ language, live: more.trim() === 'live', code }));
+export const blocksOf = markdown =>
+  [...markdown.matchAll(/^```(\w+)([^\n]*)\n([\s\S]*?)\n```$/gm)].map(([, language, more, code]) => ({
+    language,
+    live: more.trim() === 'live',
+    code,
+  }));
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.mp3': 'audio/mpeg',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+};
 const extra = new Map(); // pages that only exist during a test
 const server = createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
@@ -68,6 +80,8 @@ export async function open(path, { html, files = {}, birds = true, ...context } 
 export async function settled(page) {
   await page.waitForTimeout(120); // the kit notices a new value in the next frame
   await page.waitForFunction(() =>
-    BirdUI.controls.every(c => !c.visible || (c.birds.length === (c.spots?.length ?? 0) && c.birds.every(b => b.mode === 'perch' && !b.scare))),
+    BirdUI.controls.every(
+      c => !c.visible || (c.birds.length === (c.spots?.length ?? 0) && c.birds.every(b => b.mode === 'perch' && !b.scare)),
+    ),
   );
 }

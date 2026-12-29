@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Birds</title>
+<style>
+  body { margin: 80px; font: 18px system-ui; background: var(--bird-page); color: var(--bird-ink) }
+</style>
+
+<input type="checkbox" id="hello" data-birds>
+<label for="hello">Say hello</label>
+<p id="answer">Quiet</p>
+
+<script src="../dist/bird-ui.js"></script>
+<script>
+  BirdUI.start({ theme: 'cardinals' });
+
+  const hello = document.getElementById('hello');
+  hello.addEventListener('change', () => {
+    document.getElementById('answer').textContent = hello.checked ? 'Hello' : 'Quiet';
+  });
+</script>

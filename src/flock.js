@@ -187,8 +187,9 @@ class Flock {
       const b = spare[i];
       if (b.mode !== 'perch') continue;
       for (const s of free.values()) {
+        if (!this.fits(b, s)) continue;
         const w = this.spotWorld(control, s);
-        if (this.fits(b, s) && Math.hypot(b.x - w[0], b.y - w[1], b.z - w[2]) < 5) {
+        if (Math.hypot(b.x - w[0], b.y - w[1], b.z - w[2]) < 5) {
           this.soothe(b);
           b.spot = s;
           free.delete(s.key);

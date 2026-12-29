@@ -22,6 +22,7 @@ class Stage {
     this.flock = flock;
     this.margin = 140;
     this.softShadows = true;
+    this.fine = true; // the finer mesh for birds of middle size
     this.samples = 4;
     this.baths = [];
     this.ready = false;
@@ -288,7 +289,7 @@ class Stage {
       )
         continue;
       const size = S * this.dpr;
-      let batch = this.batches[size > 74 ? 2 : size > 30 ? 1 : 0];
+      let batch = this.batches[size > 74 ? 2 : size > (this.fine ? 30 : 46) ? 1 : 0];
       if (batch.count >= batch.most) batch = this.batches[1];
       const d = batch.data;
       let o = batch.count++ * batch.stride;

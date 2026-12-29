@@ -4,7 +4,22 @@ import { join } from 'node:path';
 import { Marked } from 'marked';
 
 const REPOSITORY = 'https://github.com/loktar00/bird-ui';
-export const CONTROLS = ['toggle', 'checkbox', 'radio', 'slider', 'segmented-choice', 'hold-button', 'password', 'stepper', 'rating', 'like', 'loading', 'music-player', 'notification-card', 'theme-picker'];
+export const CONTROLS = [
+  'toggle',
+  'checkbox',
+  'radio',
+  'slider',
+  'segmented-choice',
+  'hold-button',
+  'password',
+  'stepper',
+  'rating',
+  'like',
+  'loading',
+  'music-player',
+  'notification-card',
+  'theme-picker',
+];
 export const GUIDES = ['themes', 'styles', 'shy-birds', 'seed-title', 'accessibility', 'performance', 'react', 'vue', 'removing'];
 
 // The examples on the page have ids of their own, such as "password".
@@ -61,13 +76,22 @@ function section(name, source, folder) {
     },
   });
   const html = marked.parse(source).replace('<!--live-->', () => `<div class="stage">${live}</div>`);
-  return { title, script, html: `<section class="doc ${folder}" id="${idOf(name)}" data-file="${folder === 'control' ? 'controls/' : ''}${name}">\n${html}</section>\n` };
+  return {
+    title,
+    script,
+    html: `<section class="doc ${folder}" id="${idOf(name)}" data-file="${folder === 'control' ? 'controls/' : ''}${name}">\n${html}</section>\n`,
+  };
 }
 
 export async function renderPage(root, version) {
   const read = (...parts) => readFile(join(root, ...parts), 'utf8').then(t => t.replace(/\r\n/g, '\n'));
   const load = (names, folder) =>
-    Promise.all(names.map(async name => ({ name, ...section(name, await read('docs', ...(folder === 'control' ? ['controls'] : []), name + '.md'), folder) })));
+    Promise.all(
+      names.map(async name => ({
+        name,
+        ...section(name, await read('docs', ...(folder === 'control' ? ['controls'] : []), name + '.md'), folder),
+      })),
+    );
   const [start] = await load(['getting-started'], 'guide'),
     controls = await load(CONTROLS, 'control'),
     guides = await load(GUIDES, 'guide');
@@ -78,7 +102,10 @@ export async function renderPage(root, version) {
     start: start.html,
     controls: controls.map(s => s.html).join('\n'),
     guides: guides.map(s => s.html).join('\n'),
-    scripts: [start, ...controls, ...guides].filter(s => s.script).map(s => `{\n${s.script}\n}`).join('\n'),
+    scripts: [start, ...controls, ...guides]
+      .filter(s => s.script)
+      .map(s => `{\n${s.script}\n}`)
+      .join('\n'),
     controlLinks: links(controls),
     guideLinks: links(guides),
   };

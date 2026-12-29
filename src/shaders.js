@@ -503,4 +503,18 @@ void main() {
   if (uFlat > 0.0) sum = mix(sum, flat_, uFlat); if (sum.a < 0.004) discard; outColor = sum / uSamples; gl_FragDepth = near;
 }`;
 
-export { BATH, BATH_FRAGMENT, BATH_VERTEX, BIRD_FRAGMENT, BIRD_VERTEX, BIT, BIT_FRAGMENT, BIT_VERTEX, COS_VIEW, SHADOW_FRAGMENT, SHADOW_VERTEX, SIN_VIEW, bathFloor };
+export {
+  BATH,
+  BATH_FRAGMENT,
+  BATH_VERTEX,
+  BIRD_FRAGMENT,
+  BIRD_VERTEX,
+  BIT,
+  BIT_FRAGMENT,
+  BIT_VERTEX,
+  COS_VIEW,
+  SHADOW_FRAGMENT,
+  SHADOW_VERTEX,
+  SIN_VIEW,
+  bathFloor,
+};

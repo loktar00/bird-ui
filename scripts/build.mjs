@@ -9,7 +9,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..'),
   at = (...parts) => join(root, ...parts),
   { version } = JSON.parse(await readFile(at('package.json'), 'utf8'));
 
-const shared = { bundle: true, target: 'es2022', loader: { '.css': 'text' }, absWorkingDir: root, legalComments: 'inline', logLevel: 'warning', sourcemap: false };
+const shared = {
+  bundle: true,
+  target: 'es2022',
+  loader: { '.css': 'text' },
+  absWorkingDir: root,
+  legalComments: 'inline',
+  logLevel: 'warning',
+  sourcemap: false,
+};
 
 // One ready file: three.js is inside and window.BirdUI is the kit.
 await build({
@@ -36,5 +44,6 @@ await writeFile(at('docs/index.html'), await renderPage(root, version));
 await writeFile(at('docs/.nojekyll'), '');
 await copyFile(at('dist/bird-ui.js'), at('docs/site/bird-ui.js'));
 for (const name of ['site.css', 'site.js']) await copyFile(at('website', name), at('docs/site', name));
-for (const name of await readdir(at('website/assets'))) await copyFile(at('website/assets', name), at('docs', name === 'song.mp3' ? '' : 'site', name));
+for (const name of await readdir(at('website/assets')))
+  await copyFile(at('website/assets', name), at('docs', name === 'song.mp3' ? '' : 'site', name));
 console.log('Built dist/ and docs/');

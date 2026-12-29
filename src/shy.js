@@ -169,7 +169,8 @@ const shyness = {
         x = px + Math.cos(angle) * r,
         y = clamp(py + Math.sin(angle) * r + b.scale * 0.45, c.y - 6, c.y + c.height + 4);
       let free = Math.hypot(x - px, y - py) * 0.6;
-      for (const o of c.birds) if (o !== b) free = Math.min(free, Math.hypot((o.beside?.[0] ?? o.x) - x, (o.beside?.[2] ?? o.z) * SIN_VIEW - y));
+      for (const o of c.birds)
+        if (o !== b) free = Math.min(free, Math.hypot((o.beside?.[0] ?? o.x) - x, (o.beside?.[2] ?? o.z) * SIN_VIEW - y));
       if (free > most) [best, most] = [[x, 0, y / SIN_VIEW], free];
     }
     return best;

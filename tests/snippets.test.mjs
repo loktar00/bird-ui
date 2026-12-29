@@ -16,7 +16,8 @@ const center = async (page, selector) => {
   return [box.x + box.width / 2, box.y + box.height / 2, box];
 };
 const text = (page, selector) => page.locator(selector).textContent();
-const said = (page, line) => page.waitForFunction(() => true).then(() => assert.ok(page.said.includes(line), `expected "${line}" in ${JSON.stringify(page.said)}`));
+const said = (page, line) =>
+  page.waitForFunction(() => true).then(() => assert.ok(page.said.includes(line), `expected "${line}" in ${JSON.stringify(page.said)}`));
 
 // What a visitor does with each control, and what has to come out of it.
 const uses = {
@@ -114,7 +115,10 @@ const uses = {
     await said(page, 'Playing');
     await page.waitForFunction(() => BirdUI.controls[0].now > 0.5);
     await page.getByRole('slider', { name: 'Position in Morning song' }).press('PageUp');
-    assert.ok(page.said.some(line => /^Now at \d+(\.\d+)? seconds$/.test(line)), page.said.join());
+    assert.ok(
+      page.said.some(line => /^Now at \d+(\.\d+)? seconds$/.test(line)),
+      page.said.join(),
+    );
     await page.getByRole('button', { name: 'Pause Morning song' }).click({ position: { x: 30, y: 46 } });
   },
   async 'notification-card'(page) {
@@ -145,7 +149,20 @@ for (const name of CONTROLS)
   });
 
 const bundle = (contents, more = {}) =>
-  build({ stdin: { contents, resolveDir: root, loader: 'jsx' }, bundle: true, write: false, format: 'iife', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' }, ...more }).then(r => r.outputFiles[0].text);
+  build({
+    stdin: { contents, resolveDir: root, loader: 'jsx' },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    jsx: 'automatic',
+    define: {
+      'process.env.NODE_ENV': '"production"',
+      __VUE_OPTIONS_API__: 'true',
+      __VUE_PROD_DEVTOOLS__: 'false',
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+    },
+    ...more,
+  }).then(r => r.outputFiles[0].text);
 // Files that only exist in the documentation.
 const virtual = files => ({
   name: 'printed',
@@ -165,12 +182,20 @@ const guides = {
     assert.equal(await page.evaluate(() => BirdUI.controls.length), 2);
     await settled(page);
     assert.deepEqual(page.wrong, []);
-    const second = await open('/module.html', { html: `<!doctype html><title>x</title><input type="checkbox" data-birds checked aria-label="x"><script src="/module.js"></script>`, files: { '/module.js': await bundle(module.code) } });
+    const second = await open('/module.html', {
+      html: `<!doctype html><title>x</title><input type="checkbox" data-birds checked aria-label="x"><script src="/module.js"></script>`,
+      files: { '/module.js': await bundle(module.code) },
+    });
     assert.equal(await second.locator('canvas.bird-canvas').count(), 1);
     assert.deepEqual(second.wrong, []);
   },
   async themes([js, css, listen]) {
-    const page = await open('/themes.html', { html: shell(`<style>${css.code}</style><a href="#">x</a><input type="checkbox" data-birds checked aria-label="x">`, `${listen.code}\n${js.code}`) });
+    const page = await open('/themes.html', {
+      html: shell(
+        `<style>${css.code}</style><a href="#">x</a><input type="checkbox" data-birds checked aria-label="x">`,
+        `${listen.code}\n${js.code}`,
+      ),
+    });
     await said(page, 'crows');
     assert.equal(await page.evaluate(() => localStorage.getItem('flock')), 'crows');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(27, 30, 38)');
@@ -225,9 +250,14 @@ const guides = {
     });
   },
   async removing([js]) {
-    const html = '<label id="a"><input type="checkbox" class="mine" data-birds="toggle"> A</label><input type="range" id="b" value="30" data-birds><div data-birds="segment"><label><input type="radio" name="n" value="1" checked> One</label><label><input type="radio" name="n" value="2"> Two</label></div><button id="d" data-birds="hold">Hold</button>';
+    const html =
+      '<label id="a"><input type="checkbox" class="mine" data-birds="toggle"> A</label><input type="range" id="b" value="30" data-birds><div data-birds="segment"><label><input type="radio" name="n" value="1" checked> One</label><label><input type="radio" name="n" value="2"> Two</label></div><button id="d" data-birds="hold">Hold</button>';
     const page = await open('/removing.html', { html: shell(`<main>${html}</main>`) });
-    const plain = await (await open('/plain.html', { html: shell(`<main>${html}</main>`, '', ''), birds: false })).locator('main').innerHTML();
+    const plain = await (
+      await open('/plain.html', { html: shell(`<main>${html}</main>`, '', ''), birds: false })
+    )
+      .locator('main')
+      .innerHTML();
     await settled(page);
     await page.click('.mine');
     await page.evaluate(code => new Function(code)(), js.code);
@@ -245,7 +275,10 @@ const guides = {
   },
 };
 async function framework(script, more) {
-  const page = await open('/app.html', { html: '<!doctype html><title>x</title><div id="app"></div><script src="/app.js"></script>', files: { '/app.js': script } });
+  const page = await open('/app.html', {
+    html: '<!doctype html><title>x</title><div id="app"></div><script src="/app.js"></script>',
+    files: { '/app.js': script },
+  });
   await page.click('label[for=sound]');
   await page.getByText('Sound is off').waitFor();
   const [, y, box] = await center(page, '#level');
@@ -270,10 +303,40 @@ for (const name of ['getting-started', ...GUIDES])
 
 test('the website shows the same code as the Markdown files', async () => {
   const page = await open('/docs/index.html');
-  const shown = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.doc')].map(s => [s.dataset.file, [...s.querySelectorAll('pre code')].map(c => c.textContent)])));
+  const shown = await page.evaluate(() =>
+    Object.fromEntries(
+      [...document.querySelectorAll('.doc')].map(s => [s.dataset.file, [...s.querySelectorAll('pre code')].map(c => c.textContent)]),
+    ),
+  );
   for (const name of [...CONTROLS.map(n => 'controls/' + n), 'getting-started', ...GUIDES])
-    assert.deepEqual(shown[name], blocksOf(await read('docs', name + '.md')).map(b => b.code), name);
-  for (const href of await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].map(a => a.hash.slice(1)))) assert.equal(await page.locator('#' + href).count(), 1, href);
+    assert.deepEqual(
+      shown[name],
+      blocksOf(await read('docs', name + '.md')).map(b => b.code),
+      name,
+    );
+  for (const href of await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].map(a => a.hash.slice(1))))
+    assert.equal(await page.locator('#' + href).count(), 1, href);
   assert.ok(address('/').startsWith('http'));
   assert.deepEqual(page.wrong, []);
+});
+
+test('the examples and the README are the code from the documentation', async () => {
+  const printed = async file => blocksOf(await read(file)).map(b => b.code + '\n');
+  const [page] = await printed('docs/getting-started.md');
+  assert.equal(await read('examples/plain.html'), page.replace('src="bird-ui.js"', 'src="../dist/bird-ui.js"'));
+  assert.deepEqual([await read('examples/react/Birds.jsx'), await read('examples/react/Settings.jsx')], await printed('docs/react.md'));
+  assert.deepEqual([await read('examples/vue/Settings.vue')], await printed('docs/vue.md'));
+
+  const [html, js] = await printed('README.md');
+  const plain = await open('/dist/readme.html', { html: `<!doctype html><title>x</title>${html}` });
+  await plain.click('label');
+  assert.equal(await plain.isChecked('#hello'), true);
+  const example = await open('/examples/plain.html');
+  await example.click('label');
+  assert.equal(await text(example, '#answer'), 'Hello');
+  const module = await open('/readme-module.html', {
+    html: '<!doctype html><title>x</title><input type="checkbox" data-birds aria-label="x"><script src="/readme.js"></script>',
+    files: { '/readme.js': await bundle(js) },
+  });
+  assert.deepEqual([...plain.wrong, ...example.wrong, ...module.wrong], []);
 });

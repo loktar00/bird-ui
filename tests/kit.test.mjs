@@ -12,7 +12,13 @@ const form = `<!doctype html><title>x</title><body style="padding:80px"><h1 data
   <input type="checkbox" id="on" data-birds="toggle" checked aria-label="on"><input type="checkbox" id="off" data-birds checked disabled aria-label="off">
   <input type="range" id="rating" min="0" max="5" value="5" data-birds="rating" aria-label="rating">
   <script src="/dist/bird-ui.js"></script><script>BirdUI.start()</script>`;
-const count = (page, id, what) => page.evaluate(([id, what]) => BirdUI.controls.find(c => (id ? c.el.id === id : c.places)).birds.filter(b => (what === 'away' ? b.scare : b.mode !== 'perch')).length, [id, what]);
+const count = (page, id, what) =>
+  page.evaluate(
+    ([id, what]) =>
+      BirdUI.controls.find(c => (id ? c.el.id === id : c.places)).birds.filter(b => (what === 'away' ? b.scare : b.mode !== 'perch'))
+        .length,
+    [id, what],
+  );
 const spelled = async page => {
   await page.waitForFunction(() => BirdUI.controls[0].phase === 'spelled');
   await settled(page);
@@ -110,7 +116,15 @@ test('themes and styles keep every value, and a lost picture comes back', async 
     for (const style of ['clean', 'nest']) {
       await page.evaluate(([t, s]) => BirdUI.theme(t).style(s), [theme, style]);
       await page.waitForTimeout(1500);
-      assert.deepEqual(await page.evaluate(() => [BirdUI.theme(), BirdUI.style(), document.getElementById('on').checked, document.getElementById('rating').value]), [theme, style, true, '5']);
+      assert.deepEqual(
+        await page.evaluate(() => [
+          BirdUI.theme(),
+          BirdUI.style(),
+          document.getElementById('on').checked,
+          document.getElementById('rating').value,
+        ]),
+        [theme, style, true, '5'],
+      );
     }
   await settled(page);
   assert.equal(await page.evaluate(() => BirdUI.flock.birds.every(b => b.species === 6)), true, 'only crows are left');
@@ -121,7 +135,10 @@ test('themes and styles keep every value, and a lost picture comes back', async 
   });
   await page.waitForTimeout(900);
   assert.equal(await page.evaluate(() => BirdUI.stage.lost), false);
-  assert.deepEqual(page.wrong.filter(w => !/context/i.test(w)), []);
+  assert.deepEqual(
+    page.wrong.filter(w => !/context/i.test(w)),
+    [],
+  );
 });
 
 test('the kit can be imported where there is no page', async () => {
@@ -131,7 +148,10 @@ test('the kit can be imported where there is no page', async () => {
 
 test('shipped files: sizes as documented, no source maps, nothing from other servers', async () => {
   const about = await read('docs/performance.md'),
-    [whole, zipped, module] = about.match(/about (\d+) KB, or (\d+) KB[\s\S]*?about (\d+) KB/).slice(1).map(Number),
+    [whole, zipped, module] = about
+      .match(/about (\d+) KB, or (\d+) KB[\s\S]*?about (\d+) KB/)
+      .slice(1)
+      .map(Number),
     kit = await read('dist/bird-ui.js'),
     alone = await read('dist/bird-ui.module.js');
   const near = (bytes, kb) => assert.ok(Math.abs(bytes / 1000 / kb - 1) < 0.08, `${bytes} bytes, documented as ${kb} KB`);

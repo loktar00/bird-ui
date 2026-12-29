@@ -1197,8 +1197,9 @@ var Flock = class {
       const b = spare[i];
       if (b.mode !== "perch") continue;
       for (const s of free.values()) {
+        if (!this.fits(b, s)) continue;
         const w = this.spotWorld(control, s);
-        if (this.fits(b, s) && Math.hypot(b.x - w[0], b.y - w[1], b.z - w[2]) < 5) {
+        if (Math.hypot(b.x - w[0], b.y - w[1], b.z - w[2]) < 5) {
           this.soothe(b);
           b.spot = s;
           free.delete(s.key);
@@ -2394,6 +2395,7 @@ var Stage = class {
     this.flock = flock;
     this.margin = 140;
     this.softShadows = true;
+    this.fine = true;
     this.samples = 4;
     this.baths = [];
     this.ready = false;
@@ -2641,7 +2643,7 @@ var Stage = class {
       if (b.x < -reach2 || b.x > this.width + reach2 || Math.max(screenY, groundY) < -reach2 || Math.min(screenY, groundY) > this.height + reach2)
         continue;
       const size = S * this.dpr;
-      let batch = this.batches[size > 74 ? 2 : size > 30 ? 1 : 0];
+      let batch = this.batches[size > 74 ? 2 : size > (this.fine ? 30 : 46) ? 1 : 0];
       if (batch.count >= batch.most) batch = this.batches[1];
       const d = batch.data;
       let o = batch.count++ * batch.stride;
@@ -5259,7 +5261,17 @@ var kit = {
     for (const name of [...root.style]) if (name.startsWith("--bird-")) root.style.removeProperty(name);
     for (const name of ["birdTheme", "birdStyle", "birdSwap"]) delete root.dataset[name];
     root.classList.remove("bird-none");
-    Object.assign(this, { controls: [], jobs: [], flock: null, stage: null, drawn: false, quality: 3, thrift: 1, lively: false, judged: 0 });
+    Object.assign(this, {
+      controls: [],
+      jobs: [],
+      flock: null,
+      stage: null,
+      drawn: false,
+      quality: 3,
+      thrift: 1,
+      lively: false,
+      judged: 0
+    });
     return this;
   },
   // Shy birds keep away from a mouse that comes close. With no argument it returns whether they are.
@@ -5370,6 +5382,7 @@ var kit = {
     this.quality = q;
     this.thrift = [1, 1.32, 1.15, 1][q];
     this.stage.softShadows = q > 2;
+    this.stage.fine = q > 2;
     this.stage.samples = q > 1 ? 4 : 2;
     this.flock.breath = q > 1;
     this.slow = 16;
@@ -5572,7 +5585,8 @@ var shyness = {
     for (let i = 0; i < 6; i++) {
       const angle = Math.atan2(uy, ux) + random(-0.7, 0.7), r = m.radius * 1.35 + random(8, 14 + m.reach * 0.6), x = px + Math.cos(angle) * r, y = clamp(py + Math.sin(angle) * r + b.scale * 0.45, c.y - 6, c.y + c.height + 4);
       let free = Math.hypot(x - px, y - py) * 0.6;
-      for (const o of c.birds) if (o !== b) free = Math.min(free, Math.hypot((o.beside?.[0] ?? o.x) - x, (o.beside?.[2] ?? o.z) * SIN_VIEW - y));
+      for (const o of c.birds)
+        if (o !== b) free = Math.min(free, Math.hypot((o.beside?.[0] ?? o.x) - x, (o.beside?.[2] ?? o.z) * SIN_VIEW - y));
       if (free > most) [best, most] = [[x, 0, y / SIN_VIEW], free];
     }
     return best;
@@ -5657,14 +5671,21 @@ var LETTERS = {
 var LETTER_GAP = 36;
 var WORD_GAP = 62;
 var LINE_GAP = 44;
-function walkStroke(d, kx, ky, pace) {
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", d);
-  const whole = path.getTotalLength(), fine = Math.max(8, Math.ceil(whole / 2)), dots = [];
-  for (let i = 0; i <= fine; i++) {
-    const p = path.getPointAtLength(whole * i / fine);
-    dots.push([p.x * kx, p.y * ky]);
+var traced = /* @__PURE__ */ new Map();
+function traceStroke(d) {
+  if (!traced.has(d)) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    const whole = path.getTotalLength(), fine = Math.max(8, Math.ceil(whole / 2));
+    traced.set(
+      d,
+      Array.from({ length: fine + 1 }, (_, i) => path.getPointAtLength(whole * i / fine))
+    );
   }
+  return traced.get(d);
+}
+function walkStroke(d, kx, ky, pace) {
+  const dots = traceStroke(d).map((p) => [p.x * kx, p.y * ky]);
   const lengths = [0];
   for (let i = 1; i < dots.length; i++) lengths.push(lengths[i - 1] + Math.hypot(dots[i][0] - dots[i - 1][0], dots[i][1] - dots[i - 1][1]));
   const total = lengths[lengths.length - 1], count = Math.max(1, Math.round(total / pace)), steps = [];
@@ -5854,8 +5875,17 @@ var Title = class extends Control {
     b.meal = 0;
     b.scare = { since: 0, calm: this.landed - this.clock - 0.35 + random(0, 1.1) };
     b.boldUntil = 0;
-    b.aloft = { x: b.x + side * random(20, 110), y: random(80, 200), z: b.z + random(-90, 60), radius: random(30, 80), turn: side * random(1.8, 3), angle: random(0, TAU) };
-    flock.send(b, Object.assign(flock.planFlight("scatter", this, {}), { cx: b.x - side * 20, cz: b.z + 30, strength: 80 }), { quick: 0.9 });
+    b.aloft = {
+      x: b.x + side * random(20, 110),
+      y: random(80, 200),
+      z: b.z + random(-90, 60),
+      radius: random(30, 80),
+      turn: side * random(1.8, 3),
+      angle: random(0, TAU)
+    };
+    flock.send(b, Object.assign(flock.planFlight("scatter", this, {}), { cx: b.x - side * 20, cz: b.z + 30, strength: 80 }), {
+      quick: 0.9
+    });
   }
   read() {
     return this.invited;

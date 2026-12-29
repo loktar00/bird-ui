@@ -62,7 +62,8 @@ for (const button of document.querySelectorAll('.copy'))
   const seen = new IntersectionObserver(
     entries => {
       for (const e of entries)
-        if (e.isIntersecting) for (const [id, a] of links) id === e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+        if (e.isIntersecting)
+          for (const [id, a] of links) id === e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
     },
     { rootMargin: '-25% 0px -65% 0px' },
   );

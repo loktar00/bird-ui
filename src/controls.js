@@ -2150,7 +2150,17 @@ const kit = {
     for (const name of [...root.style]) if (name.startsWith('--bird-')) root.style.removeProperty(name);
     for (const name of ['birdTheme', 'birdStyle', 'birdSwap']) delete root.dataset[name];
     root.classList.remove('bird-none');
-    Object.assign(this, { controls: [], jobs: [], flock: null, stage: null, drawn: false, quality: 3, thrift: 1, lively: false, judged: 0 });
+    Object.assign(this, {
+      controls: [],
+      jobs: [],
+      flock: null,
+      stage: null,
+      drawn: false,
+      quality: 3,
+      thrift: 1,
+      lively: false,
+      judged: 0,
+    });
     return this;
   },
   // Shy birds keep away from a mouse that comes close. With no argument it returns whether they are.
@@ -2267,6 +2277,7 @@ const kit = {
     this.quality = q;
     this.thrift = [1, 1.32, 1.15, 1][q];
     this.stage.softShadows = q > 2;
+    this.stage.fine = q > 2;
     this.stage.samples = q > 1 ? 4 : 2;
     this.flock.breath = q > 1;
     this.slow = 16;

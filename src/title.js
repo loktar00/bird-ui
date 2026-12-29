@@ -48,17 +48,24 @@ const LETTER_GAP = 36,
   WORD_GAP = 62,
   LINE_GAP = 44;
 
+// The points of a stroke, asked from the browser once.
+const traced = new Map();
+function traceStroke(d) {
+  if (!traced.has(d)) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    const whole = path.getTotalLength(),
+      fine = Math.max(8, Math.ceil(whole / 2));
+    traced.set(
+      d,
+      Array.from({ length: fine + 1 }, (_, i) => path.getPointAtLength((whole * i) / fine)),
+    );
+  }
+  return traced.get(d);
+}
 // Walks along a stroke at an even pace. Every step has its place and the direction across the stroke.
 function walkStroke(d, kx, ky, pace) {
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', d);
-  const whole = path.getTotalLength(),
-    fine = Math.max(8, Math.ceil(whole / 2)),
-    dots = [];
-  for (let i = 0; i <= fine; i++) {
-    const p = path.getPointAtLength((whole * i) / fine);
-    dots.push([p.x * kx, p.y * ky]);
-  }
+  const dots = traceStroke(d).map(p => [p.x * kx, p.y * ky]);
   const lengths = [0];
   for (let i = 1; i < dots.length; i++) lengths.push(lengths[i - 1] + Math.hypot(dots[i][0] - dots[i - 1][0], dots[i][1] - dots[i - 1][1]));
   const total = lengths[lengths.length - 1],
@@ -226,7 +233,7 @@ class Title extends Control {
       view = flock.view,
       below = view.top + view.height - this.y + 90;
     const throws = Array.from({ length: hands }, (_, i) => ({
-      x: (i + 0.5) / hands * this.width + (i % 2 ? 1 : -1) * random(180, 420),
+      x: ((i + 0.5) / hands) * this.width + (i % 2 ? 1 : -1) * random(180, 420),
       at: 0.05 + i * 0.15 + random(0, 0.06),
       flight: random(0.62, 0.8),
     }));
@@ -289,8 +296,17 @@ class Title extends Control {
     b.meal = 0;
     b.scare = { since: 0, calm: this.landed - this.clock - 0.35 + random(0, 1.1) };
     b.boldUntil = 0;
-    b.aloft = { x: b.x + side * random(20, 110), y: random(80, 200), z: b.z + random(-90, 60), radius: random(30, 80), turn: side * random(1.8, 3), angle: random(0, TAU) };
-    flock.send(b, Object.assign(flock.planFlight('scatter', this, {}), { cx: b.x - side * 20, cz: b.z + 30, strength: 80 }), { quick: 0.9 });
+    b.aloft = {
+      x: b.x + side * random(20, 110),
+      y: random(80, 200),
+      z: b.z + random(-90, 60),
+      radius: random(30, 80),
+      turn: side * random(1.8, 3),
+      angle: random(0, TAU),
+    };
+    flock.send(b, Object.assign(flock.planFlight('scatter', this, {}), { cx: b.x - side * 20, cz: b.z + 30, strength: 80 }), {
+      quick: 0.9,
+    });
   }
 
   read() {
