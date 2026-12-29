@@ -11,7 +11,8 @@ Every control is a real input or button first, with its own value, events, label
 - Fourteen controls, six flocks, two styles: woven nests and glazed ceramic
 - One file to copy, nothing to configure
 - Works with plain HTML, React and Vue
-- Respects reduced motion, and works without WebGL
+- [Accessible by design](docs/accessibility.md): real native inputs, full keyboard support, and it respects reduced motion
+- Works without WebGL
 
 ## Quick start
 
