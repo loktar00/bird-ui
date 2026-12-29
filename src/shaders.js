@@ -502,3 +502,5 @@ void main() {
     sum += c.a < 0.0 ? vec4(c.rgb * -c.a, -c.a) : vec4(pow(clamp(c.rgb / (1.0 + 0.10 * c.rgb), 0.0, 1.0), vec3(1.0 / 2.2)), 1.0); }
   if (uFlat > 0.0) sum = mix(sum, flat_, uFlat); if (sum.a < 0.004) discard; outColor = sum / uSamples; gl_FragDepth = near;
 }`;
+
+export { BATH, BATH_FRAGMENT, BATH_VERTEX, BIRD_FRAGMENT, BIRD_VERTEX, BIT, BIT_FRAGMENT, BIT_VERTEX, COS_VIEW, SHADOW_FRAGMENT, SHADOW_VERTEX, SIN_VIEW, bathFloor };

@@ -1,8 +1,12 @@
+import { SEED_SIZE, SPECIES, THEMES, clamp, mix } from './themes.js';
+import { BIT, COS_VIEW, SIN_VIEW } from './shaders.js';
+
 /* ---- 3. The flock: every bird is steered, nothing is a recorded animation ---- */
 
 const CROW = 6,
   MAX_BIRDS = 1600,
-  MAX_BITS = 1400;
+  MAX_BITS = 1400,
+  MAX_GRAINS = 5000; // seed that is written on the ground
 const FLIGHT_KINDS = ['sweep', 'swirl', 'dive', 'scatter', 'wave', 'split'];
 
 const TAU = Math.PI * 2;
@@ -114,6 +118,7 @@ class Flock {
   constructor() {
     this.birds = [];
     this.bits = [];
+    this.heaps = []; // seed that is written on the ground (see title.js)
     this.time = 0;
     this.bag = [];
     this.lastKind = '';
@@ -157,6 +162,10 @@ class Flock {
     return spot.species != null ? b.species === spot.species : this.theme.birds.includes(b.species);
   }
 
+  // Where a bird belongs right now: on its spot, or beside it while it is shy (see shy.js).
+  goal(b) {
+    return b.beside || this.spotWorld(b.home, b.spot);
+  }
   spotWorld(control, spot) {
     return [control.x + spot.x, spot.h || 0, (control.y + spot.y) / SIN_VIEW];
   }
@@ -180,6 +189,7 @@ class Flock {
       for (const s of free.values()) {
         const w = this.spotWorld(control, s);
         if (this.fits(b, s) && Math.hypot(b.x - w[0], b.y - w[1], b.z - w[2]) < 5) {
+          this.soothe(b);
           b.spot = s;
           free.delete(s.key);
           spare.splice(i, 1);
@@ -229,6 +239,7 @@ class Flock {
         arrivals.push(bird);
       }
       if (!bird) continue;
+      this.soothe(bird);
       bird.spot = spot;
       if (bird.mode !== 'perch' || !bird.fresh) this.send(bird, plan, options);
       bird.fresh = false;
@@ -318,7 +329,7 @@ class Flock {
      and from there it brakes and sinks. The descent can only go down, so a landing is always final. */
   send(b, plan, options = {}) {
     if (this.reduced) return;
-    const [tx, ty, tz] = this.spotWorld(b.home, b.spot),
+    const [tx, ty, tz] = this.goal(b),
       distance = Math.hypot(tx - b.x, ty - b.y, tz - b.z);
     const heavy = clamp((b.scale - 21) / 11, 0, 1),
       quick = options.quick || 0;
@@ -381,6 +392,7 @@ class Flock {
       const i = c.birds.indexOf(b);
       if (i >= 0) c.birds.splice(i, 1);
     }
+    this.soothe(b);
     b.home = null;
     b.spot = null;
     b.descent = null;
@@ -483,6 +495,7 @@ class Flock {
       birds = this.birds;
     this.inAir = 0;
     this.odd = !this.odd;
+    this.watchPointer(dt);
     // Birds in the air are sorted into squares of the page, so each one only looks at its neighbors.
     for (const b of birds)
       if (b.mode === 'fly') {
@@ -504,6 +517,7 @@ class Flock {
         this.fly(b, dt, grid, cell, (i & 1) === (this.odd ? 1 : 0));
         b.moving = true;
       } else if (b.mode === 'perch' && b.home && !b.home.visible) {
+        this.soothe(b);
         const w = this.spotWorld(b.home, b.spot);
         b.x = w[0];
         b.y = w[1];
@@ -702,24 +716,25 @@ class Flock {
       sy = b.pushY || 0,
       sz = b.pushZ || 0;
     const [wx, wz] = this.wind(b.x, b.z),
-      landing = !!b.home;
+      landing = !!b.home && !b.aloft;
     let target,
       endX = 0,
       endY = 0,
       endZ = 0;
-    const w = landing ? this.spotWorld(b.home, b.spot) : null,
+    const w = landing ? this.goal(b) : null,
       g = b.gate;
     if (landing) {
       target = [w[0] + g[0], w[1] + g[1], w[2] + g[2]];
       endX = -g[0] / b.sink;
       endY = (-g[1] / b.sink) * 0.8;
       endZ = -g[2] / b.sink;
-    } else {
+    } else if (!b.aloft) {
       target = b.exit;
       endX = Math.sign(target[0] - b.x) * 620;
       endY = 40;
     }
-    if (b.descent) [ax, az] = this.descend(b, dt, w);
+    if (b.aloft) [ax, az] = this.circle(b, dt);
+    else if (b.descent) [ax, az] = this.descend(b, dt, w);
     else
       for (let i = 0; i < steps; i++) {
         b.timeLeft -= h;
@@ -764,7 +779,7 @@ class Flock {
         }
         b.timeLeft = b.sink;
       }
-    if (!landing) {
+    if (!landing && !b.aloft) {
       const v = this.view,
         py = b.z * SIN_VIEW - b.y * COS_VIEW,
         m = 70;
@@ -776,7 +791,7 @@ class Flock {
         b.timeLeft = 0.4;
         b.exit = [b.x + Math.sign(b.vx || 1) * 500, b.y + 40, b.z];
       }
-    } else if (b.descent && b.timeLeft <= 0) {
+    } else if (landing && b.descent && b.timeLeft <= 0) {
       b.mode = 'perch';
       b.descent = null;
       b.vx = b.vy = b.vz = 0;
@@ -789,7 +804,7 @@ class Flock {
       b.lookYaw = random(-0.6, 0.6);
       b.lookPitch = 0;
       b.stepX = b.stepZ = 0;
-      this.beginMeal(b);
+      if (!b.beside) this.beginMeal(b);
     }
     // Legs reach for the perch and then give a little: the body settles down once and does not spring back.
     b.stretch = follow(b.stretch, b.descent ? 0.1 : 0, 14, dt);
@@ -1012,7 +1027,7 @@ class Flock {
 
   // Keep the bird on its spot: ride along with a moving control, walk after a spot that shifts, fly if it is far.
   stay(b, spot, dt) {
-    const w = this.spotWorld(b.home, spot),
+    const w = this.goal(b),
       dx = w[0] + (b.stepX || 0) - b.x,
       dz = w[2] + (b.stepZ || 0) - b.z,
       d = Math.hypot(dx, dz);
@@ -1165,6 +1180,7 @@ class Flock {
   }
   // Any seed within reach, a different one for each peck, preferably one nobody else is after.
   nextSeed(b) {
+    if (b.home.seedFor) return b.home.seedFor(b);
     let best = null,
       least = 1e9;
     const reach = b.scale * 1.55;
@@ -1256,3 +1272,5 @@ class Flock {
     else this.start(b, 'flick', 0.7);
   }
 }
+
+export { Flock, MAX_BIRDS, MAX_BITS, MAX_GRAINS, TAU, ease, follow, random, wrapAngle };

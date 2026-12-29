@@ -1,3 +1,20 @@
+import * as THREE from 'three';
+import { SEED_SIZE, THEMES, clamp, mix } from './themes.js';
+import { buildBirdGeometry } from './geometry.js';
+import {
+  BATH_FRAGMENT,
+  BATH_VERTEX,
+  BIRD_FRAGMENT,
+  BIRD_VERTEX,
+  BIT_FRAGMENT,
+  BIT_VERTEX,
+  COS_VIEW,
+  SHADOW_FRAGMENT,
+  SHADOW_VERTEX,
+  SIN_VIEW,
+} from './shaders.js';
+import { MAX_BIRDS, MAX_BITS, MAX_GRAINS, TAU, ease } from './flock.js';
+
 /* ---- 4. The stage: one transparent canvas laid over the page ---- */
 
 class Stage {
@@ -159,7 +176,7 @@ class Stage {
     return this.batch(this.square(), 2, this.shadowMaterial, 1, MAX_BIRDS);
   }
   bitBatch() {
-    return this.batch(this.square(), 2, this.bitMaterial, 2, MAX_BITS);
+    return this.batch(this.square(), 2, this.bitMaterial, 2, MAX_BITS + MAX_GRAINS);
   }
   batch(geometry, slots, material, order, most) {
     const data = new Float32Array(most * slots * 4),
@@ -340,7 +357,11 @@ class Stage {
       b.geometry.instanceCount = b.count;
       b.mesh.visible = b.count > 0;
       if (b.count) {
-        b.buffer.updateRange.count = b.count * b.stride;
+        // three.js r159 replaced updateRange with addUpdateRange.
+        if (b.buffer.addUpdateRange) {
+          b.buffer.clearUpdateRanges();
+          b.buffer.addUpdateRange(0, b.count * b.stride);
+        } else b.buffer.updateRange.count = b.count * b.stride;
         b.buffer.needsUpdate = true;
       }
     }
@@ -365,6 +386,7 @@ class Stage {
       d[o++] = clamp(s.alpha, 0, 1);
       d[o++] = s.stretch;
     }
+    for (const heap of this.flock.heaps) heap.draw(batch);
   }
   drawBaths() {
     for (const b of this.baths) {
@@ -1094,3 +1116,5 @@ function* drawFocusRing(canvas, field, width, height, rim) {
   Object.assign(canvas.style, { left: -TRAY_PAD + 'px', top: -TRAY_PAD + 'px', width: W / dpr + 'px', height: H / dpr + 'px' });
   canvas.getContext('2d').putImageData(image, 0, 0);
 }
+
+export { Stage, branch, circle, cup, drawArt, drawFocusRing, heart, nest, outline, roundRect };

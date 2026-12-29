@@ -288,3 +288,5 @@ function buildBirdGeometry(level) {
 
   return { A: new Float32Array(A), B: new Float32Array(B), C: new Float32Array(C), D: new Float32Array(D), index: new Uint16Array(index) };
 }
+
+export { buildBirdGeometry };

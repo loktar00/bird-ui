@@ -547,3 +547,5 @@ const themeName = name => {
     other = { light: 'songbirds', dark: 'crows' }[n] || n;
   return THEMES[other] ? other : 'songbirds';
 };
+
+export { CLEAN, SEED_SIZE, SPECIES, STYLES, THEMES, clamp, mix, styleName, themeName };

@@ -1,3 +1,9 @@
+import KIT_CSS from './kit.css';
+import { SEED_SIZE, STYLES, THEMES, clamp, mix, styleName, themeName } from './themes.js';
+import { BATH, BIT, COS_VIEW, SIN_VIEW, bathFloor } from './shaders.js';
+import { Flock, MAX_BITS, TAU, ease, follow, random } from './flock.js';
+import { Stage, branch, circle, cup, drawArt, drawFocusRing, heart, nest, outline, roundRect } from './stage.js';
+
 /* ---- 6. The controls: native inputs, each with a nest or a branch for its birds ---- */
 
 const make = (tag, className, parent, html) => {
@@ -2255,3 +2261,5 @@ const kit = {
     }
   },
 };
+
+export { Control, KINDS, jitter, kit, make, place };
