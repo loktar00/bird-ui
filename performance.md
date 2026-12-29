@@ -4,15 +4,26 @@ All birds share one canvas, whatever the number of controls. They are drawn as i
 
 - Controls that are off screen are not simulated and not drawn.
 - When no bird flies, the kit works 30 times a second and only draws when a bird has moved.
+- When the theme changes, the controls call in their new birds one after the other, over several frames.
 - If frames get slow while birds fly, the kit simplifies the shadows and thins out the flocks in two steps. It never lowers the resolution.
-- Shaders are compiled in the background, and nests are painted in short pieces, so the page stays responsive while it starts.
+- Nests and ceramic are painted in background threads, and shaders are compiled in the background too, so the page stays responsive while it starts and when the theme changes. Without such threads the painting is cut into short pieces and done between frames.
 - If the graphics context is lost, for example after sleep, the picture comes back by itself.
 
 `BirdUI.quality` tells the current step: 3 is full, 1 is the lightest.
 
 ## Size
 
-`bird-ui.js` has about 640 KB, or 180 KB compressed. Almost all of it is three.js. If your project uses three.js already, take the module: it adds about 75 KB compressed.
+`bird-ui.js` has about 657 KB, or 186 KB compressed. Almost all of it is three.js. If your project uses three.js already, take the module: it adds about 84 KB compressed.
+
+## Content Security Policy
+
+The kit works under a strict policy such as `default-src 'self'`. It needs no inline styles and no `eval`. Its background threads start from a `blob:` address, so allow that if you can:
+
+```text
+Content-Security-Policy: default-src 'self'; worker-src blob:
+```
+
+Without it the browser reports one blocked worker in the console, and the painting is done between frames instead. A song given as a `data:` address also needs `connect-src data:` and `media-src blob:`.
 
 ## Browsers
 

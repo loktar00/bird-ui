@@ -20,7 +20,7 @@ music.addEventListener('seek', event => console.log('Now at', event.detail.time,
 | `data-src` | Any audio file the browser can play: an address, or a `data:` address. |
 | `data-label` | The name of the piece, for screen readers. |
 
-If the file comes from another server, that server has to allow it (CORS), or the birds cannot hear it. No file comes with the kit.
+The birds learn the song before it plays, so the file is loaded when the player comes into view. If it comes from another server that does not allow this (CORS), it still plays, but the birds only sway. No file comes with the kit.
 
 ## Events
 
