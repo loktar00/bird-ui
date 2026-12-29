@@ -27,6 +27,22 @@ const jitter = n => {
   return (s - Math.floor(s)) * 2 - 1;
 };
 
+// What the kit changes on an element and inside it, so that it can be undone.
+const OURS = /^(class|style|role|type|tabindex|aria-.+)$/;
+const remember = el =>
+  [el, ...el.querySelectorAll('*')].map(node => ({
+    node,
+    attributes: [...node.attributes].filter(a => OURS.test(a.name)).map(a => [a.name, a.value]),
+    children: [...node.childNodes],
+  }));
+function restore(records) {
+  for (const { node, attributes, children } of records) {
+    for (const { name } of [...node.attributes]) if (OURS.test(name) && !attributes.some(a => a[0] === name)) node.removeAttribute(name);
+    for (const [name, value] of attributes) node.setAttribute(name, value);
+    if (node.childNodes.length !== children.length || children.some((c, i) => c !== node.childNodes[i])) node.replaceChildren(...children);
+  }
+}
+
 class Control {
   constructor(kit, el, width, height) {
     this.kit = kit;
@@ -39,6 +55,7 @@ class Control {
     this.state = undefined;
     this.lastKind = '';
     const focused = document.activeElement === el;
+    this.before = remember(el);
     this.host = make('span', 'bird-ui');
     el.parentNode.insertBefore(this.host, el);
     this.host.appendChild(el);
@@ -48,6 +65,27 @@ class Control {
   }
   size() {
     Object.assign(this.host.style, { width: this.width + 'px', height: this.height + 'px' });
+  }
+  // Listeners that end with the control.
+  on(target, type, listener, options) {
+    this.life ??= new AbortController();
+    target.addEventListener(type, listener, { ...options, signal: this.life.signal });
+  }
+  // Takes the nest away and gives the plain element back as it was, with the value it has now.
+  retire() {
+    const focused = document.activeElement === this.el;
+    for (const b of this.birds) {
+      b.home = null;
+      b.mode = 'gone';
+    }
+    this.birds = [];
+    this.life?.abort();
+    this.kit.jobs = this.kit.jobs.filter(j => j.owner !== this);
+    this.face?.remove();
+    if (this.host.contains(this.el)) this.host.replaceWith(this.el);
+    else this.host.remove();
+    restore(this.before);
+    if (focused) this.el.focus();
   }
   // The space one bird takes: the same in every control. Birds that show their profile stand a little further apart.
   get unit() {
@@ -224,6 +262,7 @@ class Control {
         if (b.mode !== 'fly') {
           b.x += dx;
           b.z += dy / SIN_VIEW;
+          if (b.beside) b.beside = [b.beside[0] + dx, b.beside[1], b.beside[2] + dy / SIN_VIEW];
         }
     const v = this.kit.flock.view,
       m = 260;
@@ -459,7 +498,7 @@ class Slider extends Control {
         el.value = min + t * (max - min);
         if (el.value !== old) fire(el, 'input');
       };
-    el.addEventListener('pointerdown', e => {
+    this.on(el, 'pointerdown', e => {
       if (el.disabled || e.button) return;
       e.preventDefault();
       el.focus({ focusVisible: false });
@@ -467,7 +506,7 @@ class Slider extends Control {
       this.dragging = el.value;
       set(e);
     });
-    el.addEventListener('pointermove', e => {
+    this.on(el, 'pointermove', e => {
       if (this.dragging !== undefined && el.hasPointerCapture(e.pointerId)) set(e);
     });
     const end = () => {
@@ -475,8 +514,8 @@ class Slider extends Control {
       if (this.dragging !== el.value) fire(el, 'change');
       this.dragging = undefined;
     };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
+    this.on(el, 'pointerup', end);
+    this.on(el, 'pointercancel', end);
     el.style.touchAction = 'pan-y';
   }
   read() {
@@ -671,7 +710,7 @@ class Password extends Control {
       const r = this.host.getBoundingClientRect();
       return clamp(Math.round((e.clientX - r.left - this.left) / this.pitch), 0, el.value.length);
     };
-    el.addEventListener('pointerdown', e => {
+    this.on(el, 'pointerdown', e => {
       if (e.button || el.disabled || this.open) return;
       e.preventDefault();
       el.focus();
@@ -680,15 +719,15 @@ class Password extends Control {
       el.setSelectionRange(Math.min(i, this.anchor), Math.max(i, this.anchor));
       el.setPointerCapture(e.pointerId);
     });
-    el.addEventListener('pointermove', e => {
+    this.on(el, 'pointermove', e => {
       if (this.anchor == null || !el.hasPointerCapture(e.pointerId)) return;
       const i = index(e);
       el.setSelectionRange(Math.min(i, this.anchor), Math.max(i, this.anchor), i < this.anchor ? 'backward' : 'forward');
     });
-    el.addEventListener('pointerup', () => {
+    this.on(el, 'pointerup', () => {
       this.anchor = null;
     });
-    el.addEventListener('dblclick', () => el.select());
+    this.on(el, 'dblclick', () => el.select());
   }
   fit() {
     return Math.round(clamp(this.host.parentNode.clientWidth - 24 || 320, 200, 320));
@@ -830,7 +869,7 @@ class Rating extends Control {
         el.value = v;
         fire(el, 'input');
       };
-    el.addEventListener('pointerdown', e => {
+    this.on(el, 'pointerdown', e => {
       if (el.disabled || e.button) return;
       e.preventDefault();
       el.focus({ focusVisible: false });
@@ -839,7 +878,7 @@ class Rating extends Control {
       const v = at(e);
       set(+el.value === v ? v - 1 : v);
     });
-    el.addEventListener('pointermove', e => {
+    this.on(el, 'pointermove', e => {
       if (this.from !== undefined && el.hasPointerCapture(e.pointerId) && Math.abs(e.movementX) > 0) set(at(e));
     });
     const end = () => {
@@ -847,8 +886,8 @@ class Rating extends Control {
       if (this.from !== el.value) fire(el, 'change');
       this.from = undefined;
     };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
+    this.on(el, 'pointerup', end);
+    this.on(el, 'pointercancel', end);
   }
   fit() {
     this.pitch = Math.floor(clamp((this.host.parentNode.clientWidth - 24 || 360) / 5, 48, 56));
@@ -1156,7 +1195,7 @@ class Music extends Control {
     Object.assign(this.seek, { type: 'range', min: 0, max: 1, step: 1, value: 0 });
     this.seek.setAttribute('aria-label', 'Position in ' + this.title);
     this.reshape();
-    el.addEventListener('click', () => (this.playing ? this.pause() : this.play()));
+    this.on(el, 'click', () => (this.playing ? this.pause() : this.play()));
     const seek = this.seek,
       to = e => {
         const r = seek.getBoundingClientRect();
@@ -1192,6 +1231,11 @@ class Music extends Control {
   }
   fit() {
     return Math.round(clamp(this.host.parentNode.clientWidth - 24 || 344, 240, 344));
+  }
+  retire() {
+    this.audio?.pause();
+    this.sound?.close();
+    super.retire();
   }
   // The play button is a nest. A wire runs from it to a twig standing at the far end.
   reshape() {
@@ -1508,20 +1552,20 @@ class Hold extends Carried {
       stop = () => {
         this.held = false;
       };
-    el.addEventListener('pointerdown', e => {
+    this.on(el, 'pointerdown', e => {
       if (e.button) return;
       try {
         el.setPointerCapture(e.pointerId);
       } catch {}
       start();
     });
-    for (const t of ['pointerup', 'pointercancel', 'blur', 'lostpointercapture']) el.addEventListener(t, stop);
-    el.addEventListener('keydown', e => {
+    for (const t of ['pointerup', 'pointercancel', 'blur', 'lostpointercapture']) this.on(el, t, stop);
+    this.on(el, 'keydown', e => {
       if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start();
       if (e.key === ' ' || e.key === 'Enter') e.preventDefault();
     });
-    el.addEventListener('keyup', stop);
-    el.addEventListener('contextmenu', e => e.preventDefault());
+    this.on(el, 'keyup', stop);
+    this.on(el, 'contextmenu', e => e.preventDefault());
   }
   read() {
     const n = this.phase === 'home' ? Math.round(this.progress * 40) : this.phase === 'gone' ? 0 : 40;
@@ -1636,12 +1680,12 @@ class Card extends Carried {
     this.makeFace('bird-card-face', 10, 30, this.width - 20, 92);
     this.reshape();
     this.write();
-    el.addEventListener('pointerdown', e => {
+    this.on(el, 'pointerdown', e => {
       if (e.button || el.disabled || this.phase !== 'home') return;
       this.grab = { x: e.clientX, id: e.pointerId, speed: 0, last: e.clientX, at: e.timeStamp };
       el.setPointerCapture(e.pointerId);
     });
-    el.addEventListener('pointermove', e => {
+    this.on(el, 'pointermove', e => {
       const g = this.grab;
       if (!g || g.id !== e.pointerId) return;
       const dt = Math.max(e.timeStamp - g.at, 1);
@@ -1660,16 +1704,16 @@ class Card extends Carried {
       else if (e.type !== 'pointerup') this.swiped = false;
       this.pull = 0;
     };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('click', () => {
+    this.on(el, 'pointerup', end);
+    this.on(el, 'pointercancel', end);
+    this.on(el, 'click', () => {
       if (this.swiped) {
         this.swiped = false;
         return;
       }
       this.dismiss(Math.random() < 0.5 ? -1 : 1);
     });
-    el.addEventListener('keydown', e => {
+    this.on(el, 'keydown', e => {
       const way = { ArrowLeft: -1, ArrowRight: 1, Delete: 1, Backspace: -1 }[e.key];
       if (way) {
         e.preventDefault();
@@ -1831,7 +1875,7 @@ class Flocks extends Control {
       return label;
     });
     this.reshape();
-    box.addEventListener('change', e => {
+    this.on(box, 'change', e => {
       if (e.target.name && radios.includes(e.target)) kit.theme(e.target.value);
     });
   }
@@ -1946,7 +1990,7 @@ class Styles extends Control {
       if (styleName(r.value) === kit.styleName) r.checked = true;
       return label;
     });
-    box.addEventListener('change', e => {
+    this.on(box, 'change', e => {
       if (radios.includes(e.target)) kit.style(e.target.value);
     });
   }
@@ -2009,17 +2053,24 @@ const kit = {
   quality: 3,
   thrift: 1,
   lively: false, // quality: 3 full, 2 simpler shadows and slightly smaller flocks, 1 the least
-  start({ theme = 'songbirds', style = 'nest', root = document } = {}) {
+  start({ theme = 'songbirds', style = 'nest', shy = true, root = document } = {}) {
     if (!this.flock) {
-      document.head.appendChild(Object.assign(document.createElement('style'), { textContent: KIT_CSS }));
-      this.flock = new Flock();
+      this.sheet = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: KIT_CSS }));
+      const flock = (this.flock = new Flock()),
+        { signal } = (this.life = new AbortController());
+      flock.shy = !!shy;
+      flock.watch(signal);
       this.sky = make('div', 'bird-sky', document.body);
       this.sky.setAttribute('aria-hidden', 'true');
       this.calm = matchMedia('(prefers-reduced-motion: reduce)');
       this.system = matchMedia('(prefers-color-scheme: dark)');
-      this.system.addEventListener('change', () => {
-        if (this.wanted === 'auto') this.theme('auto');
-      });
+      this.system.addEventListener(
+        'change',
+        () => {
+          if (this.wanted === 'auto') this.theme('auto');
+        },
+        { signal },
+      );
       const seen = () => {
         this.lastTouch = this.flock.time;
       };
@@ -2032,12 +2083,16 @@ const kit = {
           p.moved = this.flock.time;
           seen();
         },
-        { passive: true },
+        { passive: true, signal },
       );
-      addEventListener('keydown', seen);
-      document.addEventListener('pointerleave', () => {
-        this.flock.pointer.moved = -9;
-      });
+      addEventListener('keydown', seen, { signal });
+      document.addEventListener(
+        'pointerleave',
+        () => {
+          this.flock.pointer.moved = -9;
+        },
+        { signal },
+      );
       this.wanted = theme;
       this.styleName = document.documentElement.dataset.birdStyle = styleName(style);
       this.dressPage(this.resolve(theme));
@@ -2045,15 +2100,17 @@ const kit = {
       const remeasure = () => {
         this.dirty = this.refit = true;
       };
-      addEventListener('resize', remeasure);
-      new ResizeObserver(remeasure).observe(document.body);
+      addEventListener('resize', remeasure, { signal });
+      this.observer = new ResizeObserver(remeasure);
+      this.observer.observe(document.body);
       this.dirty = true;
       this.last = this.lastDraw = this.lastStep = performance.now();
       this.lastTouch = 0;
       this.count = 0;
       this.starting = true;
-      requestAnimationFrame(t => this.frame(t));
+      this.next = requestAnimationFrame(t => this.frame(t));
       setTimeout(() => {
+        if (this.flock !== flock) return;
         this.starting = false;
         try {
           this.stage = new Stage(this.flock);
@@ -2068,8 +2125,33 @@ const kit = {
     } else {
       if (theme !== this.wanted) this.theme(theme);
       this.style(style);
+      this.flock.shy = !!shy;
     }
     this.refresh(root);
+    return this;
+  },
+  // Sends everybody home: the canvas, the nests and the listeners go, the plain controls stay with their values.
+  stop() {
+    if (!this.flock) return this;
+    this.life.abort();
+    this.observer.disconnect();
+    cancelAnimationFrame(this.next);
+    clearTimeout(this.swapping);
+    for (const c of [...this.controls]) c.retire();
+    this.stage?.dispose();
+    this.sky.remove();
+    this.sheet.remove();
+    const root = document.documentElement;
+    for (const name of [...root.style]) if (name.startsWith('--bird-')) root.style.removeProperty(name);
+    for (const name of ['birdTheme', 'birdStyle', 'birdSwap']) delete root.dataset[name];
+    root.classList.remove('bird-none');
+    Object.assign(this, { controls: [], jobs: [], flock: null, stage: null, drawn: false, quality: 3, thrift: 1, lively: false, judged: 0 });
+    return this;
+  },
+  // Shy birds keep away from a mouse that comes close. With no argument it returns whether they are.
+  shy(on) {
+    if (on === undefined) return !!this.flock?.shy;
+    if (this.flock) this.flock.shy = !!on;
     return this;
   },
   refresh(root = document) {
@@ -2187,7 +2269,7 @@ const kit = {
   },
 
   frame(now) {
-    requestAnimationFrame(t => this.frame(t));
+    this.next = requestAnimationFrame(t => this.frame(t));
     const gap = now - this.last,
       dt = clamp(gap / 1000, 0, 0.05),
       flock = this.flock,
@@ -2208,10 +2290,7 @@ const kit = {
     if (this.dirty || this.count % 10 === 0) {
       this.controls = this.controls.filter(c => {
         if (c.host.isConnected) return true;
-        for (const b of c.birds) {
-          b.home = null;
-          b.mode = 'gone';
-        }
+        c.retire();
         return false;
       });
       for (const c of this.controls) c.measure();

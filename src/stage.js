@@ -229,6 +229,13 @@ class Stage {
     this.ready = true;
   }
 
+  dispose() {
+    this.lost = true;
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.canvas.remove();
+  }
+
   // The canvas scrolls with the page and is only a little taller than the window.
   measure() {
     this.canvas.style.display = 'none';

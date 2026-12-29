@@ -698,3 +698,16 @@
     transition-duration: 0.01s;
   }
 }
+.bird-title {
+  display: block;
+  margin: 0 auto;
+}
+.bird-title .bird-native {
+  cursor: default;
+  pointer-events: none;
+}
+.bird-none .bird-title .bird-native {
+  opacity: 1;
+  font-size: clamp(60px, 12vw, 200px);
+  text-align: center;
+}
