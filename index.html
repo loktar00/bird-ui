@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bird UI: form controls operated by birds</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bird UI is a small open-source kit of native form controls operated by flocks of tiny 3D birds.">
+<link rel="icon" href="site/bird-songbirds.webp">
+<link rel="preload" href="site/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+<script>
+  // The colors of the last visit, before anything is drawn.
+  try { document.documentElement.style.cssText = JSON.parse(localStorage.getItem('bird-ui') || '{}').colors || ''; } catch {}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+
+<header class="bar">
+  <a class="home" href="#top">Bird UI</a>
+  <nav aria-label="Sections">
+    <a href="#getting-started">Start</a>
+    <a href="#controls">Controls</a>
+    <a href="#guides">Guides</a>
+    <a href="https://github.com/loktar00/bird-ui">GitHub</a>
+  </nav>
+  <div class="choices">
+    <fieldset class="flocks" id="bar-themes">
+      <legend>Flock</legend>
+      <label title="Songbirds"><input type="radio" name="bar-theme" value="songbirds" checked><img style="--swatch: #fffdf8" src="site/bird-songbirds.webp" alt="Songbirds" width="40" height="40"></label>
+      <label title="Goldfinches"><input type="radio" name="bar-theme" value="goldfinches"><img style="--swatch: #dfe5b8" src="site/bird-goldfinches.webp" alt="Goldfinches" width="40" height="40"></label>
+      <label title="Blue jays"><input type="radio" name="bar-theme" value="bluejays"><img style="--swatch: #c4d8ee" src="site/bird-bluejays.webp" alt="Blue jays" width="40" height="40"></label>
+      <label title="Cardinals"><input type="radio" name="bar-theme" value="cardinals"><img style="--swatch: #1f3730" src="site/bird-cardinals.webp" alt="Cardinals" width="40" height="40"></label>
+      <label title="Snowbirds"><input type="radio" name="bar-theme" value="snowbirds"><img style="--swatch: #d6e2ee" src="site/bird-snowbirds.webp" alt="Snowbirds" width="40" height="40"></label>
+      <label title="Crows"><input type="radio" name="bar-theme" value="crows"><img style="--swatch: #2a2f3b" src="site/bird-crows.webp" alt="Crows" width="40" height="40"></label>
+    </fieldset>
+    <fieldset class="styles" id="bar-styles">
+      <legend>Style</legend>
+      <label><input type="radio" name="bar-style" value="nest" checked><span>Nests</span></label>
+      <label><input type="radio" name="bar-style" value="clean"><span>Clean</span></label>
+    </fieldset>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero" id="top">
+    <div class="ground"><h1 id="title" data-birds="title" data-height="330">Bird UI</h1></div>
+    <div class="pitch">
+      <p>Form controls operated by birds. Real inputs underneath, a small flock on top.</p>
+      <div class="actions">
+        <a class="button strong" href="#getting-started">Get started</a>
+        <button class="button" id="throw" type="button">Throw seed</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap intro"><section class="doc guide" id="getting-started" data-file="getting-started">
+<h3>Getting started</h3>
+<ol>
+<li>Copy <code>dist/bird-ui.js</code> next to your page. It is one file with everything in it.</li>
+<li>Add <code>data-birds</code> to an input.</li>
+<li>Call <code>BirdUI.start()</code>.</li>
+</ol>
+<p>This is a whole page. Save it, open it, and it works.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html">&lt;!doctype html<span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;html</span><span class="c-name"> lang</span>=<span class="c-text">"en"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;meta</span><span class="c-name"> charset</span>=<span class="c-text">"utf-8"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;title</span><span class="c-tag">&gt;</span>Birds<span class="c-tag">&lt;/title</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;style</span><span class="c-tag">&gt;</span>
+  body { margin: 80px; font: 18px system-ui; background: var(--bird-page); color: var(--bird-ink) }
+<span class="c-tag">&lt;/style</span><span class="c-tag">&gt;</span>
+
+<span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"checkbox"</span><span class="c-name"> id</span>=<span class="c-text">"hello"</span> data-birds<span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"hello"</span><span class="c-tag">&gt;</span>Say hello<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;p</span><span class="c-name"> id</span>=<span class="c-text">"answer"</span><span class="c-tag">&gt;</span>Quiet<span class="c-tag">&lt;/p</span><span class="c-tag">&gt;</span>
+
+<span class="c-tag">&lt;script</span><span class="c-name"> src</span>=<span class="c-text">"bird-ui.js"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/script</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;script</span><span class="c-tag">&gt;</span>
+  BirdUI.start({ theme: 'cardinals' });
+
+  const hello = document.getElementById('hello');
+  hello.addEventListener('change', () =<span class="c-tag">&gt;</span> {
+    document.getElementById('answer').textContent = hello.checked ? 'Hello' : 'Quiet';
+  });
+<span class="c-tag">&lt;/script</span><span class="c-tag">&gt;</span></code></pre></div><p>Every control stays the native element it was. Its value, its events, its label and its place in a form do not change.</p>
+<h4>Options</h4>
+<div class="table"><table><thead><tr><th>Option</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td><code>theme</code></td><td><code>&#39;songbirds&#39;</code>, <code>&#39;goldfinches&#39;</code>, <code>&#39;bluejays&#39;</code>, <code>&#39;cardinals&#39;</code>, <code>&#39;snowbirds&#39;</code>, <code>&#39;crows&#39;</code>, <code>&#39;auto&#39;</code></td><td>The flock and its colors. See <a href="#themes">themes</a>.</td></tr><tr><td><code>style</code></td><td><code>&#39;nest&#39;</code>, <code>&#39;clean&#39;</code></td><td>What the birds sit on. See <a href="#styles">styles</a>.</td></tr><tr><td><code>shy</code></td><td><code>true</code>, <code>false</code></td><td>Whether birds keep away from the mouse. See <a href="#shy-birds">shy birds</a>.</td></tr><tr><td><code>root</code></td><td>an element</td><td>Only looks for controls inside this element.</td></tr></tbody></table></div>
+<h4>Controls that come later</h4>
+<p>If you add controls to the page after the start, tell the kit where they are.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> label = document.createElement(<span class="c-text">'label'</span>);
+label.innerHTML = <span class="c-text">'&lt;input type="checkbox" data-birds="toggle"&gt; New'</span>;
+document.body.append(label);
+BirdUI.refresh(label);</code></pre></div><h4>With a bundler</h4>
+<p>The module leaves three.js to your project, so that it is only loaded once.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">import</span> BirdUI <span class="c-tag">from</span> <span class="c-text">'bird-ui-kit'</span>;
+
+BirdUI.start({ theme: <span class="c-text">'songbirds'</span> });</code></pre></div></section>
+</div>
+
+  <div class="wrap columns">
+    <aside aria-label="Contents">
+      <h2><a href="#controls">Controls</a></h2>
+      <ul><li><a href="#control-toggle">Toggle</a></li><li><a href="#control-checkbox">Checkbox</a></li><li><a href="#control-radio">Radio buttons</a></li><li><a href="#control-slider">Slider</a></li><li><a href="#control-segmented-choice">Segmented choice</a></li><li><a href="#control-hold-button">Hold button</a></li><li><a href="#control-password">Password</a></li><li><a href="#control-stepper">Stepper</a></li><li><a href="#control-rating">Rating</a></li><li><a href="#control-like">Like</a></li><li><a href="#control-loading">Loading</a></li><li><a href="#control-music-player">Music player</a></li><li><a href="#control-notification-card">Notification card</a></li><li><a href="#control-theme-picker">Theme picker</a></li></ul>
+      <h2><a href="#guides">Guides</a></h2>
+      <ul><li><a href="#themes">Themes</a></li><li><a href="#styles">Styles</a></li><li><a href="#shy-birds">Shy birds</a></li><li><a href="#seed-title">Seed title</a></li><li><a href="#accessibility">Reduced motion and accessibility</a></li><li><a href="#performance">Performance and browser support</a></li><li><a href="#react">React</a></li><li><a href="#vue">Vue</a></li><li><a href="#removing">Removing it again</a></li></ul>
+    </aside>
+    <div class="content">
+      <h2 class="part" id="controls">Controls</h2>
+      <p class="lead">Every example on this page is live, and the code below it is the code that runs it.</p>
+<section class="doc control" id="control-toggle" data-file="controls/toggle">
+<h3>Toggle</h3>
+<p>A switch for something that is on or off. The birds are the thumb: they cross to the other side when it changes.</p>
+<div class="stage"><input type="checkbox" id="notifications" data-birds="toggle" checked>
+<label for="notifications">Notifications</label></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"checkbox"</span><span class="c-name"> id</span>=<span class="c-text">"notifications"</span><span class="c-name"> data-birds</span>=<span class="c-text">"toggle"</span> checked<span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"notifications"</span><span class="c-tag">&gt;</span>Notifications<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> notifications = document.getElementById(<span class="c-text">'notifications'</span>);
+notifications.addEventListener(<span class="c-text">'change'</span>, () =&gt; {
+  console.log(notifications.checked ? <span class="c-text">'On'</span> : <span class="c-text">'Off'</span>);
+});</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>data-size=&quot;small&quot;</code></td><td>A smaller switch, 108 by 54 pixels instead of 146 by 72.</td></tr><tr><td><code>checked</code>, <code>disabled</code></td><td>As on any checkbox. The birds of a disabled switch are asleep.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>input</code> and <code>change</code>, as on any checkbox. Read <code>checked</code>.</p>
+<h4>Keyboard</h4>
+<p>Space switches it. Screen readers announce it as a switch.</p>
+</section>
+
+<section class="doc control" id="control-checkbox" data-file="controls/checkbox">
+<h3>Checkbox</h3>
+<p>The birds land in the shape of a check mark and scatter when it is cleared.</p>
+<div class="stage"><input type="checkbox" id="remember" data-birds>
+<label for="remember">Remember me</label>
+<p id="remember-answer">Not yet</p></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"checkbox"</span><span class="c-name"> id</span>=<span class="c-text">"remember"</span> data-birds<span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"remember"</span><span class="c-tag">&gt;</span>Remember me<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;p</span><span class="c-name"> id</span>=<span class="c-text">"remember-answer"</span><span class="c-tag">&gt;</span>Not yet<span class="c-tag">&lt;/p</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> remember = document.getElementById(<span class="c-text">'remember'</span>);
+remember.addEventListener(<span class="c-text">'change'</span>, () =&gt; {
+  document.getElementById(<span class="c-text">'remember-answer'</span>).textContent = remember.checked ? <span class="c-text">'Remembered'</span> : <span class="c-text">'Not yet'</span>;
+});</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>data-size=&quot;small&quot;</code></td><td>A smaller box, 84 instead of 92 pixels. Good for groups.</td></tr><tr><td><code>checked</code>, <code>disabled</code>, <code>required</code></td><td>As on any checkbox.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>input</code> and <code>change</code>. Read <code>checked</code>.</p>
+<h4>Keyboard</h4>
+<p>Space checks and clears it.</p>
+</section>
+
+<section class="doc control" id="control-radio" data-file="controls/radio">
+<h3>Radio buttons</h3>
+<p>One bird sits in the chosen nest. Choose another nest and the same bird flies over.</p>
+<div class="stage"><div class="row" role="radiogroup" aria-label="Nest size">
+  <div>
+    <input type="radio" name="size" id="small" value="small" data-birds>
+    <label for="small">Small</label>
+  </div>
+  <div>
+    <input type="radio" name="size" id="medium" value="medium" data-birds checked>
+    <label for="medium">Medium</label>
+  </div>
+  <div>
+    <input type="radio" name="size" id="large" value="large" data-birds>
+    <label for="large">Large</label>
+  </div>
+</div></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;div</span><span class="c-name"> class</span>=<span class="c-text">"row"</span><span class="c-name"> role</span>=<span class="c-text">"radiogroup"</span><span class="c-name"> aria-label</span>=<span class="c-text">"Nest size"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"size"</span><span class="c-name"> id</span>=<span class="c-text">"small"</span><span class="c-name"> value</span>=<span class="c-text">"small"</span> data-birds<span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"small"</span><span class="c-tag">&gt;</span>Small<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"size"</span><span class="c-name"> id</span>=<span class="c-text">"medium"</span><span class="c-name"> value</span>=<span class="c-text">"medium"</span> data-birds checked<span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"medium"</span><span class="c-tag">&gt;</span>Medium<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"size"</span><span class="c-name"> id</span>=<span class="c-text">"large"</span><span class="c-name"> value</span>=<span class="c-text">"large"</span> data-birds<span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"large"</span><span class="c-tag">&gt;</span>Large<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">for (<span class="c-tag">const</span> radio of document.querySelectorAll(<span class="c-text">'[name=size]'</span>)) {
+  radio.addEventListener(<span class="c-text">'change'</span>, () =&gt; console.log(radio.value));
+}</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>name</code></td><td>Radio buttons with the same name in the same form share one bird.</td></tr><tr><td><code>checked</code>, <code>disabled</code></td><td>As on any radio button.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>input</code> and <code>change</code> on the radio button that was chosen.</p>
+<h4>Keyboard</h4>
+<p>Tab goes to the group, the arrow keys choose.</p>
+</section>
+
+<section class="doc control" id="control-slider" data-file="controls/slider">
+<h3>Slider</h3>
+<p>Birds line up on the filled part of the branch behind a small seed cup, which is the handle. The number above it follows.</p>
+<div class="stage"><input type="range" id="volume" min="0" max="100" value="62" data-birds>
+<label for="volume">Volume</label></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"range"</span><span class="c-name"> id</span>=<span class="c-text">"volume"</span><span class="c-name"> min</span>=<span class="c-text">"0"</span><span class="c-name"> max</span>=<span class="c-text">"100"</span><span class="c-name"> value</span>=<span class="c-text">"62"</span> data-birds<span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"volume"</span><span class="c-tag">&gt;</span>Volume<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> volume = document.getElementById(<span class="c-text">'volume'</span>);
+volume.addEventListener(<span class="c-text">'input'</span>, () =&gt; console.log(<span class="c-text">'moving'</span>, volume.value));
+volume.addEventListener(<span class="c-text">'change'</span>, () =&gt; console.log(<span class="c-text">'released'</span>, volume.value));</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>min</code>, <code>max</code>, <code>step</code>, <code>value</code></td><td>As on any range input.</td></tr><tr><td><code>disabled</code></td><td>The birds sleep and the handle stays where it is.</td></tr></tbody></table></div>
+<p>The slider is as wide as the element around it, at least 220 pixels.</p>
+<h4>Events</h4>
+<p><code>input</code> while it moves, <code>change</code> once when it is released.</p>
+<h4>Keyboard</h4>
+<p>Arrow keys move it by one step, Page Up and Page Down by a larger one, Home and End go to the ends.</p>
+</section>
+
+<section class="doc control" id="control-segmented-choice" data-file="controls/segmented-choice">
+<h3>Segmented choice</h3>
+<p>A few short choices next to each other. The flock gathers around the chosen word and leaves the word itself clear.</p>
+<div class="stage"><div data-birds="segment" id="period" aria-label="Show by">
+  <label><input type="radio" name="period" value="day"> Day</label>
+  <label><input type="radio" name="period" value="week" checked> Week</label>
+  <label><input type="radio" name="period" value="month"> Month</label>
+</div></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;div</span><span class="c-name"> data-birds</span>=<span class="c-text">"segment"</span><span class="c-name"> id</span>=<span class="c-text">"period"</span><span class="c-name"> aria-label</span>=<span class="c-text">"Show by"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"period"</span><span class="c-name"> value</span>=<span class="c-text">"day"</span><span class="c-tag">&gt;</span> Day<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"period"</span><span class="c-name"> value</span>=<span class="c-text">"week"</span> checked<span class="c-tag">&gt;</span> Week<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"period"</span><span class="c-name"> value</span>=<span class="c-text">"month"</span><span class="c-tag">&gt;</span> Month<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">document.getElementById(<span class="c-text">'period'</span>).addEventListener(<span class="c-text">'change'</span>, event =&gt; {
+  console.log(event.target.value);
+});</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>data-part=&quot;110&quot;</code></td><td>The largest width of one choice in pixels. The default is 134.</td></tr><tr><td><code>disabled</code></td><td>Put it on every radio button inside.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>input</code> and <code>change</code> come from the radio buttons and can be heard on the box around them.</p>
+<h4>Keyboard</h4>
+<p>Tab goes to the chosen word, the arrow keys choose another.</p>
+</section>
+
+<section class="doc control" id="control-hold-button" data-file="controls/hold-button">
+<h3>Hold button</h3>
+<p>For things that should not happen by accident. While it is held, birds land along it from left to right. When it is full they carry the button away, and a moment later it comes back.</p>
+<div class="stage"><button id="delete" data-birds="hold">Hold to delete</button>
+<p id="delete-answer">Nothing deleted</p></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;button</span><span class="c-name"> id</span>=<span class="c-text">"delete"</span><span class="c-name"> data-birds</span>=<span class="c-text">"hold"</span><span class="c-tag">&gt;</span>Hold to delete<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;p</span><span class="c-name"> id</span>=<span class="c-text">"delete-answer"</span><span class="c-tag">&gt;</span>Nothing deleted<span class="c-tag">&lt;/p</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">document.getElementById(<span class="c-text">'delete'</span>).addEventListener(<span class="c-text">'confirm'</span>, () =&gt; {
+  document.getElementById(<span class="c-text">'delete-answer'</span>).textContent = <span class="c-text">'Deleted'</span>;
+});</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>data-width=&quot;300&quot;</code></td><td>The width in pixels. The default is 256.</td></tr><tr><td><code>disabled</code></td><td>Holding does nothing.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>confirm</code> when it was held to the end, after 1.4 seconds. Letting go early fires nothing. Use <code>confirm</code> instead of <code>click</code>.</p>
+<h4>Keyboard</h4>
+<p>Hold Space or Enter.</p>
+</section>
+
+<section class="doc control" id="control-password" data-file="controls/password">
+<h3>Password</h3>
+<p>Every character is a bird that tucks its head under its wing. The button at the end sends them away and shows the text.</p>
+<div class="stage"><input type="password" id="password" data-birds placeholder="Type here" autocomplete="current-password">
+<label for="password">Password</label></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"password"</span><span class="c-name"> id</span>=<span class="c-text">"password"</span> data-birds<span class="c-name"> placeholder</span>=<span class="c-text">"Type here"</span><span class="c-name"> autocomplete</span>=<span class="c-text">"current-password"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"password"</span><span class="c-tag">&gt;</span>Password<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> password = document.getElementById(<span class="c-text">'password'</span>);
+password.addEventListener(<span class="c-text">'input'</span>, () =&gt; console.log(password.value.length, <span class="c-text">'characters'</span>));</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>placeholder</code>, <code>autocomplete</code>, <code>maxlength</code>, <code>required</code></td><td>As on any password field. Password managers work.</td></tr><tr><td><code>disabled</code></td><td>The field cannot be edited.</td></tr></tbody></table></div>
+<p>The field is between 200 and 320 pixels wide, as the space allows.</p>
+<h4>Events</h4>
+<p><code>input</code> and <code>change</code>. Read <code>value</code>.</p>
+<h4>Keyboard</h4>
+<p>It is a normal text field: typing, selecting, copying and pasting work as usual. The Show button is the next stop of the Tab key.</p>
+</section>
+
+<section class="doc control" id="control-stepper" data-file="controls/stepper">
+<h3>Stepper</h3>
+<p>One bird for each unit, on a ring around the number.</p>
+<div class="stage"><input type="number" id="quantity" min="0" max="12" value="5" data-birds>
+<label for="quantity">Quantity</label></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"number"</span><span class="c-name"> id</span>=<span class="c-text">"quantity"</span><span class="c-name"> min</span>=<span class="c-text">"0"</span><span class="c-name"> max</span>=<span class="c-text">"12"</span><span class="c-name"> value</span>=<span class="c-text">"5"</span> data-birds<span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"quantity"</span><span class="c-tag">&gt;</span>Quantity<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> quantity = document.getElementById(<span class="c-text">'quantity'</span>);
+quantity.addEventListener(<span class="c-text">'change'</span>, () =&gt; console.log(quantity.value));</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>min</code>, <code>max</code>, <code>step</code>, <code>value</code></td><td>As on any number field. Without <code>max</code> it is 12. The ring has room for 24 birds.</td></tr><tr><td><code>disabled</code></td><td>The buttons and the number are locked.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>input</code> and <code>change</code>, also from the two round buttons.</p>
+<h4>Keyboard</h4>
+<p>Arrow up and arrow down change the number, or type one.</p>
+</section>
+
+<section class="doc control" id="control-rating" data-file="controls/rating">
+<h3>Rating</h3>
+<p>Five birds. Those that count are awake and look at you, the others are gray and asleep.</p>
+<div class="stage"><input type="range" id="rating" min="0" max="5" step="1" value="3" data-birds="rating">
+<label for="rating">Rating</label></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"range"</span><span class="c-name"> id</span>=<span class="c-text">"rating"</span><span class="c-name"> min</span>=<span class="c-text">"0"</span><span class="c-name"> max</span>=<span class="c-text">"5"</span><span class="c-name"> step</span>=<span class="c-text">"1"</span><span class="c-name"> value</span>=<span class="c-text">"3"</span><span class="c-name"> data-birds</span>=<span class="c-text">"rating"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"rating"</span><span class="c-tag">&gt;</span>Rating<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> rating = document.getElementById(<span class="c-text">'rating'</span>);
+rating.addEventListener(<span class="c-text">'change'</span>, () =&gt; console.log(rating.value, <span class="c-text">'of 5'</span>));</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>value</code></td><td>From 0 to 5. The scale always has five steps.</td></tr><tr><td><code>disabled</code></td><td>Shows a rating that cannot be changed.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>input</code> while it changes, <code>change</code> when it is released. Pressing the last bird that is awake lowers the rating by one.</p>
+<h4>Keyboard</h4>
+<p>The arrow keys change it. It is a range input, so screen readers read the number.</p>
+</section>
+
+<section class="doc control" id="control-like" data-file="controls/like">
+<h3>Like</h3>
+<p>Birds fill a heart-shaped nest and the count goes up by one.</p>
+<div class="stage"><input type="checkbox" id="like" data-birds="like" data-count="128">
+<label for="like">Like</label></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"checkbox"</span><span class="c-name"> id</span>=<span class="c-text">"like"</span><span class="c-name"> data-birds</span>=<span class="c-text">"like"</span><span class="c-name"> data-count</span>=<span class="c-text">"128"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"like"</span><span class="c-tag">&gt;</span>Like<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> like = document.getElementById(<span class="c-text">'like'</span>);
+like.addEventListener(<span class="c-text">'change'</span>, () =&gt; console.log(like.checked ? <span class="c-text">'Liked'</span> : <span class="c-text">'Not any more'</span>));</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>data-count=&quot;128&quot;</code></td><td>The number shown while it is off.</td></tr><tr><td><code>checked</code>, <code>disabled</code></td><td>As on any checkbox.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>input</code> and <code>change</code>. Read <code>checked</code>.</p>
+<h4>Keyboard</h4>
+<p>Space.</p>
+</section>
+
+<section class="doc control" id="control-loading" data-file="controls/loading">
+<h3>Loading</h3>
+<p>Progress as a birdbath. It fills with water, and more birds come to drink and bathe the fuller it gets. At 100 the fountain springs up and they leave.</p>
+<div class="stage"><progress id="loading" max="100" value="0" data-birds></progress>
+<label for="loading">Loading</label></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;progress</span><span class="c-name"> id</span>=<span class="c-text">"loading"</span><span class="c-name"> max</span>=<span class="c-text">"100"</span><span class="c-name"> value</span>=<span class="c-text">"0"</span> data-birds<span class="c-tag">&gt;</span><span class="c-tag">&lt;/progress</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"loading"</span><span class="c-tag">&gt;</span>Loading<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> loading = document.getElementById(<span class="c-text">'loading'</span>);
+loading.addEventListener(<span class="c-text">'complete'</span>, () =&gt; console.log(<span class="c-text">'Done'</span>));
+
+setInterval(() =&gt; {
+  loading.value = loading.value &gt;= 100 ? 0 : loading.value + 5;
+}, 700);</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>value</code>, <code>max</code></td><td>As on any progress element. Set <code>value</code> from a script.</td></tr></tbody></table></div>
+<p>A button works too: <code>&lt;button data-birds=&quot;loading&quot; value=&quot;0&quot;&gt;&lt;/button&gt;</code>. Its value goes from 0 to 100 and it can be pressed, for example to pause.</p>
+<h4>Events</h4>
+<p><code>complete</code> when it reaches the end.</p>
+<h4>Keyboard</h4>
+<p>Nothing to press. Screen readers read the progress.</p>
+</section>
+
+<section class="doc control" id="control-music-player" data-file="controls/music-player">
+<h3>Music player</h3>
+<p>Play, pause and seek. The birds sit on a wire that moves with the sound: low notes on the left, high ones on the right.</p>
+<div class="stage"><button id="music" data-birds="music" data-src="song.mp3" data-label="Morning song"></button>
+<span>Morning song</span></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;button</span><span class="c-name"> id</span>=<span class="c-text">"music"</span><span class="c-name"> data-birds</span>=<span class="c-text">"music"</span><span class="c-name"> data-src</span>=<span class="c-text">"song.mp3"</span><span class="c-name"> data-label</span>=<span class="c-text">"Morning song"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;span</span><span class="c-tag">&gt;</span>Morning song<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js"><span class="c-tag">const</span> music = document.getElementById(<span class="c-text">'music'</span>);
+music.addEventListener(<span class="c-text">'play'</span>, () =&gt; console.log(<span class="c-text">'Playing'</span>));
+music.addEventListener(<span class="c-text">'seek'</span>, event =&gt; console.log(<span class="c-text">'Now at'</span>, event.detail.time, <span class="c-text">'seconds'</span>));</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>data-src</code></td><td>Any audio file the browser can play: an address, or a <code>data:</code> address.</td></tr><tr><td><code>data-label</code></td><td>The name of the piece, for screen readers.</td></tr></tbody></table></div>
+<p>If the file comes from another server, that server has to allow it (CORS), or the birds cannot hear it. No file comes with the kit.</p>
+<h4>Events</h4>
+<p><code>play</code>, <code>pause</code>, <code>seek</code> and <code>ended</code>. Each has the position in seconds in <code>event.detail.time</code>.</p>
+<h4>Keyboard</h4>
+<p>Space or Enter on the round button plays and pauses. The wire is a stop of its own: the arrow keys move by 5 seconds, Page Up and Page Down by 15.</p>
+</section>
+
+<section class="doc control" id="control-notification-card" data-file="controls/notification-card">
+<h3>Notification card</h3>
+<p>A card on a branch. Swipe it or click it, and the flock carries it off and flies in the next one.</p>
+<div class="stage"><button id="news" data-birds="card">
+  <span data-note><b>Garden club <time>now</time></b><small>The feeder is full again</small></span>
+  <span data-note><b>Parcel <time>2 min</time></b><small>Left on the porch, under the eaves</small></span>
+  <span data-note><b>Weather <time>8 min</time></b><small>A light breeze from the west</small></span>
+</button></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;button</span><span class="c-name"> id</span>=<span class="c-text">"news"</span><span class="c-name"> data-birds</span>=<span class="c-text">"card"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;span</span> data-note<span class="c-tag">&gt;</span><span class="c-tag">&lt;b</span><span class="c-tag">&gt;</span>Garden club <span class="c-tag">&lt;time</span><span class="c-tag">&gt;</span>now<span class="c-tag">&lt;/time</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/b</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;small</span><span class="c-tag">&gt;</span>The feeder is full again<span class="c-tag">&lt;/small</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;span</span> data-note<span class="c-tag">&gt;</span><span class="c-tag">&lt;b</span><span class="c-tag">&gt;</span>Parcel <span class="c-tag">&lt;time</span><span class="c-tag">&gt;</span>2 min<span class="c-tag">&lt;/time</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/b</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;small</span><span class="c-tag">&gt;</span>Left on the porch, under the eaves<span class="c-tag">&lt;/small</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;span</span> data-note<span class="c-tag">&gt;</span><span class="c-tag">&lt;b</span><span class="c-tag">&gt;</span>Weather <span class="c-tag">&lt;time</span><span class="c-tag">&gt;</span>8 min<span class="c-tag">&lt;/time</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/b</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;small</span><span class="c-tag">&gt;</span>A light breeze from the west<span class="c-tag">&lt;/small</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">document.getElementById(<span class="c-text">'news'</span>).addEventListener(<span class="c-text">'dismiss'</span>, event =&gt; {
+  console.log(<span class="c-text">'Card'</span>, event.detail.index, <span class="c-text">'went'</span>, event.detail.direction);
+});</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>data-note</code></td><td>One card. They are shown in turn and start again after the last.</td></tr><tr><td><code>disabled</code></td><td>The card stays.</td></tr></tbody></table></div>
+<h4>Events</h4>
+<p><code>dismiss</code> when a card leaves, with <code>detail.index</code> and <code>detail.direction</code> (<code>left</code> or <code>right</code>). <code>arrive</code> when the next one is there, with <code>detail.index</code>.</p>
+<h4>Keyboard</h4>
+<p>Enter, Space, Delete or an arrow key sends it away. Its text is read with the button.</p>
+</section>
+
+<section class="doc control" id="control-theme-picker" data-file="controls/theme-picker">
+<h3>Theme picker</h3>
+<p>A nest for each flock. The chosen flock takes over the whole page. The small switch below it changes between nests and the clean style.</p>
+<div class="stage"><div data-birds="flocks" aria-label="Flock">
+  <label><input type="radio" name="flock" value="songbirds" checked> Songbirds</label>
+  <label><input type="radio" name="flock" value="goldfinches"> Goldfinches</label>
+  <label><input type="radio" name="flock" value="bluejays"> Blue jays</label>
+  <label><input type="radio" name="flock" value="cardinals"> Cardinals</label>
+  <label><input type="radio" name="flock" value="snowbirds"> Snowbirds</label>
+  <label><input type="radio" name="flock" value="crows"> Crows</label>
+</div>
+<div data-birds="styles" aria-label="Style">
+  <label><input type="radio" name="style" value="nest" checked> Nests</label>
+  <label><input type="radio" name="style" value="clean"> Clean</label>
+</div></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;div</span><span class="c-name"> data-birds</span>=<span class="c-text">"flocks"</span><span class="c-name"> aria-label</span>=<span class="c-text">"Flock"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"flock"</span><span class="c-name"> value</span>=<span class="c-text">"songbirds"</span> checked<span class="c-tag">&gt;</span> Songbirds<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"flock"</span><span class="c-name"> value</span>=<span class="c-text">"goldfinches"</span><span class="c-tag">&gt;</span> Goldfinches<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"flock"</span><span class="c-name"> value</span>=<span class="c-text">"bluejays"</span><span class="c-tag">&gt;</span> Blue jays<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"flock"</span><span class="c-name"> value</span>=<span class="c-text">"cardinals"</span><span class="c-tag">&gt;</span> Cardinals<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"flock"</span><span class="c-name"> value</span>=<span class="c-text">"snowbirds"</span><span class="c-tag">&gt;</span> Snowbirds<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"flock"</span><span class="c-name"> value</span>=<span class="c-text">"crows"</span><span class="c-tag">&gt;</span> Crows<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;div</span><span class="c-name"> data-birds</span>=<span class="c-text">"styles"</span><span class="c-name"> aria-label</span>=<span class="c-text">"Style"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"style"</span><span class="c-name"> value</span>=<span class="c-text">"nest"</span> checked<span class="c-tag">&gt;</span> Nests<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;label</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"radio"</span><span class="c-name"> name</span>=<span class="c-text">"style"</span><span class="c-name"> value</span>=<span class="c-text">"clean"</span><span class="c-tag">&gt;</span> Clean<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">document.documentElement.addEventListener(<span class="c-text">'birdtheme'</span>, event =&gt; console.log(event.detail.theme));
+document.documentElement.addEventListener(<span class="c-text">'birdstyle'</span>, event =&gt; console.log(event.detail.style));</code></pre></div><h4>Options</h4>
+<div class="table"><table><thead><tr><th>Attribute</th><th>What it does</th></tr></thead><tbody><tr><td><code>value</code></td><td>The name of a <a href="#themes">theme</a> or a <a href="#styles">style</a>. Leave out the ones you do not want.</td></tr></tbody></table></div>
+<p>There is nothing to connect: the pickers change the page themselves, and they follow when the theme is changed in another way.</p>
+<h4>Events</h4>
+<p><code>input</code> and <code>change</code> from the radio buttons. The page itself hears <code>birdtheme</code> and <code>birdstyle</code> on the <code>html</code> element.</p>
+<h4>Keyboard</h4>
+<p>Tab goes to the chosen one, the arrow keys choose.</p>
+</section>
+
+      <h2 class="part" id="guides">Guides</h2>
+<section class="doc guide" id="themes" data-file="themes">
+<h3>Themes</h3>
+<p>A theme is a flock and the colors that suit it. There are six: <code>songbirds</code>, <code>goldfinches</code>, <code>bluejays</code>, <code>cardinals</code>, <code>snowbirds</code> and <code>crows</code>. Cardinals and crows are dark themes.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">BirdUI.theme(<span class="c-text">'crows'</span>);
+console.log(BirdUI.theme()); <span class="c-note">// 'crows'</span></code></pre></div><p>When the theme changes, one flock leaves and the other arrives. Every control keeps its value. <code>&#39;light&#39;</code> and <code>&#39;dark&#39;</code> stand for songbirds and crows, and <code>&#39;auto&#39;</code> follows the setting of the system.</p>
+<h4>Let your page follow</h4>
+<p>The colors are CSS variables on the <code>html</code> element. Use them for the page around the controls and it changes along.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="css"><span class="c-tag">body</span> {
+  background: var(<span class="c-name">--bird-page</span>);
+  color: var(<span class="c-name">--bird-ink</span>);
+}
+<span class="c-tag">a</span> {
+  color: var(<span class="c-name">--bird-accent</span>);
+}</code></pre></div><div class="table"><table><thead><tr><th>Variable</th><th>For</th></tr></thead><tbody><tr><td><code>--bird-page</code></td><td>the background of the page</td></tr><tr><td><code>--bird-ink</code></td><td>text</td></tr><tr><td><code>--bird-soft</code></td><td>secondary text</td></tr><tr><td><code>--bird-accent</code></td><td>links and highlights</td></tr><tr><td><code>--bird-hair</code></td><td>thin lines</td></tr><tr><td><code>--bird-focus</code></td><td>focus outlines</td></tr></tbody></table></div>
+<p>The <code>html</code> element also has <code>data-bird-theme</code> with the name of the theme, and it fires <code>birdtheme</code> when the theme changes.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">document.documentElement.addEventListener(<span class="c-text">'birdtheme'</span>, event =&gt; {
+  localStorage.setItem(<span class="c-text">'flock'</span>, event.detail.theme);
+});</code></pre></div></section>
+
+<section class="doc guide" id="styles" data-file="styles">
+<h3>Styles</h3>
+<p>The style is what the birds sit on. <code>nest</code> is woven from twigs, with branches for the long controls. <code>clean</code> is a plain drawn shape.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">BirdUI.style(<span class="c-text">'clean'</span>);
+console.log(BirdUI.style()); <span class="c-note">// 'clean'</span></code></pre></div><p>The birds stay where they are when the style changes, and every value stays too. The <code>html</code> element has <code>data-bird-style</code> with the name of the style, and it fires <code>birdstyle</code> when the style changes.</p>
+<p>Both styles work with every <a href="#themes">theme</a>. The clean style shows the state of a control even without a single bird, which makes it the better choice for dense forms.</p>
+</section>
+
+<section class="doc guide" id="shy-birds" data-file="shy-birds">
+<h3>Shy birds</h3>
+<p>When the mouse comes close, the nearest birds take off. They circle for a moment or land beside the control, and they come back when the mouse has moved on. If the mouse stays where it is, they get used to it after about a second.</p>
+<p>This never gets in the way of using a control:</p>
+<ul>
+<li>Only birds within about 34 pixels react, and never more than a third of a control at once, so its shape stays readable.</li>
+<li>Where every bird counts, as in the rating or the stepper, a bird only hops up and settles on the same place.</li>
+<li>A click works at once, and birds leave you alone while you click or drag.</li>
+<li>Birds that are eating are braver. Birds of a disabled control sleep on, though one may open an eye.</li>
+<li>Nothing happens on touch screens or with reduced motion.</li>
+</ul>
+<p>Turn it off for the page or for one control.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">BirdUI.start({ shy: <span class="c-tag">false</span> });
+BirdUI.shy(<span class="c-tag">true</span>); <span class="c-note">// and on again</span></code></pre></div><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"checkbox"</span> data-birds<span class="c-name"> data-shy</span>=<span class="c-text">"false"</span><span class="c-name"> aria-label</span>=<span class="c-text">"Brave birds"</span><span class="c-tag">&gt;</span></code></pre></div></section>
+
+<section class="doc guide" id="seed-title" data-file="seed-title">
+<h3>Seed title</h3>
+<p>The title of this page is a control too. The words are written on the ground with seed, then the flock comes to eat it and stays.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="html"><span class="c-tag">&lt;h1</span><span class="c-name"> data-birds</span>=<span class="c-text">"title"</span><span class="c-name"> data-height</span>=<span class="c-text">"200"</span><span class="c-tag">&gt;</span>Good morning<span class="c-tag">&lt;/h1</span><span class="c-tag">&gt;</span></code></pre></div><p>It knows the letters A to Z and the digits, always as capitals. Other characters are left out. The letters are as large as the element around the heading allows, up to <code>data-height</code> pixels, and a narrow page gets one word per line.</p>
+<p>The heading stays in the page as real text for screen readers and search engines. These birds are more <a href="#shy-birds">shy</a> than the others: move the mouse through the letters.</p>
+<p>Throw new seed with an event:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">document.querySelector(<span class="c-text">'h1'</span>).dispatchEvent(<span class="c-tag">new</span> Event(<span class="c-text">'throwseed'</span>));</code></pre></div></section>
+
+<section class="doc guide" id="accessibility" data-file="accessibility">
+<h3>Reduced motion and accessibility</h3>
+<p><strong>Native controls.</strong> The real input or button lies on top of the drawing, invisible but in the same place. It takes the focus, the clicks and the keys, and it is what assistive technology sees. The birds are hidden from it.</p>
+<p><strong>Labels.</strong> Use a real <code>label</code>, or <code>aria-label</code> where there is no room for one.</p>
+<p><strong>Focus.</strong> Every control has a clear focus ring for keyboard users.</p>
+<p><strong>Reduced motion.</strong> If the system asks for less motion, no bird flies. They fade in where they belong and stand still. The kit follows the setting while the page is open.</p>
+<p><strong>Color.</strong> The state never depends on the birds alone: the ground of a control changes as well.</p>
+<p><strong>Without WebGL.</strong> If the browser cannot draw the birds, the kit says so in the console and shows plain marks instead. The controls keep working.</p>
+</section>
+
+<section class="doc guide" id="performance" data-file="performance">
+<h3>Performance and browser support</h3>
+<p>All birds share one canvas, whatever the number of controls. They are drawn as instances, so a flock takes a handful of draw calls.</p>
+<ul>
+<li>Controls that are off screen are not simulated and not drawn.</li>
+<li>When no bird flies, the kit works 30 times a second and only draws when a bird has moved.</li>
+<li>If frames get slow while birds fly, the kit simplifies the shadows and thins out the flocks in two steps. It never lowers the resolution.</li>
+<li>Shaders are compiled in the background, and nests are painted in short pieces, so the page stays responsive while it starts.</li>
+<li>If the graphics context is lost, for example after sleep, the picture comes back by itself.</li>
+</ul>
+<p><code>BirdUI.quality</code> tells the current step: 3 is full, 1 is the lightest.</p>
+<h4>Size</h4>
+<p><code>bird-ui.js</code> has about 640 KB, or 180 KB compressed. Almost all of it is three.js. If your project uses three.js already, take the module: it adds about 75 KB compressed.</p>
+<h4>Browsers</h4>
+<p>The kit needs WebGL 2 and the CSS selector <code>:has()</code>. That means Chrome and Edge 105, Safari 15.4, Firefox 121, or anything newer. The automatic tests run in Chromium.</p>
+</section>
+
+<section class="doc guide" id="react" data-file="react">
+<h3>React</h3>
+<p>The kit puts its own element around each input. Give it a wrapper to do that in, and React and the kit stay out of each other&#39;s way.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="jsx"><span class="c-tag">import</span> { useEffect, useRef } <span class="c-tag">from</span> <span class="c-text">'react'</span>;
+<span class="c-tag">import</span> BirdUI <span class="c-tag">from</span> <span class="c-text">'bird-ui-kit'</span>;
+
+<span class="c-tag">export</span> <span class="c-tag">function</span> Birds({ children }) {
+  <span class="c-tag">const</span> box = useRef(<span class="c-tag">null</span>);
+  useEffect(() =&gt; {
+    BirdUI.start({ root: box.current });
+  }, []);
+  <span class="c-tag">return</span> &lt;span ref={box}&gt;{children}&lt;/span&gt;;
+}</code></pre></div><p>Inside it, use inputs as always. Values can be controlled by React.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="jsx"><span class="c-tag">import</span> { useState } <span class="c-tag">from</span> <span class="c-text">'react'</span>;
+<span class="c-tag">import</span> { Birds } <span class="c-tag">from</span> <span class="c-text">'./Birds.jsx'</span>;
+
+<span class="c-tag">export</span> <span class="c-tag">function</span> Settings() {
+  <span class="c-tag">const</span> [on, setOn] = useState(<span class="c-tag">true</span>);
+  <span class="c-tag">const</span> [volume, setVolume] = useState(40);
+  <span class="c-tag">return</span> (
+    &lt;form&gt;
+      &lt;Birds&gt;
+        &lt;input type=<span class="c-text">"checkbox"</span> id=<span class="c-text">"sound"</span> data-birds=<span class="c-text">"toggle"</span> checked={on} onChange={e =&gt; setOn(e.target.checked)} /&gt;
+      &lt;/Birds&gt;
+      &lt;label htmlFor=<span class="c-text">"sound"</span>&gt;Sound is {on ? <span class="c-text">'on'</span> : <span class="c-text">'off'</span>}&lt;/label&gt;
+
+      &lt;Birds&gt;
+        &lt;input type=<span class="c-text">"range"</span> id=<span class="c-text">"level"</span> data-birds value={volume} onChange={e =&gt; setVolume(+e.target.value)} /&gt;
+      &lt;/Birds&gt;
+      &lt;label htmlFor=<span class="c-text">"level"</span>&gt;Volume {volume}&lt;/label&gt;
+    &lt;/form&gt;
+  );
+}</code></pre></div><p>When React removes the component, its birds leave by themselves. For events that only the kit has, such as <code>confirm</code>, use a ref and <code>addEventListener</code>. Do not change <code>className</code> on the input itself, because the kit has a class there.</p>
+</section>
+
+<section class="doc guide" id="vue" data-file="vue">
+<h3>Vue</h3>
+<p>A small directive on an element around the input is all it takes.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="vue"><span class="c-tag">&lt;script</span> setup<span class="c-tag">&gt;</span>
+import { ref } from 'vue';
+import BirdUI from 'bird-ui-kit';
+
+const vBirds = { mounted: box =<span class="c-tag">&gt;</span> BirdUI.start({ root: box }) };
+
+const on = ref(true);
+const volume = ref(40);
+const deleted = ref(false);
+<span class="c-tag">&lt;/script</span><span class="c-tag">&gt;</span>
+
+<span class="c-tag">&lt;template</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;form</span> @submit.prevent<span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> v-birds<span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"checkbox"</span><span class="c-name"> id</span>=<span class="c-text">"sound"</span><span class="c-name"> data-birds</span>=<span class="c-text">"toggle"</span><span class="c-name"> v-model</span>=<span class="c-text">"on"</span> <span class="c-tag">/&gt;</span><span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"sound"</span><span class="c-tag">&gt;</span>Sound is {{ on ? 'on' : 'off' }}<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+
+    <span class="c-tag">&lt;span</span> v-birds<span class="c-tag">&gt;</span><span class="c-tag">&lt;input</span><span class="c-name"> type</span>=<span class="c-text">"range"</span><span class="c-name"> id</span>=<span class="c-text">"level"</span> data-birds v-model.number=<span class="c-text">"volume"</span> <span class="c-tag">/&gt;</span><span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;label</span><span class="c-name"> for</span>=<span class="c-text">"level"</span><span class="c-tag">&gt;</span>Volume {{ volume }}<span class="c-tag">&lt;/label</span><span class="c-tag">&gt;</span>
+
+    <span class="c-tag">&lt;span</span> v-birds<span class="c-tag">&gt;</span><span class="c-tag">&lt;button</span><span class="c-name"> type</span>=<span class="c-text">"button"</span><span class="c-name"> id</span>=<span class="c-text">"remove"</span><span class="c-name"> data-birds</span>=<span class="c-text">"hold"</span> @confirm=<span class="c-text">"deleted = true"</span><span class="c-tag">&gt;</span>Hold to delete<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;p</span><span class="c-tag">&gt;</span>{{ deleted ? 'Deleted' : 'Still here' }}<span class="c-tag">&lt;/p</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;/form</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/template</span><span class="c-tag">&gt;</span></code></pre></div><p>When Vue removes the element, its birds leave by themselves.</p>
+</section>
+
+<section class="doc guide" id="removing" data-file="removing">
+<h3>Removing it again</h3>
+<p>Take a control out of the page and its birds go with it. There is nothing to clean up.</p>
+<p>To remove the kit from a running page, call <code>stop</code>.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="js">BirdUI.stop();</code></pre></div><p>The canvas, the nests, the colors and the listeners are gone. What is left are your plain inputs, with the values they have now. <code>BirdUI.start()</code> brings everything back.</p>
+<p>To remove it from your project, delete the script and the <code>data-birds</code> attributes. Nothing else depends on it, except for the events that only the kit has, such as <code>confirm</code> and <code>dismiss</code>.</p>
+</section>
+
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>Bird UI 0.1.0. Made by Loktar. MIT License, with three.js and the typeface Bricolage Grotesque under licenses of their own.</p>
+  <p><a href="https://github.com/loktar00/bird-ui">Source on GitHub</a></p>
+</footer>
+
+<script src="site/bird-ui.js"></script>
+<script src="site/site.js"></script>
+<script>
+{
+const notifications = document.getElementById('notifications');
+notifications.addEventListener('change', () => {
+  console.log(notifications.checked ? 'On' : 'Off');
+});
+}
+{
+const remember = document.getElementById('remember');
+remember.addEventListener('change', () => {
+  document.getElementById('remember-answer').textContent = remember.checked ? 'Remembered' : 'Not yet';
+});
+}
+{
+for (const radio of document.querySelectorAll('[name=size]')) {
+  radio.addEventListener('change', () => console.log(radio.value));
+}
+}
+{
+const volume = document.getElementById('volume');
+volume.addEventListener('input', () => console.log('moving', volume.value));
+volume.addEventListener('change', () => console.log('released', volume.value));
+}
+{
+document.getElementById('period').addEventListener('change', event => {
+  console.log(event.target.value);
+});
+}
+{
+document.getElementById('delete').addEventListener('confirm', () => {
+  document.getElementById('delete-answer').textContent = 'Deleted';
+});
+}
+{
+const password = document.getElementById('password');
+password.addEventListener('input', () => console.log(password.value.length, 'characters'));
+}
+{
+const quantity = document.getElementById('quantity');
+quantity.addEventListener('change', () => console.log(quantity.value));
+}
+{
+const rating = document.getElementById('rating');
+rating.addEventListener('change', () => console.log(rating.value, 'of 5'));
+}
+{
+const like = document.getElementById('like');
+like.addEventListener('change', () => console.log(like.checked ? 'Liked' : 'Not any more'));
+}
+{
+const loading = document.getElementById('loading');
+loading.addEventListener('complete', () => console.log('Done'));
+
+setInterval(() => {
+  loading.value = loading.value >= 100 ? 0 : loading.value + 5;
+}, 700);
+}
+{
+const music = document.getElementById('music');
+music.addEventListener('play', () => console.log('Playing'));
+music.addEventListener('seek', event => console.log('Now at', event.detail.time, 'seconds'));
+}
+{
+document.getElementById('news').addEventListener('dismiss', event => {
+  console.log('Card', event.detail.index, 'went', event.detail.direction);
+});
+}
+{
+document.documentElement.addEventListener('birdtheme', event => console.log(event.detail.theme));
+document.documentElement.addEventListener('birdstyle', event => console.log(event.detail.style));
+}
+</script>
+</body>
+</html>
