@@ -5,43 +5,9 @@
 <title>Bird UI: form controls operated by birds</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Bird UI is a small open-source kit of native form controls operated by flocks of tiny 3D birds.">
-<link rel="icon" href="site/bird-songbirds.webp">
-<link rel="preload" href="site/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/site.css">
-<script>
-  // The colors of the last visit, before anything is drawn.
-  try { document.documentElement.style.cssText = JSON.parse(localStorage.getItem('bird-ui') || '{}').colors || ''; } catch {}
-</script>
-</head>
+{{head}}</head>
 <body>
-<a class="skip" href="#content">Skip to the content</a>
-
-<header class="bar">
-  <a class="home" href="#top">Bird UI</a>
-  <nav aria-label="Sections">
-    <a href="#getting-started">Start</a>
-    <a href="#controls">Controls</a>
-    <a href="#guides">Guides</a>
-    <a href="{{repository}}">GitHub</a>
-  </nav>
-  <div class="choices">
-    <fieldset class="flocks" id="bar-themes">
-      <legend>Flock</legend>
-      <label title="Songbirds"><input type="radio" name="bar-theme" value="songbirds" checked><img style="--swatch: #fffdf8" src="site/bird-songbirds.webp" alt="Songbirds" width="40" height="40"></label>
-      <label title="Goldfinches"><input type="radio" name="bar-theme" value="goldfinches"><img style="--swatch: #dfe5b8" src="site/bird-goldfinches.webp" alt="Goldfinches" width="40" height="40"></label>
-      <label title="Blue jays"><input type="radio" name="bar-theme" value="bluejays"><img style="--swatch: #c4d8ee" src="site/bird-bluejays.webp" alt="Blue jays" width="40" height="40"></label>
-      <label title="Cardinals"><input type="radio" name="bar-theme" value="cardinals"><img style="--swatch: #1f3730" src="site/bird-cardinals.webp" alt="Cardinals" width="40" height="40"></label>
-      <label title="Snowbirds"><input type="radio" name="bar-theme" value="snowbirds"><img style="--swatch: #d6e2ee" src="site/bird-snowbirds.webp" alt="Snowbirds" width="40" height="40"></label>
-      <label title="Crows"><input type="radio" name="bar-theme" value="crows"><img style="--swatch: #2a2f3b" src="site/bird-crows.webp" alt="Crows" width="40" height="40"></label>
-    </fieldset>
-    <fieldset class="styles" id="bar-styles">
-      <legend>Style</legend>
-      <label><input type="radio" name="bar-style" value="nest" checked><span>Nests</span></label>
-      <label><input type="radio" name="bar-style" value="clean"><span>Clean</span></label>
-    </fieldset>
-  </div>
-</header>
-
+{{bar}}
 <main id="content">
   <section class="hero" id="top">
     <div class="ground"><h1 id="title" data-birds="title" data-height="330">Bird UI</h1></div>
@@ -49,6 +15,7 @@
       <p>Form controls operated by birds. Real inputs underneath, a small flock on top.</p>
       <div class="actions">
         <a class="button strong" href="#getting-started">Get started</a>
+        <a class="button" href="controls.html">All controls</a>
         <button class="button" id="throw" type="button">Throw seed</button>
       </div>
     </div>
@@ -73,14 +40,7 @@
   </div>
 </main>
 
-<footer class="wrap">
-  <p>Bird UI {{version}}. Made by Loktar. MIT License, with three.js and the typeface Bricolage Grotesque under licenses of their own.</p>
-  <p><a href="{{repository}}">Source on GitHub</a></p>
-</footer>
-
-<script src="site/bird-ui.js"></script>
-<script src="site/site.js"></script>
-<script>
+{{foot}}<script>
 {{scripts}}
 </script>
 </body>

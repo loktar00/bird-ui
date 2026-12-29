@@ -111,15 +111,15 @@ const uses = {
   },
   async 'music-player'(page) {
     await page.waitForFunction(() => BirdUI.controls[0].duration > 5);
-    await page.getByRole('button', { name: 'Play Morning song' }).click({ position: { x: 30, y: 46 } });
+    await page.getByRole('button', { name: 'Play Come On Down' }).click({ position: { x: 30, y: 46 } });
     await said(page, 'Playing');
     await page.waitForFunction(() => BirdUI.controls[0].now > 0.5);
-    await page.getByRole('slider', { name: 'Position in Morning song' }).press('PageUp');
+    await page.getByRole('slider', { name: 'Position in Come On Down' }).press('PageUp');
     assert.ok(
       page.said.some(line => /^Now at \d+(\.\d+)? seconds$/.test(line)),
       page.said.join(),
     );
-    await page.getByRole('button', { name: 'Pause Morning song' }).click({ position: { x: 30, y: 46 } });
+    await page.getByRole('button', { name: 'Pause Come On Down' }).click({ position: { x: 30, y: 46 } });
   },
   async 'notification-card'(page) {
     await page.focus('#news');
@@ -348,4 +348,40 @@ test('the examples and the README are the code from the documentation', async ()
     files: { '/readme.js': await bundle(js) },
   });
   assert.deepEqual([...plain.wrong, ...example.wrong, ...module.wrong], []);
+});
+
+test('the page with all controls: every control is live, named and linked, and the choice of the visitor is shared', async () => {
+  const page = await open('/docs/controls.html', { viewport: { width: 1920, height: 1080 } });
+  const cells = await page.evaluate(() =>
+    [...document.querySelectorAll('.cell')].map(c => [c.querySelector('a').getAttribute('href'), c.querySelector('.bird-ui') !== null]),
+  );
+  assert.deepEqual(cells.map(c => c[0]).sort(), CONTROLS.map(n => 'index.html#control-' + n).sort());
+  assert.ok(cells.every(c => c[1]));
+  assert.equal(
+    await page.evaluate(
+      () =>
+        [...document.querySelectorAll('.live input:not([type=radio]), .live button:not([tabindex="-1"]), .live progress')].filter(
+          e => !e.getAttribute('aria-label') && !e.textContent.trim(),
+        ).length,
+    ),
+    0,
+  );
+  await settled(page);
+  assert.ok((await page.evaluate(() => document.documentElement.scrollHeight)) <= 2 * 1080);
+
+  // The song is there, and it plays right away.
+  await page.waitForFunction(() => BirdUI.controls.some(c => c.duration > 80 && c.heard));
+  await page.getByRole('button', { name: 'Play Come On Down' }).click({ position: { x: 30, y: 46 } });
+  await page.waitForFunction(() => BirdUI.controls.some(c => c.now > 0.1), null, { timeout: 1500 });
+
+  await page.click('#bar-themes label:nth-of-type(6)');
+  await page.click('#bar-styles label:nth-of-type(2)');
+  assert.deepEqual(page.wrong, []);
+  await page.goto(address('/docs/index.html'));
+  await page.waitForFunction(() => window.birdsReady);
+  assert.deepEqual(await page.evaluate(() => [BirdUI.theme(), BirdUI.style()]), ['crows', 'clean']);
+
+  const phone = await open('/docs/controls.html', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  assert.equal(await phone.evaluate(() => Math.max(document.documentElement.scrollWidth, innerWidth)), 390);
+  assert.deepEqual(phone.wrong, []);
 });

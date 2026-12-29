@@ -3,8 +3,8 @@
 Play, pause and seek. The birds sit on a wire that moves with the sound: low notes on the left, high ones on the right.
 
 ```html live
-<button id="music" data-birds="music" data-src="song.mp3" data-label="Morning song"></button>
-<span>Morning song</span>
+<button id="music" data-birds="music" data-src="song.mp3" data-label="Come On Down"></button>
+<span>Come On Down</span>
 ```
 
 ```js live

@@ -36,7 +36,7 @@ const { theme = 'songbirds', style = 'nest' } = memory.read();
 BirdUI.start({ theme, style });
 showChoice();
 
-byId('throw').addEventListener('click', () => byId('title').dispatchEvent(new Event('throwseed')));
+byId('throw')?.addEventListener('click', () => byId('title').dispatchEvent(new Event('throwseed')));
 
 for (const button of document.querySelectorAll('.copy'))
   button.addEventListener('click', async () => {

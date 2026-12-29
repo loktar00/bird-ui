@@ -5142,7 +5142,7 @@ var Music = class extends Control {
   }
   update(dt) {
     super.update(dt);
-    if (this.visible && !this.loading) this.load();
+    if (this.visible && this.kit.drawn && !this.loading) this.load();
     const s = this.spots;
     if (!s) return;
     const still = this.kit.flock.reduced, now = this.now;

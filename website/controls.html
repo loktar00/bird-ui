@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All controls: Bird UI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Every control of Bird UI on one page, live.">
+{{head}}</head>
+<body>
+{{bar}}
+<main id="content" class="gallery">
+  <h1>All controls</h1>
+  <div class="all">
+      <div class="cell">
+        <div class="live">
+          <input type="checkbox" data-birds="toggle" data-size="small" checked aria-label="Notifications">
+          <input type="checkbox" data-birds="toggle" data-size="small" aria-label="Sounds">
+          <input type="checkbox" data-birds="toggle" data-size="small" checked disabled aria-label="Backups">
+        </div>
+        <a href="index.html#control-toggle">Toggle</a>
+      </div>
+      <div class="cell">
+        <div class="live">
+          <input type="checkbox" data-birds data-size="small" checked aria-label="Dawn">
+          <input type="checkbox" data-birds data-size="small" aria-label="Noon">
+          <input type="checkbox" data-birds data-size="small" checked disabled aria-label="Dusk">
+        </div>
+        <a href="index.html#control-checkbox">Checkbox</a>
+      </div>
+      <div class="cell">
+        <div class="live">
+          <input type="radio" name="size" value="small" data-birds aria-label="Small nest">
+          <input type="radio" name="size" value="medium" data-birds checked aria-label="Medium nest">
+          <input type="radio" name="size" value="large" data-birds aria-label="Large nest">
+        </div>
+        <a href="index.html#control-radio">Radio buttons</a>
+      </div>
+      <div class="cell">
+        <div class="live"><input type="range" min="0" max="5" step="1" value="3" data-birds="rating" aria-label="Rating"></div>
+        <a href="index.html#control-rating">Rating</a>
+      </div>
+      <div class="cell wide">
+        <div class="live"><input type="range" min="0" max="100" value="62" data-birds aria-label="Volume"></div>
+        <a href="index.html#control-slider">Slider</a>
+      </div>
+      <div class="cell wide">
+        <div class="live"><div data-birds="flocks" aria-label="Flock">
+          <label><input type="radio" name="flock" value="songbirds" checked> Songbirds</label>
+          <label><input type="radio" name="flock" value="goldfinches"> Goldfinches</label>
+          <label><input type="radio" name="flock" value="bluejays"> Blue jays</label>
+          <label><input type="radio" name="flock" value="cardinals"> Cardinals</label>
+          <label><input type="radio" name="flock" value="snowbirds"> Snowbirds</label>
+          <label><input type="radio" name="flock" value="crows"> Crows</label>
+        </div></div>
+        <a href="index.html#control-theme-picker">Theme picker</a>
+      </div>
+      <div class="cell">
+        <div class="live"><input type="number" min="0" max="12" value="5" data-birds aria-label="Quantity"></div>
+        <a href="index.html#control-stepper">Stepper</a>
+      </div>
+      <div class="cell">
+        <div class="live"><progress id="loading" max="100" value="30" data-birds aria-label="Loading"></progress></div>
+        <a href="index.html#control-loading">Loading</a>
+      </div>
+      <div class="cell">
+        <div class="live"><input type="checkbox" data-birds="like" data-count="128" checked aria-label="Like"></div>
+        <a href="index.html#control-like">Like</a>
+      </div>
+      <div class="cell">
+        <div class="live"><button data-birds="card">
+          <span data-note><b>Garden club <time>now</time></b><small>The feeder is full again</small></span>
+          <span data-note><b>Parcel <time>2 min</time></b><small>Left on the porch, under the eaves</small></span>
+          <span data-note><b>Weather <time>8 min</time></b><small>A light breeze from the west</small></span>
+        </button></div>
+        <a href="index.html#control-notification-card">Notification card</a>
+      </div>
+      <div class="cell">
+        <div class="live"><div data-birds="segment" aria-label="Show by">
+          <label><input type="radio" name="period" value="day"> Day</label>
+          <label><input type="radio" name="period" value="week" checked> Week</label>
+          <label><input type="radio" name="period" value="month"> Month</label>
+        </div></div>
+        <a href="index.html#control-segmented-choice">Segmented choice</a>
+      </div>
+      <div class="cell">
+        <div class="live"><button data-birds="hold">Hold to delete</button></div>
+        <a href="index.html#control-hold-button">Hold button</a>
+      </div>
+      <div class="cell">
+        <div class="live"><input type="password" value="nest42" data-birds autocomplete="off" aria-label="Password"></div>
+        <a href="index.html#control-password">Password</a>
+      </div>
+      <div class="cell">
+        <div class="live"><button data-birds="music" data-src="song.mp3" data-label="Come On Down"></button></div>
+        <a href="index.html#control-music-player">Music player</a>
+      </div>
+  </div>
+</main>
+
+{{foot}}<script>
+  // The gauge fills by itself, stays full for a moment and starts again.
+  const loading = document.getElementById('loading');
+  let step = 6;
+  setInterval(() => (loading.value = Math.min((step = (step + 1) % 26) * 5, 100)), 700);
+</script>
+</body>
+</html>

@@ -84,7 +84,8 @@ function section(name, source, folder) {
   };
 }
 
-export async function renderPage(root, version) {
+// Both pages share the head, the bar and the foot.
+export async function renderPages(root, version) {
   const read = (...parts) => readFile(join(root, ...parts), 'utf8').then(t => t.replace(/\r\n/g, '\n'));
   const load = (names, folder) =>
     Promise.all(
@@ -110,5 +111,14 @@ export async function renderPage(root, version) {
     controlLinks: links(controls),
     guideLinks: links(guides),
   };
-  return (await read('website/page.html')).replace(/\{\{(\w+)\}\}/g, (_, key) => parts[key]);
+  const page = async (file, more) => {
+    const all = { ...parts, ...more },
+      fill = text => text.replace(/\{\{(\w+)\}\}/g, (_, key) => all[key]);
+    for (const name of ['head', 'bar', 'foot']) all[name] = fill(await read('website/parts', name + '.html'));
+    return fill(await read('website', file));
+  };
+  return {
+    'index.html': await page('page.html', { home: '', here: '' }),
+    'controls.html': await page('controls.html', { home: 'index.html', here: ' aria-current="page"' }),
+  };
 }

@@ -1,6 +1,10 @@
 # Third-party notices
 
-The MIT license of Bird UI covers its own code. These parts belong to others and keep their own licenses.
+The MIT license of Bird UI covers its own code. It does not cover the parts below.
+
+## Come On Down
+
+The song `song.mp3` on the website is copyright (c) 2026 Loktar, all rights reserved. It is included for the demo only and is not part of the kit or the npm package.
 
 ## three.js
 

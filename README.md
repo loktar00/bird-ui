@@ -43,7 +43,9 @@ BirdUI.start({ theme: 'songbirds' });
 
 **Guides**: [themes](docs/themes.md), [styles](docs/styles.md), [shy birds](docs/shy-birds.md), [seed title](docs/seed-title.md), [reduced motion and accessibility](docs/accessibility.md), [performance and browser support](docs/performance.md), [React](docs/react.md), [Vue](docs/vue.md), [removing it again](docs/removing.md)
 
-The website is the `docs` folder: open `docs/index.html` through any web server. Small projects to start from are in [`examples`](examples).
+The website is the `docs` folder: open `docs/index.html` through any web server. `docs/controls.html` has all controls on one page, and its music player plays "Come On Down" by Loktar. Small projects to start from are in [`examples`](examples).
+
+Inspired by the petal controls by [@crtvTeknologist](https://x.com/crtvTeknologist/status/2137944705765617809).
 
 ## Build and test
 
@@ -55,4 +57,4 @@ npm test
 
 ## License
 
-MIT, see [LICENSE](LICENSE). three.js and the typeface of the website have licenses of their own, see [THIRD-PARTY.md](THIRD-PARTY.md).
+The code is MIT, see [LICENSE](LICENSE). The song "Come On Down" (`song.mp3`) is copyright Loktar and is not covered by it. three.js and the typeface of the website have licenses of their own, see [THIRD-PARTY.md](THIRD-PARTY.md).

@@ -1,9 +1,9 @@
-// Builds dist/ (the kit) and docs/index.html with docs/site/ (the website). Uses only files on this disk.
+// Builds dist/ (the kit) and docs/index.html and docs/controls.html with docs/site/ (the website). Uses only files on this disk.
 import { build } from 'esbuild';
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderPage } from './page.mjs';
+import { renderPages } from './page.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'),
   at = (...parts) => join(root, ...parts),
@@ -40,7 +40,7 @@ await build({
 });
 
 await mkdir(at('docs/site'), { recursive: true });
-await writeFile(at('docs/index.html'), await renderPage(root, version));
+for (const [name, html] of Object.entries(await renderPages(root, version))) await writeFile(at('docs', name), html);
 await writeFile(at('docs/.nojekyll'), '');
 await copyFile(at('dist/bird-ui.js'), at('docs/site/bird-ui.js'));
 for (const name of ['site.css', 'site.js', 'perf.js']) await copyFile(at('website', name), at('docs/site', name));
