@@ -2,7 +2,9 @@
 
 Form controls operated by flocks of tiny 3D birds.
 
-![The words Bird UI, spelled by a flock of songbirds](docs/picture.webp)
+**[Live site and docs](https://loktar00.github.io/bird-ui/)** · **[All controls](https://loktar00.github.io/bird-ui/controls.html)**
+
+[![The words Bird UI, spelled by a flock of songbirds](docs/picture.webp)](https://loktar00.github.io/bird-ui/)
 
 Every control is a real input or button first, with its own value, events, label and keyboard support. The birds are what brings it to life: they fly in, eat a little seed and huddle together until they form the thumb, the check mark or the fill.
 
