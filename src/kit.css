@@ -1,0 +1,700 @@
+.bird-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  pointer-events: none;
+  display: block;
+}
+.bird-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bird-ui {
+  position: relative;
+  margin: 12px;
+  display: inline-block;
+  vertical-align: middle;
+  box-sizing: border-box;
+  color: var(--bird-ink);
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: left;
+}
+.bird-tray,
+.bird-ring {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  transition:
+    opacity 0.7s ease,
+    filter 0.18s ease,
+    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bird-tray {
+  opacity: 0;
+}
+.bird-tray.is-on {
+  opacity: 1;
+}
+.bird-ring {
+  opacity: 0;
+  transition-duration: 0.12s;
+}
+.bird-ui:has(.bird-native:focus-visible) .bird-ring {
+  opacity: 1;
+}
+.bird-ui:not(.bird-off):hover .bird-tray {
+  filter: brightness(1.035);
+}
+.bird-ui:not(.bird-off):has(.bird-native:active) .bird-tray {
+  transform: scale(0.985);
+  filter: brightness(0.975);
+}
+.bird-ui.bird-off .bird-tray {
+  filter: saturate(0.45) opacity(var(--bird-asleep, 0.55));
+}
+.bird-ui.bird-off .bird-moss,
+.bird-ui.bird-off .bird-pad {
+  display: none;
+}
+.bird-pad,
+.bird-knob,
+.bird-moss,
+.bird-trace {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 99px;
+  pointer-events: none;
+}
+.bird-pad {
+  background: radial-gradient(closest-side, var(--bird-pad) 45%, transparent 96%);
+  transition:
+    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.16s;
+}
+.bird-moss {
+  inset: 1px;
+  background: var(--bird-moss);
+  opacity: 0;
+  filter: blur(1.5px);
+  transition: opacity 0.25s;
+}
+.bird-trace {
+  border: 1px dashed var(--bird-soft);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.bird-trace {
+  scale: 0.985;
+}
+.bird-ui.bird-off .bird-text {
+  opacity: 0.5;
+}
+.bird-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.bird-native:disabled {
+  cursor: not-allowed;
+}
+.bird-text {
+  position: absolute;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.bird-above {
+  z-index: 41;
+}
+.bird-word {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 41;
+  font-weight: 500;
+  color: var(--bird-floor-soft);
+  transition: color 0.25s;
+}
+.bird-word > span {
+  position: relative;
+  padding: 0 8px;
+  line-height: 1.3;
+}
+.bird-word > span::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 14px;
+  background: rgb(var(--bird-floor));
+  opacity: 0;
+  filter: blur(3px);
+  z-index: -1;
+  transition: opacity 0.25s;
+}
+.bird-segment-part {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+.bird-segment-part.is-on .bird-word {
+  color: var(--bird-floor-ink);
+}
+.bird-segment-part.is-on .bird-word > span::before {
+  opacity: 0.86;
+}
+.bird-face {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  will-change: transform;
+}
+.bird-cast {
+  position: absolute;
+  border-radius: 28px;
+  background: var(--bird-drop);
+  filter: blur(11px);
+  opacity: 0;
+  pointer-events: none;
+}
+.bird-face-words {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  transition: opacity 0.3s;
+}
+.bird-hold-face .bird-face-words {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  color: var(--bird-danger);
+}
+:root .bird-ui.bird-off .bird-face .bird-face-words {
+  color: var(--bird-floor-soft);
+  opacity: 0.8;
+}
+.bird-card-face .bird-face-words {
+  border-radius: 4px 4px 14px 14px;
+  padding: 6px 22px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  color: var(--bird-face-ink);
+  line-height: 1.35;
+  background: var(--bird-face);
+  border: 1px solid var(--bird-edge);
+  box-shadow: 0 10px 22px -8px var(--bird-drop);
+  transition: background 0.5s;
+}
+.bird-card-face .bird-tray {
+  z-index: 1;
+}
+.bird-card-face b {
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.bird-card-face small,
+.bird-card-face time {
+  font-weight: 400;
+  font-size: 0.875em;
+  color: var(--bird-face-soft);
+}
+.bird-native-card {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.bird-native-card:active {
+  cursor: grabbing;
+}
+.bird-native-field {
+  opacity: 1;
+  cursor: text;
+  color: transparent !important;
+  caret-color: transparent;
+  outline: 0;
+  font: inherit;
+  padding: 0 14px 20px;
+  width: calc(100% - 66px);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.bird-native-field::placeholder {
+  color: var(--bird-soft);
+  opacity: 1;
+}
+.bird-native-field::selection {
+  background: transparent;
+  color: transparent;
+}
+.bird-native-field:-webkit-autofill {
+  -webkit-text-fill-color: transparent;
+  transition: background-color 99999s;
+}
+.bird-caret {
+  position: absolute;
+  width: 2px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--bird-ink);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 41;
+}
+.bird-native-field:focus ~ .bird-caret {
+  animation: bird-caret 1.1s steps(1) infinite;
+}
+@keyframes bird-caret {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0;
+  }
+}
+.bird-selection {
+  position: absolute;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--bird-focus);
+  opacity: 0;
+  pointer-events: none;
+}
+.is-open .bird-native-field {
+  color: var(--bird-ink) !important;
+  caret-color: auto;
+}
+.is-open .bird-native-field::selection {
+  background: var(--bird-focus);
+  color: var(--bird-page);
+}
+.is-open .bird-caret,
+.is-open .bird-selection {
+  display: none;
+}
+.is-open .bird-native-field:-webkit-autofill {
+  -webkit-text-fill-color: var(--bird-ink);
+}
+.bird-reveal {
+  position: absolute;
+  right: 0;
+  top: 4px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--bird-accent);
+  cursor: pointer;
+  z-index: 42;
+  transition:
+    background 0.15s,
+    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bird-reveal:active {
+  transform: scale(0.96);
+}
+.bird-reveal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.bird-reveal:focus-visible {
+  outline: 3px solid var(--bird-focus);
+  outline-offset: 0;
+}
+@media (hover: hover) {
+  .bird-reveal:hover:not(:disabled) {
+    background: var(--bird-hair);
+  }
+}
+.bird-native-number {
+  opacity: 1;
+  inset: auto;
+  color: var(--bird-ink);
+  text-align: center;
+  font: inherit;
+  font-size: 2.1em;
+  font-weight: 500;
+  outline: 0;
+  cursor: text;
+  -moz-appearance: textfield;
+  user-select: text;
+  -webkit-user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+.bird-native-number::-webkit-inner-spin-button,
+.bird-native-number::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+.bird-step {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--bird-floor-ink);
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+  transition: opacity 0.2s;
+}
+.bird-step svg {
+  transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bird-step:active svg {
+  transform: scale(0.8);
+}
+.bird-step:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.bird-step:focus-visible {
+  outline: 3px solid var(--bird-focus);
+  outline-offset: 8px;
+}
+.bird-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.bird-wire path {
+  fill: none;
+  stroke: var(--bird-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.bird-wire .is-played {
+  stroke: var(--bird-accent);
+  stroke-width: 2.6;
+}
+.bird-wire circle {
+  fill: var(--bird-accent);
+}
+.bird-seek {
+  inset: auto;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.bird-ui:has(.bird-seek:focus-visible) .bird-ring {
+  opacity: 0;
+}
+.bird-seek:focus-visible {
+  opacity: 1;
+  outline: 3px solid var(--bird-focus);
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+.bird-seek::-webkit-slider-thumb,
+.bird-seek::-webkit-slider-runnable-track {
+  opacity: 0;
+}
+.bird-seek::-moz-range-thumb,
+.bird-seek::-moz-range-track {
+  opacity: 0;
+}
+.bird-clock {
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  text-align: right;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.bird-clock small {
+  display: block;
+  font-size: 0.82em;
+  font-weight: 400;
+  color: var(--bird-soft);
+}
+.bird-moss.is-round {
+  inset: auto;
+  transition:
+    left 0.2s,
+    top 0.2s,
+    opacity 0.2s;
+}
+.bird-flock-part {
+  position: absolute;
+  display: block;
+  cursor: pointer;
+  text-align: center;
+}
+.bird-flock-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  pointer-events: none;
+  color: var(--bird-soft);
+  font-size: 0.94em;
+  transition: color 0.3s;
+}
+.bird-flock-name::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 22px;
+  height: 2.5px;
+  margin-left: -11px;
+  border-radius: 2px;
+  background: var(--bird-accent);
+  opacity: 0;
+  transform: scaleX(0.2);
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.is-on .bird-flock-name {
+  color: var(--bird-ink);
+  font-weight: 500;
+}
+.is-on .bird-flock-name::after {
+  opacity: 1;
+  transform: none;
+}
+.bird-flock-part:has(:focus-visible)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 80px;
+  height: 80px;
+  margin-left: -40px;
+  border-radius: 50%;
+  border: 2.5px solid var(--bird-focus);
+  box-sizing: border-box;
+}
+.bird-play {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--bird-floor-ink);
+}
+.bird-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bird-tray,
+  .bird-pad,
+  .bird-face,
+  .bird-ring {
+    transition-duration: 0.01s;
+  }
+  .bird-native-field:focus ~ .bird-caret {
+    animation: none;
+    opacity: 1;
+  }
+}
+.bird-segment-part:has(:focus-visible) .bird-word > span {
+  outline: 2px solid var(--bird-focus);
+  outline-offset: 1px;
+  border-radius: 10px;
+}
+.bird-none .bird-ui:not(:has(.bird-pad)):has(.bird-native:checked)::after {
+  content: '\2713';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.8em;
+  pointer-events: none;
+}
+.bird-none .bird-pad {
+  background: var(--bird-soft);
+}
+
+.bird-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.28s ease,
+    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),
+    filter 0.15s;
+}
+.bird-lines svg {
+  display: block;
+  overflow: visible;
+}
+[data-bird-style='clean'] .bird-lines {
+  opacity: 1;
+}
+[data-bird-style='clean'] .bird-tray {
+  opacity: 0;
+}
+[data-bird-swap] .bird-tray {
+  transition-duration: 0.28s;
+}
+.bird-shape {
+  fill: var(--bird-fill);
+  stroke: var(--bird-stroke);
+  stroke-width: 1.75;
+  transition:
+    fill 0.5s,
+    stroke 0.15s;
+}
+.bird-shape.is-open {
+  fill: none;
+}
+.bird-rule {
+  fill: none;
+  stroke: var(--bird-stroke);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke 0.15s;
+}
+.bird-fill {
+  fill: none;
+  stroke: var(--bird-accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.bird-glow {
+  fill: none;
+  stroke: var(--bird-glow, none);
+  stroke-width: 20;
+  stroke-linecap: round;
+  filter: blur(13px);
+}
+.bird-grain {
+  fill: var(--bird-stroke);
+}
+.bird-mark {
+  fill: var(--bird-on);
+  stroke: var(--bird-accent);
+  stroke-width: 2.25;
+  opacity: 0;
+  transition:
+    opacity 0.16s,
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bird-mark.is-on {
+  opacity: 1;
+}
+.bird-mark.is-danger {
+  fill: var(--bird-danger-on);
+  stroke: var(--bird-danger);
+  transition: none;
+}
+.bird-thumb {
+  fill: var(--bird-fill);
+  stroke: var(--bird-stroke);
+  stroke-width: 1.75;
+  transition:
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    fill 0.2s,
+    stroke 0.2s;
+}
+.is-on ~ .bird-thumb,
+.bird-thumb.is-chosen {
+  stroke: var(--bird-accent);
+  stroke-width: 2.25;
+}
+@media (hover: hover) {
+  .bird-ui:not(.bird-off, .is-many):hover .bird-shape,
+  .bird-ui:not(.bird-off):hover .bird-rule {
+    stroke: var(--bird-accent);
+  }
+}
+.bird-ui:not(.bird-off, .is-many):has(.bird-native:active) .bird-lines {
+  transform: scale(0.985);
+  filter: brightness(0.94);
+}
+.bird-off .bird-shape {
+  stroke-dasharray: 5 4;
+}
+.bird-off .bird-lines .bird-mark {
+  filter: saturate(0.35);
+  stroke-dasharray: 5 4;
+}
+.bird-off .bird-lines .bird-thumb {
+  stroke-dasharray: 5 4;
+}
+[data-bird-style='clean'] .bird-pad,
+[data-bird-style='clean'] .bird-moss,
+[data-bird-style='clean'] .bird-word > span::before {
+  opacity: 0 !important;
+}
+[data-bird-style='clean'] .bird-wire path:not(.is-played) {
+  stroke: var(--bird-stroke);
+  stroke-width: 2;
+}
+[data-bird-style='clean'] .bird-card-face .bird-face-words {
+  top: -4px;
+  border: 1.75px solid var(--bird-stroke);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.bird-style-part {
+  position: absolute;
+  display: block;
+  cursor: pointer;
+}
+.bird-style-part .bird-flock-name {
+  left: 0;
+  right: auto;
+  top: 50%;
+  bottom: auto;
+  width: 54px;
+  text-align: right;
+  transform: translateY(-50%);
+}
+.bird-style-part.is-second .bird-flock-name {
+  left: auto;
+  right: 0;
+  text-align: left;
+}
+.bird-style-part:has(:focus-visible) .bird-flock-name {
+  outline: 2.5px solid var(--bird-focus);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bird-lines,
+  .bird-mark,
+  .bird-thumb {
+    transition-duration: 0.01s;
+  }
+}
