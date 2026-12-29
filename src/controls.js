@@ -2,7 +2,8 @@ import KIT_CSS from './kit.css';
 import { SEED_SIZE, STYLES, THEMES, clamp, mix, styleName, themeName } from './themes.js';
 import { BATH, BIT, COS_VIEW, SIN_VIEW, bathFloor } from './shaders.js';
 import { Flock, MAX_BITS, TAU, ease, follow, random } from './flock.js';
-import { Stage, branch, circle, cup, drawArt, drawFocusRing, heart, nest, outline, roundRect } from './stage.js';
+import { SONG, THREAD, branch, circle, cup, groove, heart, listenTo, nest, outline, pack, paintOrder, roundRect } from './paint.js';
+import { Stage } from './stage.js';
 
 /* ---- 6. The controls: native inputs, each with a nest or a branch for its birds ---- */
 
@@ -38,13 +39,30 @@ const remember = el =>
 function restore(records) {
   for (const { node, attributes, children } of records) {
     for (const { name } of [...node.attributes]) if (OURS.test(name) && !attributes.some(a => a[0] === name)) node.removeAttribute(name);
-    for (const [name, value] of attributes) node.setAttribute(name, value);
+    for (const [name, value] of attributes) name === 'style' ? (node.style.cssText = value) : node.setAttribute(name, value);
     if (node.childNodes.length !== children.length || children.some((c, i) => c !== node.childNodes[i])) node.replaceChildren(...children);
   }
 }
 
 // Sets a value as the browser itself would. Frameworks that watch the property of the element still notice the change.
 const enter = (el, value) => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, value);
+
+// The accent glaze in the recess of a clean control that is on.
+const filled = (shape, rim = 6, more) => ({ name: 'bird-mark', pieces: [{ shape, rim, only: true, tint: 'on', ...more }] });
+
+// Shows a finished picture. One from the background thread is handed over without copying it.
+function hang(canvas, { canvas: sheet, bitmap, box: [x, y, w, h] }) {
+  if (bitmap) canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap);
+  else {
+    const g = canvas.getContext('2d');
+    if (g) {
+      canvas.width = sheet.width;
+      canvas.height = sheet.height;
+      g.drawImage(sheet, 0, 0);
+    } else createImageBitmap(sheet).then(b => canvas.getContext('bitmaprenderer').transferFromImageBitmap(b));
+  }
+  Object.assign(canvas.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+}
 
 class Control {
   constructor(kit, el, width, height) {
@@ -77,6 +95,7 @@ class Control {
   // Takes the nest away and gives the plain element back as it was, with the value it has now.
   retire() {
     const focused = document.activeElement === this.el;
+    this.retired = true;
     for (const b of this.birds) {
       b.home = null;
       b.mode = 'gone';
@@ -128,54 +147,87 @@ class Control {
       return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8];
     });
   }
-  /* Lay nests and branches under the control. Every layer has two pictures, one for the theme in use and one for the
-     theme before it, so going back is instant. A new picture is painted out of sight and then faded in. */
-  dress(name, items, parent = this.host, width = this.width, height = this.height, marks = '') {
-    // The clean style: the same shapes as lines, and marks that show the state even without a single bird.
-    const lines = ((this.lines ??= {})[name] ??= (() => {
-      const e = make('span', 'bird-lines');
-      parent.insertBefore(e, parent.firstChild);
-      return e;
+  /* Lay nests and branches under the control, in both styles. Each has two sets of pictures, one for the theme in use and
+     one for the theme before it, so going back is instant. A new picture is painted out of sight and then faded in.
+     The style that is not in use is painted later, while nothing flies. items: the nests; marks: pieces of the clean style
+     that come and go or move with the state: { name, pieces }. Both may be functions of the theme. */
+  dress(name, items, parent = this.host, width = this.width, height = this.height, marks = []) {
+    const slots = (className, parents) =>
+        [0, 1].map(() => ({
+          key: '',
+          canvases: parents.map(p => {
+            const canvas = document.createElement('canvas');
+            canvas.className = className;
+            p.appendChild(canvas);
+            return canvas;
+          }),
+        })),
+      of = v => (typeof v === 'function' ? v(this.kit.themeName) : v);
+    const layer = ((this.layers ??= {})[name] ??= (() => {
+      const lines = ((this.lines ??= {})[name] = make('span', 'bird-lines')),
+        nests = make('span', 'bird-nests');
+      parent.prepend(lines, nests);
+      const parts = [lines, ...of(marks).map(m => make('span', m.name, lines))];
+      const halo = make('span', 'bird-halo', lines);
+      return { parts, halo, nest: { on: 0, slots: slots('bird-tray', [nests]) }, clean: { on: 0, slots: slots('bird-piece', parts) } };
     })());
-    lines.innerHTML = `<svg width="${width}" height="${height}" aria-hidden="true">${items.map(i => i.clean || '').join('')}${marks}</svg>`;
-    const layer = ((this.layers ??= {})[name] ??= {
-      on: 0,
-      slots: [0, 1].map(() => {
-        const canvas = document.createElement('canvas');
-        canvas.className = 'bird-tray';
-        parent.insertBefore(canvas, parent.firstChild);
-        return { canvas, theme: '' };
-      }),
-    });
-    Object.assign(layer, { items, width, height });
-    for (const s of layer.slots) s.theme = '';
+    // Pieces lie in the order they are given: the base first, then every mark.
+    for (const s of layer.clean.slots) layer.parts[0].insertBefore(s.canvases[0], layer.parts[1] || layer.parts[0].lastChild);
+    Object.assign(layer, { items, marks, width, height });
+    for (const p of layer.parts) place(p, 0, 0, width, height);
+    for (const style of STYLES) for (const s of layer[style].slots) s.key = '';
     this.paint(name);
   }
   paint(name) {
     const layer = this.layers[name],
       theme = this.kit.themeName,
-      show = i => {
-        layer.on = i;
-        layer.slots.forEach((s, k) => s.canvas.classList.toggle('is-on', k === i));
-      };
-    const have = layer.slots.findIndex(s => s.theme === theme);
-    if (have >= 0) {
-      this.kit.drop(this, name);
-      return show(have);
+      off = this.disabled,
+      of = v => (typeof v === 'function' ? v(theme) : v);
+    for (const style of STYLES) {
+      const set = layer[style],
+        key = style === 'clean' && off ? theme + ' off' : theme,
+        job = name + ' ' + style,
+        show = i => {
+          set.on = i;
+          set.slots.forEach((s, k) => s.canvases.forEach(c => c.classList.toggle('is-on', k === i)));
+        };
+      const have = set.slots.findIndex(s => s.key === key);
+      if (have >= 0) {
+        this.kit.drop(this, job);
+        show(have);
+        continue;
+      }
+      const next = 1 - set.on,
+        slot = set.slots[next],
+        used = style === this.kit.styleName,
+        items = of(layer.items);
+      slot.key = '';
+      const pieces = items.map(i => i.clean).filter(Boolean),
+        sets = style === 'nest' ? [items] : [pieces, ...of(layer.marks).map(m => m.pieces)];
+      if (style === 'clean')
+        layer.halo.innerHTML = `<svg width="${layer.width}" height="${layer.height}" aria-hidden="true">${pieces
+          .filter(p => p.shape && p.rim && p.tint !== 'face')
+          .map(p => outline(p.shape, p.rim + 1.5, ''))
+          .join('')}</svg>`;
+      this.kit.job(this, job, {
+        order: used ? (this.visible ? 0 : 2) : 3,
+        kind: 'paint',
+        data: () => ({
+          style,
+          sets,
+          theme,
+          off,
+          width: layer.width,
+          height: layer.height,
+          scale: clamp(Math.ceil(window.devicePixelRatio || 1), 2, 3),
+        }),
+        done: pictures => {
+          pictures.forEach((p, i) => hang(slot.canvases[i], p));
+          slot.key = key;
+          show(next);
+        },
+      });
     }
-    const next = 1 - layer.on,
-      slot = layer.slots[next];
-    slot.theme = '';
-    this.kit.job(
-      this,
-      name,
-      function* () {
-        yield* drawArt(slot.canvas, layer.items, layer.width, layer.height, theme);
-        slot.theme = theme;
-        show(next);
-      },
-      this.visible && this.kit.styleName === 'nest' ? 0 : 2,
-    );
   }
   mark(i, on, name = 'nest') {
     const m = this.lines[name].querySelectorAll('.bird-mark')[i];
@@ -185,15 +237,15 @@ class Control {
   repaint() {
     for (const name in this.layers) this.paint(name);
   }
-  focusRing(field, rim = 6, parent = this.host, width = this.width, height = this.height) {
-    if (!this.ringCanvas) {
-      this.ringCanvas = document.createElement('canvas');
-      this.ringCanvas.className = 'bird-ring';
-      parent.insertBefore(this.ringCanvas, parent.firstChild);
-    }
-    this.kit.job(this, 'ring', () => drawFocusRing(this.ringCanvas, field, width, height, rim), 1);
+  focusRing(shape, rim = 6, parent = this.host) {
+    this.outlined ??= (() => {
+      const e = make('span', 'bird-ring');
+      parent.prepend(e);
+      return e;
+    })();
+    this.outlined.innerHTML = `<svg aria-hidden="true">${outline(shape, rim + 5, '')}</svg>`;
   }
-  addNest(shape, rim = 6, marks = outline(shape, rim / 2, 'bird-mark')) {
+  addNest(shape, rim = 6, marks = [filled(shape, rim)]) {
     this.dress('nest', [nest(shape, { rim, seed: this.number })], this.host, this.width, this.height, marks);
     this.focusRing(shape, rim);
   }
@@ -220,6 +272,22 @@ class Control {
   }
   // A round huddle: rings of birds around one in the middle.
   huddle(prefix, cx, cy, radius) {
+    if (this.kit.flock.theme.ring)
+      return (
+        radius > 25
+          ? [
+              [-11, -8, 0.42],
+              [11, -9, -0.46],
+              [0, 1, 0.3],
+              [-10, 11, -0.38],
+              [11, 10, 0.44],
+            ]
+          : [
+              [-8, -6, 0.42],
+              [8, -5, -0.44],
+              [0, 6, 0.32],
+            ]
+      ).map(([x, y, yaw], i) => this.spot(prefix + i, cx + x, cy + y + this.unit * 0.3, { yaw }));
     const u = this.unit,
       reach = radius - u * 0.36,
       rings = Math.max(1, Math.round(reach / (u * 0.56))),
@@ -275,8 +343,13 @@ class Control {
     return !!this.el.disabled;
   }
   update(dt) {
+    if (this.later > 0) {
+      this.later--;
+      return;
+    }
     const off = this.disabled;
     if (off !== this.off) {
+      if (this.off !== undefined || off) this.repaint();
       this.off = off;
       this.host.classList.toggle('bird-off', off);
       this.relayout = true;
@@ -290,10 +363,11 @@ class Control {
     this.show(state, before, before === undefined);
   }
   // A new flock takes over: keep the state, call everybody in again.
-  changeFlock(options) {
+  changeFlock(options, later = 0) {
     this.sow([]);
     this.flockOptions = options;
     this.relayout = true;
+    this.later = later;
   }
   options(extra) {
     const o = { ...extra, ...this.flockOptions };
@@ -309,11 +383,10 @@ class Toggle extends Control {
     el.setAttribute('role', 'switch');
     const h = this.height,
       track = roundRect(0, 0, this.width, h, h / 2);
-    this.addNest(
-      track,
-      small ? 5 : 6,
-      outline(track, small ? 2.5 : 3, 'bird-mark') + `<circle class="bird-thumb" cx="${h / 2}" cy="${h / 2}" r="${h / 2 - 4}"/>`,
-    );
+    this.addNest(track, small ? 5 : 6, [
+      filled(track, small ? 5 : 6),
+      { name: 'bird-thumb', pieces: [{ shape: circle(h / 2, h / 2, h / 2 - 5), kind: 'tile', tint: 'tile' }] },
+    ]);
     this.moss = make('span', 'bird-moss', this.host);
     this.host.insertBefore(this.moss, el);
     this.pad = make('span', 'bird-pad', this.host);
@@ -380,9 +453,28 @@ class Check extends Control {
 }
 
 class Radio extends Control {
+  // The nest is as wide as the bird of the theme needs it; the space around it is always the same.
   constructor(kit, el) {
-    super(kit, el, 44, 44);
-    this.addNest(circle(22, 22, 17.5), 5);
+    super(kit, el, 62, 62);
+    this.dress(
+      'nest',
+      theme => [nest(this.round(theme), { rim: 5, seed: this.number })],
+      this.host,
+      62,
+      62,
+      theme => [filled(this.round(theme), 5)],
+    );
+    this.ringNow();
+  }
+  round(theme) {
+    return circle(31, 31, THEMES[theme].ring || 17.5);
+  }
+  ringNow() {
+    this.focusRing(this.round(this.kit.themeName), 5);
+  }
+  repaint() {
+    super.repaint();
+    this.ringNow();
   }
   read() {
     return this.el.checked;
@@ -397,11 +489,11 @@ class Radio extends Control {
           c => c !== this && c instanceof Radio && c.el.name === this.el.name && c.el.form === this.el.form && c.birds.length,
         ),
         bird = other && other.birds[0];
-      const spot = this.spot('one', 22, 22 + this.unit * 0.38, {
-        yaw: mix(...this.kit.flock.theme.turn, 0.45),
+      const spot = this.spot('one', 31, 31 + this.unit * 0.38, {
+        yaw: this.kit.flock.theme.ring ? 0.86 : mix(...this.kit.flock.theme.turn, 0.45),
         species: this.kit.flock.theme.one,
       });
-      if (this.changed) this.sow(this.pinch(22, 27, 10, 6), 2.8);
+      if (this.changed) this.sow(this.pinch(31, 36, 10, 6), 2.8);
       if (bird && !this.kit.flock.reduced && this.kit.flock.fits(bird, spot)) {
         other.birds.length = 0;
         this.birds.push(bird);
@@ -442,27 +534,12 @@ class Slider extends Control {
     this.host.insertBefore(this.knob, el);
     place(this.knob, -30, 4, 60, 60);
     this.basket();
-    this.focusRing(roundRect(4, 4, 52, 46, 20), 0, this.knob, 60, 60);
+    this.focusRing(roundRect(4, 4, 52, 46, 20), 0, this.knob);
     this.tray();
     this.drag();
   }
   basket() {
-    const kinds = this.kit.flock.theme.seed;
-    this.cupTheme = this.kit.themeName;
-    this.dress(
-      'knob',
-      [
-        Object.assign(
-          function* (g, wood) {
-            yield* cup({ x: 30, y: 21, seed: 5, kinds: Object.values(THEMES).find(t => t.wood === wood)?.seed || kinds })(g, wood);
-          },
-          { clean: cup({ x: 30, y: 21, kinds }).clean },
-        ),
-      ],
-      this.knob,
-      60,
-      60,
-    );
+    this.dress('knob', theme => [cup({ x: 30, y: 21, seed: 5, kinds: THEMES[theme].seed })], this.knob, 60, 60);
   }
   size() {
     this.host.style.width = this.fluid ? 'calc(100% - 24px)' : this.width + 'px';
@@ -484,7 +561,7 @@ class Slider extends Control {
       this.host,
       this.width,
       this.height,
-      `<path class="bird-fill"/>`,
+      [{ name: 'bird-fill', pieces: [{ ...groove(4, this.height / 2 + 2, this.width - 6), only: true, tint: 'level' }] }],
     );
     this.filled = this.lines.branch.querySelector('.bird-fill');
   }
@@ -588,7 +665,7 @@ class Slider extends Control {
       s.x = this.at - 27 - ((i + 0.5) / n) * room + jitter(i) * 1.5;
     });
     if (this.guest) this.guest.x = this.at + 15;
-    this.filled.setAttribute('d', this.at > this.height / 2 + 1 ? `M4,${this.height / 2 + 2}H${(this.at - 20).toFixed(1)}` : '');
+    this.filled.style.clipPath = `inset(0 ${(this.width - (this.at > this.height / 2 + 1 ? this.at - 8 : 0)).toFixed(1)}px 0 0)`;
     this.reading.style.transform = this.knob.style.transform = `translateX(${this.at.toFixed(2)}px)`;
   }
   update(dt) {
@@ -600,7 +677,7 @@ class Slider extends Control {
 class Segment extends Control {
   constructor(kit, box) {
     const radios = [...box.querySelectorAll('input[type=radio]')];
-    super(kit, box, 414, 84);
+    super(kit, box, 414, 100);
     box.classList.remove('bird-native');
     this.radios = radios;
     this.width = this.fit();
@@ -619,10 +696,10 @@ class Segment extends Control {
       make('span', 'bird-word', label).appendChild(Object.assign(document.createElement('span'), { textContent: text }));
       return label;
     });
-    this.addNest(roundRect(0, 0, this.width, 84, 42), 6, this.pill);
+    this.addNest(roundRect(0, 0, this.width, 100, 50), 6, this.pill);
     this.pad = make('span', 'bird-pad', this.host);
     this.host.insertBefore(this.pad, box);
-    place(this.pad, 6, 0, w, 84);
+    place(this.pad, 6, 0, w, 100);
   }
   fit() {
     const n = this.radios.length;
@@ -630,12 +707,12 @@ class Segment extends Control {
     return this.part * n + 12;
   }
   get pill() {
-    return outline(roundRect(8, 3, this.part - 4, 78, 39), 0, 'bird-mark');
+    return [{ name: 'bird-mark', pieces: [{ shape: roundRect(9, 6, this.part - 6, 88, 44), kind: 'tile', tint: 'tileOn' }] }];
   }
   reshape() {
     const w = this.part;
-    this.addNest(roundRect(0, 0, this.width, 84, 42), 6, this.pill);
-    place(this.pad, 6, 0, w, 84);
+    this.addNest(roundRect(0, 0, this.width, 100, 50), 6, this.pill);
+    place(this.pad, 6, 0, w, 100);
     this.parts.forEach((p, i) => Object.assign(p.style, { left: 6 + i * w + 'px', width: w + 'px' }));
   }
   read() {
@@ -653,9 +730,9 @@ class Segment extends Control {
     const u = this.unit,
       cx = 6 + (index + 0.5) * this.part,
       spots = [],
-      half = this.part / 2 - 14,
-      behind = 27,
-      front = 54 + this.kit.flock.theme.room * 1.02,
+      half = this.part / 2 - 18,
+      behind = 28,
+      front = 93,
       step = this.gap(u > 28 ? 0.72 : 0.62),
       n = Math.max(2, Math.round((2 * half) / step));
     for (const [row, y] of [
@@ -664,16 +741,14 @@ class Segment extends Control {
     ])
       for (let i = 0; i <= n; i++) {
         const x = (i / n) * 2 - 1,
-          bow = 9 * x * x * (row === 'a' ? 1 : -1);
+          bow = 7 * x * x * (row === 'a' ? 1 : -1);
         spots.push(this.spot(index + row + i, cx + x * half, y + bow));
       }
-    if (u < 29)
-      for (const side of [-1, 1]) spots.push(this.spot(index + 's' + side, cx + side * (half + u * 0.36), (behind + front) / 2 + 1));
     if (this.changed)
       this.sow(
         Array.from({ length: 46 }, (_, i) => {
           const a = ((i + random(-0.4, 0.4)) / 46) * TAU;
-          return [cx + Math.cos(a) * (half + random(-4, 4)), 43 + Math.sin(a) * random(22, 30)];
+          return [cx + Math.cos(a) * (half + random(-4, 4)), 53 + Math.sin(a) * random(27, 35)];
         }),
       );
     this.settle(spots, this.options());
@@ -793,16 +868,30 @@ class Stepper extends Control {
     place(el, 150 - 34, 82 - 26, 68, 52);
     this.host.style.color = 'var(--bird-ink)';
     // The units perch on a wreath around the number.
-    this.dress('nest', [
-      nest(circle(150, 82, 58), { rim: 6.5, floor: false, seed: this.number }),
-      nest(circle(24, 82, 20), { rim: 4.5, seed: this.number + 50 }),
-      nest(circle(276, 82, 20), { rim: 4.5, seed: this.number + 51 }),
-    ]);
+    this.dress(
+      'nest',
+      [
+        nest(circle(150, 82, 58), { rim: 6.5, floor: false, seed: this.number }),
+        nest(circle(24, 82, 20), { rim: 4.5, seed: this.number + 50, clean: { kind: 'button' } }),
+        nest(circle(276, 82, 20), { rim: 4.5, seed: this.number + 51, clean: { kind: 'button' } }),
+      ],
+      this.host,
+      this.width,
+      this.height,
+      // Both buttons pressed in, and unglazed when there is nothing to add or take away.
+      [
+        ['is-less', 24],
+        ['is-more', 276],
+      ].flatMap(([name, x]) => [
+        { name: 'bird-press ' + name, pieces: [{ shape: circle(x, 82, 20), rim: 4.5, cove: 6, deep: 1.25, drop: 0 }] },
+        { name: 'bird-matte ' + name, pieces: [{ shape: circle(x, 82, 20), rim: 4.5, cove: 6, drop: 0, off: true }] },
+      ]),
+    );
     this.focusRing(circle(150, 82, 58), 8);
     const step = (name, x, icon, way) => {
       const b = make(
         'button',
-        'bird-step',
+        'bird-step ' + (way > 0 ? 'is-more' : 'is-less'),
         this.host,
         `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${icon}"/></svg>`,
       );
@@ -858,7 +947,7 @@ class Stepper extends Control {
 
 class Rating extends Control {
   constructor(kit, el) {
-    super(kit, el, 5 * 62, 48);
+    super(kit, el, 5 * 62, 62);
     this.host.classList.add('is-many');
     this.width = this.fit();
     this.size();
@@ -893,20 +982,23 @@ class Rating extends Control {
     this.on(el, 'pointercancel', end);
   }
   fit() {
-    this.pitch = Math.floor(clamp((this.host.parentNode.clientWidth - 24 || 360) / 5, 48, 56));
+    this.pitch = Math.floor(clamp((this.host.parentNode.clientWidth - 24 || 360) / 5, 48, 63));
     return this.pitch * 5;
   }
+  round(i, theme) {
+    return circle((i + 0.5) * this.pitch, 31, Math.min(THEMES[theme].ring || 17.5, this.pitch / 2 - 7.5));
+  }
   reshape() {
-    const p = this.pitch;
+    const five = [0, 1, 2, 3, 4];
     this.dress(
       'nest',
-      [0, 1, 2, 3, 4].map(i => nest(circle((i + 0.5) * p, 24, 17.5), { rim: 5, seed: this.number + i * 13 })),
+      theme => five.map(i => nest(this.round(i, theme), { rim: 5, seed: this.number + i * 13 })),
       this.host,
       this.width,
       this.height,
-      [0, 1, 2, 3, 4].map(i => outline(circle((i + 0.5) * p, 24, 17.5), 2.5, 'bird-mark')).join(''),
+      theme => five.map(i => filled(this.round(i, theme), 5)),
     );
-    this.focusRing(roundRect(0, -2, this.width, 52, 26), 0);
+    this.focusRing(roundRect(0, 0, this.width, 62, 31), 0);
   }
   read() {
     return +this.el.value;
@@ -915,9 +1007,9 @@ class Rating extends Control {
     for (let i = 0; i < 5; i++) this.mark(i, i < value);
     const theme = this.kit.flock.theme,
       spots = theme.five.map((species, i) =>
-        this.spot('r' + i, (i + 0.5) * this.pitch, 24 + this.unit * 0.34, {
+        this.spot('r' + i, (i + 0.5) * this.pitch, 31 + this.unit * 0.34, {
           species,
-          yaw: [0.5, 0.25, 0.1, -0.25, -0.5][i] + Math.sign([1, 1, 1, -1, -1][i]) * theme.turn[0] * 0.7,
+          yaw: [0.5, 0.25, 0.1, -0.25, -0.5][i] * (theme.ring ? 0.5 : 1) + Math.sign([1, 1, 1, -1, -1][i]) * theme.turn[0] * 0.7,
           gray: i < value ? 0 : 1,
           look: i < value && !this.off,
         }),
@@ -925,7 +1017,7 @@ class Rating extends Control {
     const old = this.spots;
     if (this.changed)
       this.sow(
-        spots.slice(before, value).flatMap(s => this.pinch(s.x + 3 * Math.sign(s.yaw), 32, 9, 5)),
+        spots.slice(before, value).flatMap(s => this.pinch(s.x + 3 * Math.sign(s.yaw), 39, 9, 5)),
         2.8,
       );
     this.settle(spots, this.options());
@@ -1186,14 +1278,14 @@ class Music extends Control {
     this.icon = make('span', 'bird-play', this.host);
     place(this.icon, 8, 24, 44, 44);
     this.clock = make('span', 'bird-text bird-clock', this.host, '<span>0:00</span><small>0:00</small>');
-    this.lines = make(
+    this.track = make(
       'span',
       '',
       this.host,
-      '<svg class="bird-wire" aria-hidden="true"><path/><path class="is-played" pathLength="100"/><circle r="4.2"/></svg>',
+      '<svg class="bird-wire" aria-hidden="true"><path class="is-shade"/><path/><path class="is-played" pathLength="100"/><path class="is-shine"/><circle r="4.2"/></svg>',
     );
-    [this.wire, this.played, this.bead] = this.lines.querySelectorAll('path,circle');
-    this.host.insertBefore(this.lines, el);
+    [this.shadeLine, this.wire, this.played, this.shineLine, this.bead] = this.track.querySelectorAll('path,circle');
+    this.host.insertBefore(this.track, el);
     this.seek = make('input', 'bird-native bird-seek', this.host);
     Object.assign(this.seek, { type: 'range', min: 0, max: 1, step: 1, value: 0 });
     this.seek.setAttribute('aria-label', 'Position in ' + this.title);
@@ -1237,7 +1329,7 @@ class Music extends Control {
   }
   retire() {
     this.audio?.pause();
-    this.sound?.close();
+    if (this.songAddress) URL.revokeObjectURL(this.songAddress);
     super.retire();
   }
   // The play button is a nest. A wire runs from it to a twig standing at the far end.
@@ -1246,13 +1338,25 @@ class Music extends Control {
     this.dress(
       'nest',
       [
-        nest(circle(30, 46, 23), { rim: 5, seed: this.number }),
-        branch({ from: [x, 78], to: [x + 3, 32], thick: [2.5, 1.5], bend: 1.2, twigs: 2, seed: this.number, haze: false, bare: true }),
+        nest(circle(30, 46, 23), { rim: 5, seed: this.number, clean: { kind: 'button' } }),
+        branch({
+          from: [x, 78],
+          to: [x + 3, 32],
+          thick: [2.5, 1.5],
+          bend: 1.2,
+          twigs: 2,
+          seed: this.number,
+          haze: false,
+          clean: { shape: circle(x + 2, 54, 6), kind: 'tile', tint: 'tile' },
+        }),
       ],
       this.host,
       this.width,
       this.height,
-      outline(circle(30, 46, 23), 2.5, 'bird-mark'),
+      [
+        { name: 'bird-press', pieces: [{ shape: circle(30, 46, 23), rim: 5, cove: 7, deep: 1.25, drop: 0 }] },
+        { name: 'bird-mark', pieces: [{ shape: circle(30, 46, 23), rim: 5, cove: 7, drop: 0, tint: 'on' }] },
+      ],
     );
     this.focusRing(circle(30, 46, 23), 5);
     place(this.seek, 66, 14, this.width - 128, 70);
@@ -1274,11 +1378,12 @@ class Music extends Control {
       audio.preload = 'metadata';
       if (src.startsWith('data:'))
         try {
-          src = URL.createObjectURL(await (await fetch(src)).blob());
+          src = this.songAddress = URL.createObjectURL(await (await fetch(src)).blob());
         } catch {
           /* the address itself works too */
         }
-      else if (new URL(src, location.href).origin !== location.origin) audio.crossOrigin = 'anonymous';
+
+      if (/^(data|blob):/.test(this.el.dataset.src) || new URL(src, location.href).protocol !== 'file:') this.hear(src);
       const known = () => {
         if (isFinite(audio.duration) && audio.duration > 0) {
           this.duration = audio.duration;
@@ -1300,27 +1405,42 @@ class Music extends Control {
       audio.src = src;
     })());
   }
+  /* The birds know the song before it plays: it is decoded and listened to in the background, well ahead of the first press.
+     Playing then only starts the sound. A song that may not be read, from another site for example, gets a simple swaying. */
+  async hear(src) {
+    try {
+      const bytes = await (await fetch(src)).arrayBuffer();
+      await new Promise(done => setTimeout(done, 600));
+      const Quiet = window.OfflineAudioContext || window.webkitOfflineAudioContext,
+        song = await new Quiet(1, 1, SONG.sample).decodeAudioData(bytes),
+        samples = song.getChannelData(0).slice(),
+        other = song.numberOfChannels > 1 ? song.getChannelData(1) : null;
+      if (other)
+        for (let i = 0; i < samples.length && !this.retired; i++) {
+          samples[i] = (samples[i] + other[i]) / 2;
+          if (i % 200000 === 199999) await new Promise(done => setTimeout(done));
+        }
+      if (this.retired) return;
+      this.kit.job(this, 'song', {
+        order: 2,
+        kind: 'song',
+        data: () => ({ samples }),
+        done: heard => {
+          this.heard = heard;
+          this.range = null;
+        },
+      });
+    } catch {
+      /* the swaying it is */
+    }
+  }
   async play() {
-    // The browser only allows sound that starts inside a click, so the audio graph is made right here.
-    const Sound = window.AudioContext || window.webkitAudioContext;
-    if (!this.sound && Sound) this.sound = new Sound();
-    this.sound?.resume();
     this.playing = true;
     fire(this.el, 'play', { time: this.now });
     await this.load();
     if (!this.audio || !this.playing) {
       this.playing = !!this.audio && this.playing;
       return;
-    }
-    if (this.sound && !this.ears && !(location.protocol === 'file:' && !/^(blob|data):/.test(this.audio.src))) {
-      const ears = (this.ears = this.sound.createAnalyser());
-      ears.fftSize = 2048;
-      ears.smoothingTimeConstant = 0.6;
-      ears.minDecibels = -82;
-      ears.maxDecibels = -18;
-      this.sound.createMediaElementSource(this.audio).connect(ears);
-      ears.connect(this.sound.destination);
-      this.heard = new Uint8Array(ears.frequencyBinCount);
     }
     try {
       await this.audio.play();
@@ -1362,28 +1482,37 @@ class Music extends Control {
       this.options(),
     );
   }
-  // How loud each bird's part of the sound is, low notes on the left, 0 to 1.
+  // How loud each bird's part of the sound is right now, low notes on the left, 0 to 1.
   listen(n) {
-    if (!this.ears)
-      return (this.strength = Array.from({ length: n }, (_, i) =>
-        this.playing ? 0.35 + 0.35 * Math.sin(this.kit.flock.time * (2 + i * 0.13) + i * 1.7) : 0,
-      ));
-    this.ears.getByteFrequencyData(this.heard);
-    const width = this.sound.sampleRate / this.ears.fftSize,
-      low = 55,
-      high = 9000;
-    return Array.from({ length: n }, (_, i) => {
-      const a = (low * Math.pow(high / low, i / n)) / width,
-        b = Math.max(a + 1, (low * Math.pow(high / low, (i + 1) / n)) / width);
+    const heard = this.heard,
+      B = SONG.bands,
+      frames = heard ? heard.length / B : 0;
+    if (!frames) return Array.from({ length: n }, (_, i) => 0.35 + 0.35 * Math.sin(this.kit.flock.time * (2 + i * 0.13) + i * 1.7));
+    const part = (f, i) => {
+      const a = (i / n) * B,
+        b = ((i + 1) / n) * B;
       let sum = 0,
-        k = 0;
-      for (let j = Math.floor(a); j < b; j++, k++) sum += this.heard[j];
-      // Each bird follows its own notes: the quietest and the loudest moments of the last seconds set its range.
-      const v = sum / k / 255,
-        r = ((this.range ??= [])[i] ??= { low: v * 0.6, high: Math.max(v, 0.3) });
-      r.high = Math.max(v, r.high - 0.0006, 0.16);
-      r.low = Math.min(v, r.low + 0.0005);
-      return clamp((v - r.low) / Math.max(r.high - r.low, 0.12), 0, 1) * mix(0.45, 1, Math.min(1, v * 2.2));
+        all = 0;
+      for (let k = Math.floor(a); k < b; k++) {
+        const w = Math.min(k + 1, b) - Math.max(k, a);
+        sum += heard[f * B + k] * w;
+        all += w;
+      }
+      return sum / all / 255;
+    };
+    // Each bird follows its own notes: the quietest and the loudest moments of the song set its range.
+    if (this.range?.length !== n)
+      this.range = Array.from({ length: n }, (_, i) => {
+        const all = [];
+        for (let f = 0; f < frames; f += 5) all.push(part(f, i));
+        all.sort((a, b) => a - b);
+        return [all[Math.floor(all.length * 0.12)], all[Math.floor(all.length * 0.97)]];
+      });
+    const at = clamp(this.now * SONG.rate, 0, frames - 1.001),
+      f = Math.floor(at);
+    return this.range.map(([low, high], i) => {
+      const v = mix(part(f, i), part(f + 1, i), at - f);
+      return clamp((v - low) / Math.max(high - low, 0.12), 0, 1) * mix(0.45, 1, Math.min(1, v * 2.2));
     });
   }
   update(dt) {
@@ -1454,6 +1583,10 @@ class Music extends Control {
       u = clamp((x - p[0]) / (q[0] - p[0]), 0, 1);
     this.wire.setAttribute('d', path);
     this.played.setAttribute('d', path);
+    if (this.kit.styleName === 'clean') {
+      this.shadeLine.setAttribute('d', path);
+      this.shineLine.setAttribute('d', path);
+    }
     this.played.setAttribute('stroke-dasharray', `${(share * 100).toFixed(2)} 200`);
     this.bead.setAttribute('cx', x.toFixed(1));
     this.bead.setAttribute('cy', mix(p[1], q[1], u * u * (3 - 2 * u)).toFixed(1));
@@ -1542,7 +1675,10 @@ class Hold extends Carried {
     place(this.trace, 0, 8, w, 60);
     this.makeFace('bird-hold-face', 0, 8, w, 60);
     // The whole nest is the button, so the whole nest is carried away.
-    this.dress('face', [nest(shape, { rim: 6, seed: this.number })], this.face, w, 60, outline(shape, 3, 'bird-mark is-on is-danger'));
+    this.dress('face', [nest(shape, { rim: 6, seed: this.number, clean: { kind: 'button' } })], this.face, w, 60, [
+      { name: 'bird-press', pieces: [{ shape, rim: 6, deep: 1.15, drop: 0 }] },
+      filled(shape, 6, { tint: 'danger' }),
+    ]);
     this.charge = this.lines.face.querySelector('.bird-mark');
     this.focusRing(roundRect(0, 8, w, 60, 30));
     this.words.textContent = text;
@@ -1658,8 +1794,9 @@ class Hold extends Carried {
     const done = this.phase === 'home' ? this.progress : this.phase === 'back' ? 0 : 1;
     if (done !== this.charged) {
       this.charged = done;
-      this.charge.style.clipPath = `inset(-3px ${((1 - done) * 100).toFixed(1)}% -3px -3px)`;
+      this.charge.style.clipPath = `inset(-3px ${((1 - done) * 100).toFixed(1)}% -3px -3px round 30px)`;
       this.charge.style.opacity = done ? 1 : 0;
+      this.lines.face.classList.toggle('is-pressed', done > 0);
     }
     if (this.spots) {
       const yaws = this.phase === 'home' || this.phase === 'grab';
@@ -1743,8 +1880,8 @@ class Card extends Carried {
           bend: 1.6,
           twigs: 4,
           seed: this.number,
-          bare: true,
           ties: [0.16, 0.84],
+          clean: { shape: roundRect(4, 0, this.fw - 8, this.fh - 5, 13), rim: 5, cove: 5, tint: 'face' },
         }),
       ],
       this.face,
@@ -1856,7 +1993,7 @@ class Card extends Carried {
 class Flocks extends Control {
   constructor(kit, box) {
     const radios = [...box.querySelectorAll('input[type=radio]')];
-    super(kit, box, 640, 110);
+    super(kit, box, 640, 116);
     this.host.classList.add('is-many');
     box.classList.remove('bird-native');
     this.radios = radios;
@@ -1888,25 +2025,25 @@ class Flocks extends Control {
     this.across = clamp(Math.floor(room / 96), 2, n);
     if (this.across < n) this.across = Math.ceil(n / Math.ceil(n / this.across));
     this.part = Math.floor(clamp(room / this.across, 84, 122));
-    this.height = Math.ceil(n / this.across) * 124 - 16;
+    this.height = Math.ceil(n / this.across) * 130 - 16;
     return this.part * this.across;
   }
   corner(i) {
-    return [((i % this.across) + 0.5) * this.part, 34 + Math.floor(i / this.across) * 124];
+    return [((i % this.across) + 0.5) * this.part, 38 + Math.floor(i / this.across) * 130];
   }
   reshape() {
     this.size();
     this.dress(
       'nest',
-      this.radios.map((r, i) => nest(circle(...this.corner(i), 28), { rim: 5.5, seed: this.number * 3 + i })),
+      this.radios.map((r, i) => nest(circle(...this.corner(i), 31), { rim: 5.5, seed: this.number * 3 + i })),
       this.host,
       this.width,
       this.height,
-      this.radios.map((r, i) => outline(circle(...this.corner(i), 28), 2.75, 'bird-mark')).join(''),
+      this.radios.map((r, i) => filled(circle(...this.corner(i), 31), 5.5)),
     );
     this.parts.forEach((p, i) => {
       const [x, y] = this.corner(i);
-      place(p, x - this.part / 2, y - 34, this.part, 108);
+      place(p, x - this.part / 2, y - 38, this.part, 114);
     });
   }
   read() {
@@ -1949,14 +2086,14 @@ class Flocks extends Control {
         spots.push(
           this.spot(i + '.' + k, cx + x, cy + y + theme.room * 0.36, {
             species,
-            yaw: (k % 2 ? -1 : 1) * mix(...theme.turn, 0.35 + 0.35 * Math.abs(j)),
+            yaw: (k % 2 ? -1 : 1) * (theme.ring ? 0.95 : mix(...theme.turn, 0.35 + 0.35 * Math.abs(j))),
           }),
         );
       });
     });
     if (index >= 0) {
       const [x, y] = this.corner(index);
-      place(this.moss, x - 28, y - 28, 56, 56);
+      place(this.moss, x - 31, y - 31, 62, 62);
       this.moss.style.opacity = 1;
       if (before !== undefined && before !== index) {
         this.sow(this.pinch(x, y + 6, 19, 16));
@@ -1972,21 +2109,23 @@ class Flocks extends Control {
 class Styles extends Control {
   constructor(kit, box) {
     const radios = [...box.querySelectorAll('input[type=radio]')].slice(0, 2);
-    super(kit, box, 236, 54);
+    super(kit, box, 256, 54);
     this.radios = radios;
     box.classList.remove('bird-native');
     Object.assign(box.style, { position: 'absolute', inset: 0, margin: 0, padding: 0, border: 0 });
     if (!box.getAttribute('role')) box.setAttribute('role', 'radiogroup');
-    this.addNest(roundRect(64, 0, 108, 54, 27), 5, `<circle class="bird-thumb is-chosen" cx="91" cy="27" r="23"/>`);
+    this.addNest(roundRect(74, 0, 108, 54, 27), 5, [
+      { name: 'bird-thumb', pieces: [{ shape: circle(101, 27, 22), kind: 'tile', tint: 'tileOn' }] },
+    ]);
     this.pad = make('span', 'bird-pad', this.host);
     this.host.insertBefore(this.pad, box);
-    place(this.pad, 64, 0, 54, 54);
+    place(this.pad, 74, 0, 54, 54);
     this.parts = radios.map((r, i) => {
       const label = r.closest('label'),
         text = label.textContent.trim();
       label.textContent = '';
       label.className = 'bird-style-part' + (i ? ' is-second' : '');
-      place(label, i * 118, 0, 118, 54);
+      place(label, i * 128, 0, 128, 54);
       r.classList.add('bird-native');
       label.appendChild(r);
       make('span', 'bird-flock-name', label).textContent = text;
@@ -2006,7 +2145,7 @@ class Styles extends Control {
   show(index) {
     this.parts.forEach((p, i) => p.classList.toggle('is-on', i === index));
     const x = index > 0 ? 54 : 0,
-      cx = 91 + x;
+      cx = 101 + x;
     this.lines.nest.querySelector('.bird-thumb').style.transform = this.pad.style.transform = `translateX(${x}px)`;
     if (this.changed) this.sow(this.pinch(cx, 31, 19, 22));
     this.settle(this.huddle(index > 0 ? 'r' : 'l', cx, 27, 22), this.options());
@@ -2059,7 +2198,8 @@ const kit = {
   start(options = {}) {
     const { theme = 'songbirds', style = 'nest', shy = true, root = document } = options;
     if (!this.flock) {
-      this.sheet = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: KIT_CSS }));
+      this.addSheet();
+      this.hire();
       const flock = (this.flock = new Flock()),
         { signal } = (this.life = new AbortController());
       flock.shy = !!shy;
@@ -2145,7 +2285,8 @@ const kit = {
     for (const c of [...this.controls]) c.retire();
     this.stage?.dispose();
     this.sky.remove();
-    this.sheet.remove();
+    this.dropSheet();
+    this.dismissHelpers();
     const root = document.documentElement;
     for (const name of [...root.style]) if (name.startsWith('--bird-')) root.style.removeProperty(name);
     for (const name of ['birdTheme', 'birdStyle', 'birdSwap']) delete root.dataset[name];
@@ -2162,6 +2303,20 @@ const kit = {
       judged: 0,
     });
     return this;
+  },
+  // A constructed sheet is allowed even where a page forbids style elements.
+  addSheet() {
+    try {
+      this.sheet = new CSSStyleSheet();
+      this.sheet.replaceSync(KIT_CSS);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.sheet];
+    } catch {
+      this.sheet = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: KIT_CSS }));
+    }
+  },
+  dropSheet() {
+    if (this.sheet instanceof CSSStyleSheet) document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== this.sheet);
+    else this.sheet.remove();
   },
   // Shy birds keep away from a mouse that comes close. With no argument it returns whether they are.
   shy(on) {
@@ -2195,15 +2350,14 @@ const kit = {
         asleep: '',
         glow: '',
         ...t.css,
-        stroke: t.clean.stroke,
-        fill: t.clean.fill,
-        on: t.clean.on,
-        'danger-on': t.clean['danger-on'],
+        rail: t.clean.glaze,
+        'rail-on': t.clean.level || t.clean['on-pool'],
+        clay: t.clean.clay,
         ...(this.styleName === 'clean' ? t.clean : {}),
       };
     for (const key in colors) root.style.setProperty('--bird-' + key, colors[key]);
   },
-  // Nests or clean lines. Only the containers change: every bird stays where it is and every value stays what it is.
+  // Nests or ceramic. Only the containers change: every bird stays where it is and every value stays what it is.
   style(name) {
     if (name === undefined) return this.styleName;
     name = styleName(name);
@@ -2219,7 +2373,7 @@ const kit = {
     this.dressPage(this.themeName);
     this.flock.changed = true;
     for (const c of this.controls) {
-      if (name === 'nest') c.repaint();
+      c.repaint();
       if (c instanceof Styles) for (const r of c.radios) r.checked = styleName(r.value) === name;
     }
     root.dispatchEvent(new CustomEvent('birdstyle', { detail: { style: name } }));
@@ -2237,51 +2391,123 @@ const kit = {
       kind = flock.chooseKind(''),
       angle = random(0, TAU),
       exitAngle = (side > 0 ? 0 : Math.PI) + random(-0.45, 0.45);
+    // Two controls in each frame, so that no frame has to call in everybody. The first frames belong to the new colors of the page.
+    let turn = 4;
     for (const c of this.controls) {
       if (c instanceof Flocks) {
         c.repaint();
         for (const r of c.radios) r.checked = themeName(r.value) === name;
         continue;
       }
-      c.changeFlock({ kind, angle, exitAngle, enterSide: -side, grand: true });
+      c.changeFlock({ kind, angle, exitAngle, enterSide: -side, grand: true }, c.visible ? turn++ >> 1 : 0);
       c.repaint();
     }
     document.documentElement.dispatchEvent(new CustomEvent('birdtheme', { detail: { theme: name } }));
     return this;
   },
-  // Painting is cut into short jobs so that the page never stalls.
-  job(owner, name, run, order) {
+  /* Painting the nests and listening to a song happen in background threads, so they never hold up a frame. Without such
+     threads the same work is cut into short pieces and done between frames. order: 0 comes first, 3 waits for a quiet moment. */
+  job(owner, name, job) {
     this.drop(owner, name);
-    this.jobs.push({ owner, name, run, order });
+    this.jobs.push({ owner, name, ...job });
     this.jobs.sort((a, b) => a.order - b.order);
+    this.assign();
   },
   drop(owner, name) {
     this.jobs = this.jobs.filter(j => j.owner !== owner || j.name !== name);
   },
+  hire() {
+    this.helpers = [];
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof ImageBitmapRenderingContext === 'undefined')
+      return;
+    try {
+      this.threadAddress = URL.createObjectURL(new Blob([THREAD()], { type: 'text/javascript' }));
+      for (let n = navigator.hardwareConcurrency > 5 ? 2 : 1; n > 0; n--) {
+        const h = { worker: new Worker(this.threadAddress), job: null };
+        h.worker.onmessage = e => {
+          if (h.job) h.job.result = e.data;
+          h.job = null;
+          this.assign();
+        };
+        // Without threads, for example because the page forbids them, the same work is done between frames.
+        h.worker.onerror = e => {
+          e.preventDefault();
+          this.dismissHelpers();
+        };
+        this.helpers.push(h);
+      }
+    } catch {
+      this.dismissHelpers();
+    }
+  },
+  dismissHelpers() {
+    for (const h of this.helpers || []) h.worker.terminate();
+    this.helpers = [];
+    for (const j of this.jobs) if (!j.result) j.sent = false;
+    if (this.threadAddress) URL.revokeObjectURL(this.threadAddress);
+    this.threadAddress = null;
+  },
+  assign() {
+    for (const h of this.helpers || [])
+      if (!h.job) {
+        const j = this.jobs.find(j => !j.sent && (j.order < 3 || (this.drawn && this.flock.inAir < 9)));
+        if (!j) return;
+        j.sent = true;
+        h.job = j;
+        const data = j.kind === 'song' ? j.data() : pack(j.data());
+        h.worker.postMessage({ kind: j.kind, data }, j.kind === 'song' ? [data.samples.buffer] : []);
+      }
+  },
+  // Hang up what is finished, only a little in each frame while birds are flying.
+  collect() {
+    const flying = this.flock.inAir > 8,
+      end = performance.now() + (!this.drawn ? 9 : flying ? 1.5 : 5);
+    let left = !this.drawn ? 99 : flying ? 1 : 4;
+    if (this.helpers.length) {
+      this.assign();
+      while (left-- > 0 && performance.now() < end) {
+        const j = this.jobs.find(j => j.result);
+        if (!j) return;
+        this.jobs = this.jobs.filter(q => q !== j);
+        j.done(j.result);
+      }
+      return;
+    }
+    while (this.jobs.length && performance.now() < end) {
+      const j = this.jobs[0];
+      if (j.order > 2 && (flying || !this.drawn)) return;
+      j.work ??= j.kind === 'song' ? listenTo(j.data()) : paintOrder(j.data());
+      const step = j.work.next();
+      if (step.done) {
+        this.jobs = this.jobs.filter(q => q !== j);
+        j.done(step.value);
+      }
+    }
+  },
 
-  /* Slow frames make the flocks a little smaller and the shadows simpler. The picture itself always stays sharp.
-     Only frames with birds in the air count, and they are compared with the pace of the screen itself. */
+  /* Slow frames make the shadows simpler and the flocks a little smaller. The picture itself always stays sharp. Only frames
+     with birds in the air count, compared with the pace of the screen itself: a few late ones in a short time are enough. */
   judge(gap) {
-    if (gap > 120 || document.hidden || this.jobs.length || this.flock.time < 2.5) return;
+    if (gap > 120 || document.hidden || this.flock.time < 2.5 || (!this.helpers.length && this.jobs.some(j => j.order < 3))) return;
     if (!this.lively && !this.flock.inAir) {
       this.screenPace = Math.min(Math.max(this.screenPace ? mix(this.screenPace, gap, 0.05) : 16.7, 6), 34);
       return;
     }
     if (this.flock.inAir < 8) return;
-    this.slow = mix(this.slow ?? 16, gap, 0.06);
+    const pace = Math.max(this.screenPace || 16.7, 15);
+    this.late = (this.late || 0) * 0.985 + (gap > pace * 1.35 ? 1 : 0);
     this.judged = (this.judged || 0) + 1;
-    if (this.judged > 45 && this.quality > 1 && this.slow > 21.5 && this.slow > (this.screenPace || 16.7) * 1.3)
-      this.setQuality(this.quality - 1);
+    if (this.judged > 20 && this.quality > 1 && this.late > 3.4) this.setQuality(this.quality - 1);
   },
   setQuality(q) {
     this.quality = q;
-    this.thrift = [1, 1.32, 1.15, 1][q];
+    this.thrift = [1, 1.32, 1.06, 1][q];
     this.stage.softShadows = q > 2;
-    this.stage.fine = q > 2;
     this.stage.samples = q > 1 ? 4 : 2;
+    this.stage.light = q < 3;
     this.flock.breath = q > 1;
-    this.slow = 16;
-    this.judged = 0;
+    this.late = 0;
+    this.judged = -40;
   },
 
   frame(now) {
@@ -2292,11 +2518,7 @@ const kit = {
       stage = this.stage;
     this.last = now;
     this.count++;
-    for (const until = performance.now() + (this.drawn ? (flock.inAir ? 4 : 6) : 9); this.jobs.length && performance.now() < until;) {
-      const j = this.jobs[0];
-      j.work ??= j.run();
-      if (j.work.next().done) this.jobs = this.jobs.filter(q => q !== j);
-    }
+    this.collect();
     let moved = false;
     if (stage) {
       if (this.dirty) stage.measure();

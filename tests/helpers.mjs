@@ -23,7 +23,8 @@ const TYPES = {
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
-const extra = new Map(); // pages that only exist during a test
+const extra = new Map(), // pages that only exist during a test
+  policies = new Map(); // and their Content-Security-Policy
 const server = createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
   try {
@@ -36,7 +37,8 @@ const server = createServer(async (request, response) => {
       response.writeHead(206, { 'content-type': type, 'content-range': `bytes ${from}-${to}/${body.length}`, 'accept-ranges': 'bytes' });
       return response.end(body.subarray(from, to + 1));
     }
-    response.writeHead(200, { 'content-type': `${type}; charset=utf-8` }).end(body);
+    const policy = policies.get(path);
+    response.writeHead(200, { 'content-type': `${type}; charset=utf-8`, ...(policy && { 'content-security-policy': policy }) }).end(body);
   } catch {
     response.writeHead(404).end();
   }
@@ -60,7 +62,8 @@ export const address = path => `http://127.0.0.1:${server.address().port}${path}
 
 /* Opens a page and waits for the birds. page.said collects the console, page.wrong everything that must not happen:
    errors, warnings and requests to other servers. */
-export async function open(path, { html, files = {}, birds = true, ...context } = {}) {
+export async function open(path, { html, files = {}, birds = true, policy, before, ...context } = {}) {
+  policies.set(path, policy);
   if (html !== undefined) extra.set(path, html);
   for (const name in files) extra.set(name, files[name]);
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, ...context })).newPage();
@@ -71,6 +74,7 @@ export async function open(path, { html, files = {}, birds = true, ...context } 
   page.on('pageerror', error => page.wrong.push(String(error)));
   page.on('request', r => r.url().startsWith(address('/')) || /^(data|blob):/.test(r.url()) || page.wrong.push('request: ' + r.url()));
   await page.addInitScript(() => addEventListener('birds-ready', () => (window.birdsReady = true), true));
+  if (before) await page.addInitScript(before);
   await page.goto(address(path));
   if (birds) await page.waitForFunction(() => window.birdsReady);
   return page;

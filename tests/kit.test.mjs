@@ -109,13 +109,15 @@ test('sleeping birds, touch and reduced motion: nobody flies off', async () => {
   assert.equal(await count(page, '', 'flying'), 0);
 });
 
-test('themes and styles keep every value, and a lost picture comes back', async () => {
+test('every theme in both styles: values stay, the title is spelled, birds are shy and come back', async () => {
   const page = await open('/form.html', { html: form });
   await spelled(page);
   for (const theme of await page.evaluate(() => BirdUI.themes))
     for (const style of ['clean', 'nest']) {
+      const name = `${theme}, ${style}`;
       await page.evaluate(([t, s]) => BirdUI.theme(t).style(s), [theme, style]);
-      await page.waitForTimeout(1500);
+      await page.waitForFunction(() => BirdUI.controls[0].phase === 'spelled');
+      await settled(page);
       assert.deepEqual(
         await page.evaluate(() => [
           BirdUI.theme(),
@@ -125,6 +127,39 @@ test('themes and styles keep every value, and a lost picture comes back', async 
         ]),
         [theme, style, true, '5'],
       );
+      const spelledBy = await page.evaluate(() => [
+        BirdUI.controls[0].birds.length,
+        BirdUI.controls[0].places.length,
+        BirdUI.controls[0].birds.every(b => BirdUI.flock.fits(b, b.spot)),
+      ]);
+      assert.ok(spelledBy[0] === spelledBy[1] && spelledBy[0] > 60 && spelledBy[2], `${name}: ${spelledBy}`);
+      await page.waitForFunction(() =>
+        BirdUI.controls.every(
+          c =>
+            !c.layers || Object.values(c.layers).every(l => l[BirdUI.style()].slots[l[BirdUI.style()].on].key.startsWith(BirdUI.theme())),
+        ),
+      );
+
+      for (const [id, selector] of [
+        ['', '.bird-title'],
+        ['on', '#on'],
+      ]) {
+        const [x, y, b] = await middle(page, selector),
+          from = id ? x + b.width / 2 - b.height / 2 : x;
+        for (let i = 0; i <= 10; i++) {
+          await page.mouse.move(from - 80 + i * 8, y);
+          await page.waitForTimeout(16);
+        }
+        await page.waitForTimeout(120);
+        const [away, all] = [
+          await count(page, id, 'away'),
+          await page.evaluate(id => BirdUI.controls.find(c => (id ? c.el.id === id : c.places)).birds.length, id),
+        ];
+        assert.ok(away > 0, `${name}: nobody left ${selector}`);
+        if (id) assert.ok(away <= all * 0.34, `${name}: ${away} of ${all} left`);
+        await page.mouse.move(5, 5);
+        await settled(page);
+      }
     }
   await settled(page);
   assert.equal(await page.evaluate(() => BirdUI.flock.birds.every(b => b.species === 6)), true, 'only crows are left');
@@ -139,6 +174,85 @@ test('themes and styles keep every value, and a lost picture comes back', async 
     page.wrong.filter(w => !/context/i.test(w)),
     [],
   );
+});
+
+// Counts background threads and addresses that are still alive.
+const counting = () => {
+  window.alive = { threads: 0, addresses: 0 };
+  const { createObjectURL, revokeObjectURL } = URL,
+    { terminate } = Worker.prototype;
+  window.Worker = class extends Worker {
+    constructor(...a) {
+      super(...a);
+      alive.threads++;
+    }
+  };
+  Worker.prototype.terminate = function () {
+    alive.threads--;
+    terminate.call(this);
+  };
+  URL.createObjectURL = blob => (alive.addresses++, createObjectURL.call(URL, blob));
+  URL.revokeObjectURL = address => (alive.addresses--, revokeObjectURL.call(URL, address));
+};
+test('stop() ends the background threads and frees their addresses, also in the middle of the work', async () => {
+  const page = await open('/form.html', { html: form, before: counting });
+  assert.deepEqual(await page.evaluate(() => [alive.threads > 0, alive.addresses]), [true, 1]);
+  await settled(page);
+  assert.deepEqual(await page.evaluate(() => (BirdUI.stop(), { ...alive })), { threads: 0, addresses: 0 });
+  for (const wait of [0, 5, 40, 150]) {
+    await page.evaluate(async wait => {
+      BirdUI.start({ theme: 'crows' });
+      await new Promise(done => setTimeout(done, wait));
+      BirdUI.stop();
+    }, wait);
+    assert.deepEqual(await page.evaluate(() => ({ ...alive })), { threads: 0, addresses: 0 });
+  }
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('canvas, .bird-ui').count(), 0);
+  assert.deepEqual(
+    page.wrong.filter(w => !/context/i.test(w)),
+    [],
+  );
+});
+
+test('a strict Content-Security-Policy: nests are painted without threads, and with them if they are allowed', async () => {
+  const strict = "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'",
+    html = form.replace('<script>BirdUI.start()</script>', '<script src="/begin.js"></script>').replace(' style="padding:80px"', ''),
+    files = { '/begin.js': 'BirdUI.start()' };
+  for (const [policy, threads] of [
+    [strict, false],
+    [strict + '; worker-src blob:', true],
+  ]) {
+    const page = await open('/strict.html', { html, files, policy });
+    await settled(page);
+    await page.waitForFunction(() =>
+      BirdUI.controls.every(c => !c.layers || Object.values(c.layers).every(l => l.nest.slots[l.nest.on].key)),
+    );
+    const [helpers, ink, wide] = await page.evaluate(() => {
+      const c = BirdUI.controls.find(c => c.el.id === 'on'),
+        tray = c.layers.nest.nest.slots[c.layers.nest.nest.on].canvases[0],
+        copy = Object.assign(document.createElement('canvas'), { width: tray.width, height: tray.height }).getContext('2d');
+      copy.drawImage(tray, 0, 0);
+      return [
+        BirdUI.helpers.length,
+        copy.getImageData(0, 0, tray.width, tray.height).data.filter((v, i) => i % 4 === 3 && v > 200).length,
+        c.host.getBoundingClientRect().width,
+      ];
+    });
+    assert.equal(helpers > 0, threads);
+    assert.ok(ink > 5000, `${ink} painted`);
+    assert.equal(wide, 146);
+    // The only complaint is about the thread, and none at all where threads are allowed.
+    assert.deepEqual(
+      page.wrong.filter(w => threads || !/worker/i.test(w)),
+      [],
+    );
+    await page.evaluate(() => BirdUI.style('clean') && BirdUI.stop());
+    assert.deepEqual(
+      page.wrong.filter(w => threads || !/worker/i.test(w)),
+      [],
+    );
+  }
 });
 
 test('the kit can be imported where there is no page', async () => {

@@ -45,7 +45,7 @@ function paint(code, language) {
   return out + escape(code.slice(last));
 }
 const codeBlock = (text, language) =>
-  `<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="${language}">${paint(text, language)}</code></pre></div>`;
+  `<div class="code" style="--lines:${text.split('\n').length}"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="${language}">${paint(text, language)}</code></pre></div>`;
 
 function section(name, source, folder) {
   let live = '',
@@ -68,6 +68,7 @@ function section(name, source, folder) {
         const row = (cells, tag) => `<tr>${cells.map(c => `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>`).join('')}</tr>`;
         return `<div class="table"><table><thead>${row(token.header, 'th')}</thead><tbody>${token.rows.map(r => row(r, 'td')).join('')}</tbody></table></div>\n`;
       },
+      image: ({ href, text }) => `<img src="${href}" alt="${escape(text)}" width="1740" height="720" loading="lazy">`,
       // Links between the Markdown files become links within the page.
       link({ href, tokens }) {
         const inside = href.match(/([\w-]+)\.md$/);

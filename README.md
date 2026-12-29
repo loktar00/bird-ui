@@ -6,7 +6,7 @@ Form controls operated by flocks of tiny 3D birds.
 
 Every control is a real input or button first, with its own value, events, label and keyboard support. The birds are what brings it to life: they fly in, eat a little seed and huddle together until they form the thumb, the check mark or the fill.
 
-- Fourteen controls, six flocks, two styles
+- Fourteen controls, six flocks, two styles: woven nests and glazed ceramic
 - One file to copy, nothing to configure
 - Works with plain HTML, React and Vue
 - Respects reduced motion, and works without WebGL
@@ -32,6 +32,8 @@ import BirdUI from 'bird-ui-kit';
 
 BirdUI.start({ theme: 'songbirds' });
 ```
+
+![A switch, a segmented choice and a card in glazed ceramic, in three themes](docs/picture-clean.webp)
 
 ## Documentation
 

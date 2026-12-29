@@ -43,8 +43,21 @@
   opacity: 1;
 }
 .bird-ring {
+  left: 0;
+  top: 0;
   opacity: 0;
   transition-duration: 0.12s;
+}
+.bird-ring svg {
+  display: block;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+.bird-ring * {
+  fill: none;
+  stroke: #4076de;
+  stroke-width: 2.5;
 }
 .bird-ui:has(.bird-native:focus-visible) .bird-ring {
   opacity: 1;
@@ -545,8 +558,6 @@
 
 .bird-lines {
   position: absolute;
-  left: 0;
-  top: 0;
   pointer-events: none;
   opacity: 0;
   transition:
@@ -554,9 +565,21 @@
     transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),
     filter 0.15s;
 }
-.bird-lines svg {
-  display: block;
-  overflow: visible;
+.bird-lines > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.bird-piece {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.bird-piece.is-on {
+  opacity: 1;
 }
 [data-bird-style='clean'] .bird-lines {
   opacity: 1;
@@ -567,104 +590,100 @@
 [data-bird-swap] .bird-tray {
   transition-duration: 0.28s;
 }
-.bird-shape {
-  fill: var(--bird-fill);
-  stroke: var(--bird-stroke);
-  stroke-width: 1.75;
-  transition:
-    fill 0.5s,
-    stroke 0.15s;
-}
-.bird-shape.is-open {
-  fill: none;
-}
-.bird-rule {
-  fill: none;
-  stroke: var(--bird-stroke);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  transition: stroke 0.15s;
-}
-.bird-fill {
-  fill: none;
-  stroke: var(--bird-accent);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-}
-.bird-glow {
-  fill: none;
-  stroke: var(--bird-glow, none);
-  stroke-width: 20;
-  stroke-linecap: round;
-  filter: blur(13px);
-}
-.bird-grain {
-  fill: var(--bird-stroke);
-}
-.bird-mark {
-  fill: var(--bird-on);
-  stroke: var(--bird-accent);
-  stroke-width: 2.25;
+.bird-lines .bird-mark {
   opacity: 0;
   transition:
-    opacity 0.16s,
-    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+    opacity 0.2s,
+    transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);
 }
-.bird-mark.is-on {
+.bird-lines .bird-mark.is-on {
   opacity: 1;
 }
-.bird-mark.is-danger {
-  fill: var(--bird-danger-on);
-  stroke: var(--bird-danger);
+.bird-hold-face .bird-lines .bird-mark {
   transition: none;
 }
 .bird-thumb {
-  fill: var(--bird-fill);
-  stroke: var(--bird-stroke);
-  stroke-width: 1.75;
-  transition:
-    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
-    fill 0.2s,
-    stroke 0.2s;
+  transition: transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);
 }
-.is-on ~ .bird-thumb,
-.bird-thumb.is-chosen {
+.bird-lines .bird-press,
+.bird-lines .bird-matte {
+  opacity: 0;
+  transition: opacity 0.09s;
+}
+.is-pressed > .bird-press,
+.bird-ui:has(.bird-native:not(.bird-seek):active) > .bird-lines > .bird-press {
+  opacity: 1;
+}
+.bird-ui:has(.bird-step.is-less:active) > .bird-lines > .bird-press.is-less,
+.bird-ui:has(.bird-step.is-more:active) > .bird-lines > .bird-press.is-more,
+.bird-ui:not(.bird-off):has(.bird-step.is-less:disabled) > .bird-lines > .bird-matte.is-less,
+.bird-ui:not(.bird-off):has(.bird-step.is-more:disabled) > .bird-lines > .bird-matte.is-more {
+  opacity: 1;
+}
+[data-bird-style='clean'] .bird-step:active svg,
+[data-bird-style='clean'] .bird-ui:has(.bird-native:not(.bird-seek):active) > .bird-play svg {
+  transform: translateY(1px) scale(0.92);
+}
+.bird-lines .bird-halo {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.bird-halo svg {
+  display: block;
+  overflow: visible;
+}
+.bird-halo * {
+  fill: none;
   stroke: var(--bird-accent);
-  stroke-width: 2.25;
+  stroke-width: 1.5;
 }
 @media (hover: hover) {
-  .bird-ui:not(.bird-off, .is-many):hover .bird-shape,
-  .bird-ui:not(.bird-off):hover .bird-rule {
-    stroke: var(--bird-accent);
+  .bird-ui:not(.bird-off, .is-many):hover .bird-halo {
+    opacity: 0.7;
   }
 }
 .bird-ui:not(.bird-off, .is-many):has(.bird-native:active) .bird-lines {
-  transform: scale(0.985);
-  filter: brightness(0.94);
-}
-.bird-off .bird-shape {
-  stroke-dasharray: 5 4;
-}
-.bird-off .bird-lines .bird-mark {
-  filter: saturate(0.35);
-  stroke-dasharray: 5 4;
-}
-.bird-off .bird-lines .bird-thumb {
-  stroke-dasharray: 5 4;
+  filter: brightness(0.96);
 }
 [data-bird-style='clean'] .bird-pad,
 [data-bird-style='clean'] .bird-moss,
 [data-bird-style='clean'] .bird-word > span::before {
   opacity: 0 !important;
 }
-[data-bird-style='clean'] .bird-wire path:not(.is-played) {
-  stroke: var(--bird-stroke);
-  stroke-width: 2;
+.bird-wire .is-shade,
+.bird-wire .is-shine {
+  display: none;
+}
+[data-bird-style='clean'] .bird-wire path {
+  display: inline;
+  stroke-width: 5;
+}
+[data-bird-style='clean'] .bird-wire path:not([class]) {
+  stroke: var(--bird-rail);
+  paint-order: stroke;
+}
+[data-bird-style='clean'] .bird-wire .is-shade {
+  stroke: var(--bird-clay);
+  stroke-width: 6.6;
+  filter: drop-shadow(2px 4px 2.5px var(--bird-drop));
+}
+[data-bird-style='clean'] .bird-wire .is-played {
+  stroke: var(--bird-rail-on);
+}
+[data-bird-style='clean'] .bird-wire .is-shine {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.2;
+  transform: translate(-0.4px, -1.2px);
+}
+[data-bird-style='clean'] .bird-wire circle {
+  r: 6px;
+  stroke: var(--bird-clay);
+  stroke-width: 1;
 }
 [data-bird-style='clean'] .bird-card-face .bird-face-words {
   top: -4px;
-  border: 1.75px solid var(--bird-stroke);
-  border-radius: 16px;
+  background: none;
+  border-color: transparent;
   box-shadow: none;
 }
 .bird-style-part {
@@ -693,7 +712,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .bird-lines,
-  .bird-mark,
+  .bird-piece,
+  .bird-lines .bird-mark,
   .bird-thumb {
     transition-duration: 0.01s;
   }

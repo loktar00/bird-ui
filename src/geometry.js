@@ -1,4 +1,4 @@
-/* ---- 1. The bird: one mesh, every part tagged so the vertex shader can pose it ---- */
+/* ---- 1b. The bird: one mesh, every part tagged so the vertex shader can pose it ---- */
 
 // Radius of the body at z along the spine (rest pose: beak toward +z, unit = body length).
 function bodyRadius(z) {

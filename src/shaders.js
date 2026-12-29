@@ -371,7 +371,7 @@ void main() {
 }`;
 const BIT_FRAGMENT = `
 precision highp float;
-in vec2 vP; flat in vec4 vI; flat in vec2 vTurn; uniform vec3 uKey, uSky, uShade, uPool; uniform float uNight, uFlat; out vec4 outColor;
+in vec2 vP; flat in vec4 vI; flat in vec2 vTurn; uniform vec3 uKey, uSky, uShade; uniform float uNight; out vec4 outColor;
 vec3 srgb(float r, float g, float b) { return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
 // Distance to the outline: 0 in the middle, 1 on the edge.
 float shape(vec2 p, float kind) {
@@ -392,8 +392,7 @@ void main() {
   if (kind > 5.5 && kind < 6.5) {                                // water: clear in the middle, dark toward the edge, one bright glint
     vec3 body = mix(vec3(0.34, 0.52, 0.62), vec3(0.30, 0.42, 0.62), uNight); float a = inside * mix(0.30, 0.78, smoothstep(0.2, 1.0, d)) * vI.z;
     vec3 c = body * (uSky + uKey * 0.35) + vec3(1.0) * smoothstep(0.35, 1.0, light * light) * 0.65; float glint = smoothstep(0.78, 0.93, light) * inside * vI.z;
-    a = max(a, glint); vec4 real = vec4(pow(clamp(mix(c, vec3(1.0), glint), 0.0, 1.0), vec3(1.0 / 2.2)) * a, a); float b = inside * vI.z;
-    outColor = mix(real, vec4(mix(uPool, vec3(1.0), smoothstep(0.72, 0.6, d) * 0.45) * b, b), uFlat); return;
+    a = max(a, glint); outColor = vec4(pow(clamp(mix(c, vec3(1.0), glint), 0.0, 1.0), vec3(1.0 / 2.2)) * a, a); return;
   }
   vec3 c = kind < 0.5 ? srgb(236., 186., 88.) : kind < 1.5 ? srgb(40., 37., 40.) : kind < 2.5 ? srgb(248., 190., 54.) : kind < 3.5 ? srgb(214., 168., 110.) : kind < 4.5 ? srgb(58., 48., 40.) : kind < 5.5 ? srgb(247., 240., 222.) : srgb(214., 190., 150.);
   if (kind > 0.5 && kind < 1.5) c = mix(c, srgb(236., 230., 216.), smoothstep(0.62, 0.86, abs(sin(vP.y * 7.2 / (1.0 - 0.4 * vP.x)))) * 0.92);
@@ -405,7 +404,7 @@ void main() {
   outColor = vec4(color * inside + uShade * shade, inside + shade) * vI.z;
 }`;
 
-/* The birdbath: a stone bowl and the water in it, found by following each line of sight down to the stone.
+/* The birdbath: a stone bowl, or a glazed one in the clean style (uFlat goes from 0 to 1), and the water in it, found by following each line of sight down to the bottom.
    It writes its own depth, so the birds really stand in the water and behind the rim. */
 const BATH = { radius: 78, height: 30, inner: 69 };
 const bathFloor = r => {
@@ -418,7 +417,7 @@ in vec2 aA; uniform vec4 uView, uSpot; uniform vec2 uTilt; out vec2 vP;   // uSp
 void main() { vP = vec2(aA.x * 104.0, aA.y * 82.0); vec2 s = uSpot.xy + vP - uView.xy; gl_Position = vec4(s.x / uView.z * 2.0 - 1.0, 1.0 - s.y / uView.w * 2.0, 0.0, 1.0); }`;
 const BATH_FRAGMENT = `
 precision highp float;
-in vec2 vP; uniform vec4 uView, uSpot, uWater; uniform vec2 uTilt; uniform vec4 uRings[8]; uniform float uNight, uSamples, uFlat; uniform vec3 uKey, uSky, uBounce, uShade, uStone, uFill, uLine, uPool;
+in vec2 vP; uniform vec4 uView, uSpot, uWater; uniform vec2 uTilt; uniform vec4 uRings[8]; uniform float uNight, uSamples, uFlat; uniform vec3 uKey, uSky, uBounce, uShade, uStone, uFill, uLine, uPool, uGlaze, uGlow;
 out vec4 outColor;                                              // uWater: level, time, liveliness, spring in the middle
 const float R = 78.0, H = 30.0, INNER = 69.0; const vec3 L = vec3(-0.497, 0.865, 0.065);
 float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -432,6 +431,12 @@ float stone(float r) {
   return max(h, 17.0 * (1.0 - smoothstep(3.2, 7.0, r)));
 }
 vec3 surface(vec3 p) { float r = length(p.xz), e = 0.6, d = (stone(r + e) - stone(r - e)) / (2.0 * e); vec2 o = p.xz / max(r, 0.01); return normalize(vec3(-o.x * d, 1.0, -o.y * d)); }
+// Glaze: the color of the lip outside, that of the recess inside, deeper at its foot, and a line of clay on the crest.
+vec3 glaze(vec3 p, float wet) {
+  float r = length(p.xz); vec3 c = mix(uFill, uGlaze, smoothstep(INNER - 1.0, INNER + 2.5, r));
+  c = mix(c, uPool, 0.75 * (exp(-pow((r - INNER + 6.0) / 7.0, 2.0)) + exp(-pow((r - 7.5) / 4.0, 2.0)) * 0.7) + 0.30 * smoothstep(H - 6.0, 0.0, p.y) * step(R, r));
+  c = mix(c, uLine, 0.85 * exp(-pow((r - 74.6) / 0.85, 2.0)) + 0.8 * smoothstep(2.6, 1.6, p.y) * step(R, r)); return mix(c, uPool, wet * 0.35);
+}
 vec3 rock(vec3 p, float wet) {
   float coarse = noise(p * 0.10 + 3.0), fine = noise(p * 0.55), grain = noise(p * 1.9);
   vec3 c = uStone * (0.80 + 0.26 * coarse + 0.20 * fine + 0.16 * (grain - 0.5)); c = mix(c, c * vec3(0.80, 0.90, 0.72), smoothstep(0.55, 0.85, coarse) * 0.45);
@@ -440,9 +445,15 @@ vec3 rock(vec3 p, float wet) {
 vec3 bump(vec3 p, vec3 n) { float e = 0.7, a = noise(p * 0.55); return normalize(n + 0.55 * vec3(a - noise((p + vec3(e, 0, 0)) * 0.55), a - noise((p + vec3(0, e, 0)) * 0.55), a - noise((p + vec3(0, 0, e)) * 0.55))); }
 float lit(vec3 p) { float s = 1.0; for (int i = 1; i < 9; i++) { vec3 q = p + L * (float(i) * 3.4); s = min(s, 0.5 + (q.y - stone(length(q.xz))) * 0.22); } return clamp(s, 0.0, 1.0); }
 vec3 shadeRock(vec3 p, float wet) {
-  vec3 n = bump(p, surface(p)); float r = length(p.xz), depth = r < INNER ? smoothstep(0.0, H, p.y) : 1.0;
+  vec3 n = surface(p); if (uFlat < 0.999) n = normalize(mix(bump(p, n), n, uFlat)); float r = length(p.xz), depth = r < INNER ? smoothstep(0.0, H, p.y) : 1.0;
   float ao = mix(0.55, 1.0, depth) * (r > R ? mix(0.42, 1.0, smoothstep(-2.0, 22.0, p.y)) : 1.0), l = max(dot(n, L), 0.0) * lit(p + n * 0.8);
-  return rock(p, wet) * (uKey * l + mix(uBounce, uSky, n.y * 0.5 + 0.5) * ao);
+  vec3 light = uKey * l + mix(uBounce, uSky, n.y * 0.5 + 0.5) * ao; vec3 c = vec3(0.0);
+  if (uFlat > 0.001) {
+    float nh = max(dot(n, normalize(L + vec3(0.0, uTilt.x, uTilt.y))), 0.0); vec3 flat_ = uKey * 0.865 + uSky, warm = 1.0 - 0.36 * uPool / max(max(uPool.r, uPool.g), uPool.b), dim = min(light / flat_, 1.0);
+    c = glaze(p, wet) * max(light, flat_ * (1.0 - (1.0 - dim) * warm)) + uGlow * uKey * (0.30 * pow(nh, 70.0) + 0.07 * pow(nh, 11.0)) * (0.3 + 0.7 * ao) * smoothstep(0.0, 0.4, l);
+  }
+  if (uFlat < 0.999) c = mix(rock(p, wet) * light, c, uFlat);
+  return c;
 }
 // Slope of the water: rings that run out from where something touched it, and a light shiver.
 vec2 waves(vec2 p) {
@@ -453,34 +464,19 @@ vec2 waves(vec2 p) {
   return s;
 }
 float caustic(vec2 p) { float t = uWater.y * 0.9; vec2 q = p * 0.115; float c = 0.0; for (int i = 0; i < 3; i++) { q += vec2(sin(q.y * 1.7 + t), cos(q.x * 1.6 - t * 0.8)) * 0.62; c += abs(sin(q.x * 1.3 + q.y)); q *= 1.25; } return pow(clamp(1.35 - c * 0.52, 0.0, 1.0), 3.0); }
-// The clean style: what a line of sight meets, 0 nothing, 1 stone, 2 water, and how far the edge of the water is.
-float met = 0.0, metDeep = 0.0, metOut = 0.0; vec2 metAt = vec2(0.0);
-float oval(vec2 p, float y, float r) { p.y += y * uTilt.y; vec2 ab = vec2(r, r * uTilt.x); float f = length(p / ab), g = length(p / (ab * ab)); return f * (f - 1.0) / max(g, 1e-4); }
-float pen(float d, float width) { return 1.0 - smoothstep(width * 0.5 - 0.35, width * 0.5 + 0.35, abs(d)); }
-vec4 drawn(vec2 s) {
-  vec4 c = vec4(0.0);
-  if (met > 1.5) {
-    float ring = 0.0, r = length(metAt) + 0.01; for (int i = 0; i < 8; i++) { vec4 w = uRings[i]; ring += pen(length(metAt - w.xy) - w.z * 34.0, 1.5) * w.w * exp(-w.z * 1.7); }
-    ring += smoothstep(0.90, 0.985, sin(r * 0.42 - uWater.y * 5.0)) * uWater.w * exp(-r * 0.035);
-    c = vec4(mix(uPool, vec3(1.0), clamp(ring, 0.0, 1.0) * 0.6), 1.0); c.rgb = mix(c.rgb, uLine, 1.0 - smoothstep(0.8, 1.7, metDeep));
-  } else if (met > 0.5) c = vec4(mix(uFill, uLine, metOut < INNER ? 0.10 : 0.0), 1.0);
-  float edge = 1e3; for (int i = 0; i < 7; i++) { float t = float(i) / 6.0; edge = min(edge, oval(s, H * t, mix(R + 4.6, R, t))); }
-  float line = max(pen(edge + 0.9, 1.75), pen(oval(s, 27.5, INNER + 1.0), 1.4)); return mix(c, vec4(uLine, 1.0), line);
-}
 vec4 look(vec2 s, out float depthOut) {
-  met = 0.0;
-  float slope = uTilt.y / uTilt.x, z0 = s.y / uTilt.x; depthOut = 1.0; float level = uWater.x, y = H + 1.0; bool hit = false;
+  vec4 seen = vec4(0.0); float slope = uTilt.y / uTilt.x, z0 = s.y / uTilt.x; depthOut = 1.0; float level = uWater.x, y = H + 1.0; bool hit = false;
   // Down the line of sight, one pixel at a time, then closer in on the surface.
   for (int i = 0; i < 33; i++) { vec3 p = vec3(s.x, y, z0 + y * slope); if (y < stone(length(p.xz))) { hit = true; break; } y -= 1.0; if (y < 0.0) break; }
   if (hit) { float lo = y, hi = y + 1.0; for (int i = 0; i < 4; i++) { float m = 0.5 * (lo + hi); if (m < stone(length(vec2(s.x, z0 + m * slope)))) lo = m; else hi = m; } y = hi; }
   vec3 w = vec3(s.x, level, z0 + level * slope); float rw = length(w.xz);
   if (level > 3.2 && rw < INNER + 3.0 && stone(rw) < level && (!hit || y <= level + 0.02)) {
-    float deep = level - stone(rw); met = 2.0; metDeep = deep / max(stone(rw + 0.5) - stone(rw - 0.5), 0.07); metAt = w.xz; if (uFlat > 0.999) { depthOut = 0.5 - ((uSpot.w + w.z - (uView.y + uView.w * 0.5) / uTilt.x) * uTilt.y + w.y * uTilt.x) / 8000.0; return vec4(0.0); }
+    float deep = level - stone(rw);
     vec2 g = waves(w.xz) * smoothstep(0.0, 3.0, deep); vec3 n = normalize(vec3(-g.x, 2.4, -g.y)), v = vec3(0.0, uTilt.x, uTilt.y);
     // The bottom, seen through the bent line of sight.
     vec3 d = refract(-v, n, 0.752); d /= max(-d.y, 0.2); float h = level; vec3 b = w; for (int i = 0; i < 14; i++) { b = w + d * (level - h); if (h < stone(length(b.xz))) break; h -= 1.8; }
     b.y = max(stone(length(b.xz)), 2.0); float far = max(level - b.y, 0.0);
-    vec3 bottom = shadeRock(b, 0.55) + uStone * uKey * caustic(b.xz + g * 5.0) * 0.55 * smoothstep(0.5, 5.0, far) * max(uWater.z, 0.35);
+    vec3 bottom = shadeRock(b, 0.55) + mix(uStone, uFill, uFlat) * uKey * caustic(b.xz + g * 5.0) * 0.55 * smoothstep(0.5, 5.0, far) * max(uWater.z, 0.35);
     vec3 tint = mix(vec3(0.10, 0.44, 0.56), vec3(0.05, 0.17, 0.42), uNight); vec3 c = mix(tint * (uSky * 0.9 + uKey * 0.18), bottom, exp(-far * vec3(0.150, 0.070, 0.050) - mix(vec3(0.42, 0.14, 0.06), vec3(0.75, 0.50, 0.25), uNight)));
     vec3 r = reflect(-v, n); float fresnel = 0.05 + 0.95 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
     vec3 sky = mix(mix(vec3(0.72, 0.80, 0.86), vec3(0.93, 0.97, 1.0), clamp(r.y, 0.0, 1.0)), mix(vec3(0.05, 0.07, 0.12), vec3(0.34, 0.44, 0.68), pow(clamp(0.5 - r.x * 0.9 - r.z * 0.3, 0.0, 1.0), 2.0)), uNight);
@@ -488,19 +484,20 @@ vec4 look(vec2 s, out float depthOut) {
     float glint = pow(max(dot(r, normalize(vec3(-0.22, 0.66, -0.72))), 0.0), 180.0); c += mix(vec3(1.0), vec3(0.75, 0.88, 1.15), uNight) * glint * 1.3;
     c = mix(c, c + uSky * 0.55, 1.0 - smoothstep(0.0, 1.1, deep));                               // the bright line where water meets stone
     float foam = uWater.w * smoothstep(13.0, 3.0, rw) * smoothstep(0.42, 0.75, noise(vec3(w.xz * 0.55, uWater.y * 5.0))); c = mix(c, vec3(0.92, 0.96, 1.0) * (uSky + uKey * 0.5), foam * 0.8);
-    float depth = (uSpot.w + w.z - (uView.y + uView.w * 0.5) / uTilt.x) * uTilt.y + w.y * uTilt.x; depthOut = 0.5 - depth / 8000.0; return vec4(c, 1.0);
-  }
-  if (!hit) { vec2 q = (s - vec2(9.0, 8.0)) / vec2(1.0, uTilt.x); float a = (1.0 - smoothstep(R - 14.0, R + 16.0, length(q))) * 0.42 + (1.0 - smoothstep(R - 3.0, R + 9.0, length((s - vec2(2.0, 2.0)) / vec2(1.0, uTilt.x)))) * 0.25; return vec4(uShade, -max(a, 1e-4)); }
-  vec3 p = vec3(s.x, y, z0 + y * slope); float r = length(p.xz); met = 1.0; metOut = r; float wet = r < INNER + 2.0 ? 1.0 - smoothstep(level, level + 3.0, p.y + 1.5 * noise(p * 0.3)) : 0.0;
+    float depth = (uSpot.w + w.z - (uView.y + uView.w * 0.5) / uTilt.x) * uTilt.y + w.y * uTilt.x; depthOut = 0.5 - depth / 8000.0; seen = vec4(c, 1.0);
+  } else if (!hit) { vec2 q = (s - vec2(9.0, 8.0)) / vec2(1.0, uTilt.x); float a = (1.0 - smoothstep(R - 14.0, R + 16.0, length(q))) * 0.42 + (1.0 - smoothstep(R - 3.0, R + 9.0, length((s - vec2(2.0, 2.0)) / vec2(1.0, uTilt.x)))) * 0.25; seen = vec4(uShade, -max(a, 1e-4));
+  } else {
+  vec3 p = vec3(s.x, y, z0 + y * slope); float r = length(p.xz); float wet = r < INNER + 2.0 ? 1.0 - smoothstep(level, level + 3.0, p.y + 1.5 * noise(p * 0.3)) : 0.0;
   float depth = (uSpot.w + p.z - (uView.y + uView.w * 0.5) / uTilt.x) * uTilt.y + p.y * uTilt.x; depthOut = 0.5 - depth / 8000.0;
-  if (uFlat > 0.999) return vec4(0.0);
-  return vec4(shadeRock(p, wet * 0.8), 1.0);
+  seen = vec4(shadeRock(p, wet * 0.8), 1.0);
+  }
+  return seen;
 }
 void main() {
-  vec4 sum = vec4(0.0), flat_ = vec4(0.0); float depth = 1.0, near = 1.0; float e = 0.5 / uSpot.z;
-  for (int i = 0; i < 4; i++) { if (float(i) >= uSamples) break; vec2 o = vec2(i == 0 ? -0.375 : i == 1 ? 0.125 : i == 2 ? 0.375 : -0.125, i == 0 ? -0.125 : i == 1 ? -0.375 : i == 2 ? 0.125 : 0.375) * 2.0 * e; float d; vec4 c = look(vP + o, d); near = min(near, d); if (uFlat > 0.0) flat_ += drawn(vP + o);
+  vec4 sum = vec4(0.0); float depth = 1.0, near = 1.0; float e = 0.5 / uSpot.z;
+  for (int i = 0; i < 4; i++) { if (float(i) >= uSamples) break; vec2 o = vec2(i == 0 ? -0.375 : i == 1 ? 0.125 : i == 2 ? 0.375 : -0.125, i == 0 ? -0.125 : i == 1 ? -0.375 : i == 2 ? 0.125 : 0.375) * 2.0 * e; float d; vec4 c = look(vP + o, d); near = min(near, d);
     sum += c.a < 0.0 ? vec4(c.rgb * -c.a, -c.a) : vec4(pow(clamp(c.rgb / (1.0 + 0.10 * c.rgb), 0.0, 1.0), vec3(1.0 / 2.2)), 1.0); }
-  if (uFlat > 0.0) sum = mix(sum, flat_, uFlat); if (sum.a < 0.004) discard; outColor = sum / uSamples; gl_FragDepth = near;
+  if (sum.a < 0.004) discard; outColor = sum / uSamples; gl_FragDepth = near;
 }`;
 
 export {

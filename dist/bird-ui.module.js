@@ -1,7 +1,7 @@
 /*! Bird UI 0.1.0 | (c) Loktar | MIT License */
 
 // src/kit.css
-var kit_default = ".bird-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  z-index: 40;\n  pointer-events: none;\n  display: block;\n}\n.bird-sky {\n  position: fixed;\n  inset: 0;\n  z-index: 39;\n  overflow: hidden;\n  pointer-events: none;\n}\n.bird-ui {\n  position: relative;\n  margin: 12px;\n  display: inline-block;\n  vertical-align: middle;\n  box-sizing: border-box;\n  color: var(--bird-ink);\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n  user-select: none;\n  -webkit-user-select: none;\n  text-align: left;\n}\n.bird-tray,\n.bird-ring {\n  position: absolute;\n  max-width: none;\n  pointer-events: none;\n  transition:\n    opacity 0.7s ease,\n    filter 0.18s ease,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-tray {\n  opacity: 0;\n}\n.bird-tray.is-on {\n  opacity: 1;\n}\n.bird-ring {\n  opacity: 0;\n  transition-duration: 0.12s;\n}\n.bird-ui:has(.bird-native:focus-visible) .bird-ring {\n  opacity: 1;\n}\n.bird-ui:not(.bird-off):hover .bird-tray {\n  filter: brightness(1.035);\n}\n.bird-ui:not(.bird-off):has(.bird-native:active) .bird-tray {\n  transform: scale(0.985);\n  filter: brightness(0.975);\n}\n.bird-ui.bird-off .bird-tray {\n  filter: saturate(0.45) opacity(var(--bird-asleep, 0.55));\n}\n.bird-ui.bird-off .bird-moss,\n.bird-ui.bird-off .bird-pad {\n  display: none;\n}\n.bird-pad,\n.bird-knob,\n.bird-moss,\n.bird-trace {\n  position: absolute;\n  left: 0;\n  top: 0;\n  border-radius: 99px;\n  pointer-events: none;\n}\n.bird-pad {\n  background: radial-gradient(closest-side, var(--bird-pad) 45%, transparent 96%);\n  transition:\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),\n    opacity 0.16s;\n}\n.bird-moss {\n  inset: 1px;\n  background: var(--bird-moss);\n  opacity: 0;\n  filter: blur(1.5px);\n  transition: opacity 0.25s;\n}\n.bird-trace {\n  border: 1px dashed var(--bird-soft);\n  opacity: 0;\n  transition: opacity 0.4s;\n}\n.bird-trace {\n  scale: 0.985;\n}\n.bird-ui.bird-off .bird-text {\n  opacity: 0.5;\n}\n.bird-native {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  opacity: 0;\n  cursor: pointer;\n  touch-action: manipulation;\n  appearance: none;\n  -webkit-appearance: none;\n}\n.bird-native:disabled {\n  cursor: not-allowed;\n}\n.bird-text {\n  position: absolute;\n  pointer-events: none;\n  font-variant-numeric: tabular-nums;\n}\n.bird-above {\n  z-index: 41;\n}\n.bird-word {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  z-index: 41;\n  font-weight: 500;\n  color: var(--bird-floor-soft);\n  transition: color 0.25s;\n}\n.bird-word > span {\n  position: relative;\n  padding: 0 8px;\n  line-height: 1.3;\n}\n.bird-word > span::before {\n  content: '';\n  position: absolute;\n  inset: -1px;\n  border-radius: 14px;\n  background: rgb(var(--bird-floor));\n  opacity: 0;\n  filter: blur(3px);\n  z-index: -1;\n  transition: opacity 0.25s;\n}\n.bird-segment-part {\n  position: absolute;\n  top: 0;\n  height: 100%;\n  display: block;\n  cursor: pointer;\n}\n.bird-segment-part.is-on .bird-word {\n  color: var(--bird-floor-ink);\n}\n.bird-segment-part.is-on .bird-word > span::before {\n  opacity: 0.86;\n}\n.bird-face {\n  position: absolute;\n  box-sizing: border-box;\n  pointer-events: none;\n  will-change: transform;\n}\n.bird-cast {\n  position: absolute;\n  border-radius: 28px;\n  background: var(--bird-drop);\n  filter: blur(11px);\n  opacity: 0;\n  pointer-events: none;\n}\n.bird-face-words {\n  position: absolute;\n  inset: 0;\n  box-sizing: border-box;\n  transition: opacity 0.3s;\n}\n.bird-hold-face .bird-face-words {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 500;\n  color: var(--bird-danger);\n}\n:root .bird-ui.bird-off .bird-face .bird-face-words {\n  color: var(--bird-floor-soft);\n  opacity: 0.8;\n}\n.bird-card-face .bird-face-words {\n  border-radius: 4px 4px 14px 14px;\n  padding: 6px 22px 0;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 3px;\n  color: var(--bird-face-ink);\n  line-height: 1.35;\n  background: var(--bird-face);\n  border: 1px solid var(--bird-edge);\n  box-shadow: 0 10px 22px -8px var(--bird-drop);\n  transition: background 0.5s;\n}\n.bird-card-face .bird-tray {\n  z-index: 1;\n}\n.bird-card-face b {\n  font-weight: 600;\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n}\n.bird-card-face small,\n.bird-card-face time {\n  font-weight: 400;\n  font-size: 0.875em;\n  color: var(--bird-face-soft);\n}\n.bird-native-card {\n  touch-action: pan-y;\n  cursor: grab;\n}\n.bird-native-card:active {\n  cursor: grabbing;\n}\n.bird-native-field {\n  opacity: 1;\n  cursor: text;\n  color: transparent !important;\n  caret-color: transparent;\n  outline: 0;\n  font: inherit;\n  padding: 0 14px 20px;\n  width: calc(100% - 66px);\n  user-select: text;\n  -webkit-user-select: text;\n}\n.bird-native-field::placeholder {\n  color: var(--bird-soft);\n  opacity: 1;\n}\n.bird-native-field::selection {\n  background: transparent;\n  color: transparent;\n}\n.bird-native-field:-webkit-autofill {\n  -webkit-text-fill-color: transparent;\n  transition: background-color 99999s;\n}\n.bird-caret {\n  position: absolute;\n  width: 2px;\n  height: 26px;\n  border-radius: 2px;\n  background: var(--bird-ink);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 41;\n}\n.bird-native-field:focus ~ .bird-caret {\n  animation: bird-caret 1.1s steps(1) infinite;\n}\n@keyframes bird-caret {\n  0% {\n    opacity: 1;\n  }\n  55% {\n    opacity: 0;\n  }\n}\n.bird-selection {\n  position: absolute;\n  height: 38px;\n  border-radius: 9px;\n  background: var(--bird-focus);\n  opacity: 0;\n  pointer-events: none;\n}\n.is-open .bird-native-field {\n  color: var(--bird-ink) !important;\n  caret-color: auto;\n}\n.is-open .bird-native-field::selection {\n  background: var(--bird-focus);\n  color: var(--bird-page);\n}\n.is-open .bird-caret,\n.is-open .bird-selection {\n  display: none;\n}\n.is-open .bird-native-field:-webkit-autofill {\n  -webkit-text-fill-color: var(--bird-ink);\n}\n.bird-reveal {\n  position: absolute;\n  right: 0;\n  top: 4px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 18px;\n  background: none;\n  font: inherit;\n  font-weight: 500;\n  color: var(--bird-accent);\n  cursor: pointer;\n  z-index: 42;\n  transition:\n    background 0.15s,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-reveal:active {\n  transform: scale(0.96);\n}\n.bird-reveal:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n.bird-reveal:focus-visible {\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 0;\n}\n@media (hover: hover) {\n  .bird-reveal:hover:not(:disabled) {\n    background: var(--bird-hair);\n  }\n}\n.bird-native-number {\n  opacity: 1;\n  inset: auto;\n  color: var(--bird-ink);\n  text-align: center;\n  font: inherit;\n  font-size: 2.1em;\n  font-weight: 500;\n  outline: 0;\n  cursor: text;\n  -moz-appearance: textfield;\n  user-select: text;\n  -webkit-user-select: text;\n  font-variant-numeric: tabular-nums;\n}\n.bird-native-number::-webkit-inner-spin-button,\n.bird-native-number::-webkit-outer-spin-button {\n  appearance: none;\n  -webkit-appearance: none;\n  margin: 0;\n}\n.bird-step {\n  position: absolute;\n  border: 0;\n  padding: 0;\n  background: none;\n  color: var(--bird-floor-ink);\n  border-radius: 50%;\n  cursor: pointer;\n  display: grid;\n  place-items: center;\n  touch-action: manipulation;\n  transition: opacity 0.2s;\n}\n.bird-step svg {\n  transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-step:active svg {\n  transform: scale(0.8);\n}\n.bird-step:disabled {\n  opacity: 0.32;\n  cursor: default;\n}\n.bird-step:focus-visible {\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 8px;\n}\n.bird-wire {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  overflow: visible;\n  pointer-events: none;\n}\n.bird-wire path {\n  fill: none;\n  stroke: var(--bird-line);\n  stroke-width: 1.5;\n  stroke-linecap: round;\n}\n.bird-wire .is-played {\n  stroke: var(--bird-accent);\n  stroke-width: 2.6;\n}\n.bird-wire circle {\n  fill: var(--bird-accent);\n}\n.bird-seek {\n  inset: auto;\n  opacity: 0;\n  touch-action: pan-y;\n}\n.bird-ui:has(.bird-seek:focus-visible) .bird-ring {\n  opacity: 0;\n}\n.bird-seek:focus-visible {\n  opacity: 1;\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 2px;\n  border-radius: 16px;\n}\n.bird-seek::-webkit-slider-thumb,\n.bird-seek::-webkit-slider-runnable-track {\n  opacity: 0;\n}\n.bird-seek::-moz-range-thumb,\n.bird-seek::-moz-range-track {\n  opacity: 0;\n}\n.bird-clock {\n  right: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 46px;\n  text-align: right;\n  font-weight: 500;\n  line-height: 1.3;\n}\n.bird-clock small {\n  display: block;\n  font-size: 0.82em;\n  font-weight: 400;\n  color: var(--bird-soft);\n}\n.bird-moss.is-round {\n  inset: auto;\n  transition:\n    left 0.2s,\n    top 0.2s,\n    opacity 0.2s;\n}\n.bird-flock-part {\n  position: absolute;\n  display: block;\n  cursor: pointer;\n  text-align: center;\n}\n.bird-flock-name {\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 8px;\n  pointer-events: none;\n  color: var(--bird-soft);\n  font-size: 0.94em;\n  transition: color 0.3s;\n}\n.bird-flock-name::after {\n  content: '';\n  position: absolute;\n  left: 50%;\n  bottom: -6px;\n  width: 22px;\n  height: 2.5px;\n  margin-left: -11px;\n  border-radius: 2px;\n  background: var(--bird-accent);\n  opacity: 0;\n  transform: scaleX(0.2);\n  transition:\n    opacity 0.2s,\n    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.is-on .bird-flock-name {\n  color: var(--bird-ink);\n  font-weight: 500;\n}\n.is-on .bird-flock-name::after {\n  opacity: 1;\n  transform: none;\n}\n.bird-flock-part:has(:focus-visible)::before {\n  content: '';\n  position: absolute;\n  left: 50%;\n  top: -6px;\n  width: 80px;\n  height: 80px;\n  margin-left: -40px;\n  border-radius: 50%;\n  border: 2.5px solid var(--bird-focus);\n  box-sizing: border-box;\n}\n.bird-play {\n  position: absolute;\n  display: grid;\n  place-items: center;\n  pointer-events: none;\n  color: var(--bird-floor-ink);\n}\n.bird-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (prefers-reduced-motion: reduce) {\n  .bird-tray,\n  .bird-pad,\n  .bird-face,\n  .bird-ring {\n    transition-duration: 0.01s;\n  }\n  .bird-native-field:focus ~ .bird-caret {\n    animation: none;\n    opacity: 1;\n  }\n}\n.bird-segment-part:has(:focus-visible) .bird-word > span {\n  outline: 2px solid var(--bird-focus);\n  outline-offset: 1px;\n  border-radius: 10px;\n}\n.bird-none .bird-ui:not(:has(.bird-pad)):has(.bird-native:checked)::after {\n  content: '\\2713';\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  font-size: 1.8em;\n  pointer-events: none;\n}\n.bird-none .bird-pad {\n  background: var(--bird-soft);\n}\n\n.bird-lines {\n  position: absolute;\n  left: 0;\n  top: 0;\n  pointer-events: none;\n  opacity: 0;\n  transition:\n    opacity 0.28s ease,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),\n    filter 0.15s;\n}\n.bird-lines svg {\n  display: block;\n  overflow: visible;\n}\n[data-bird-style='clean'] .bird-lines {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-tray {\n  opacity: 0;\n}\n[data-bird-swap] .bird-tray {\n  transition-duration: 0.28s;\n}\n.bird-shape {\n  fill: var(--bird-fill);\n  stroke: var(--bird-stroke);\n  stroke-width: 1.75;\n  transition:\n    fill 0.5s,\n    stroke 0.15s;\n}\n.bird-shape.is-open {\n  fill: none;\n}\n.bird-rule {\n  fill: none;\n  stroke: var(--bird-stroke);\n  stroke-width: 2.5;\n  stroke-linecap: round;\n  transition: stroke 0.15s;\n}\n.bird-fill {\n  fill: none;\n  stroke: var(--bird-accent);\n  stroke-width: 3.5;\n  stroke-linecap: round;\n}\n.bird-glow {\n  fill: none;\n  stroke: var(--bird-glow, none);\n  stroke-width: 20;\n  stroke-linecap: round;\n  filter: blur(13px);\n}\n.bird-grain {\n  fill: var(--bird-stroke);\n}\n.bird-mark {\n  fill: var(--bird-on);\n  stroke: var(--bird-accent);\n  stroke-width: 2.25;\n  opacity: 0;\n  transition:\n    opacity 0.16s,\n    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-mark.is-on {\n  opacity: 1;\n}\n.bird-mark.is-danger {\n  fill: var(--bird-danger-on);\n  stroke: var(--bird-danger);\n  transition: none;\n}\n.bird-thumb {\n  fill: var(--bird-fill);\n  stroke: var(--bird-stroke);\n  stroke-width: 1.75;\n  transition:\n    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),\n    fill 0.2s,\n    stroke 0.2s;\n}\n.is-on ~ .bird-thumb,\n.bird-thumb.is-chosen {\n  stroke: var(--bird-accent);\n  stroke-width: 2.25;\n}\n@media (hover: hover) {\n  .bird-ui:not(.bird-off, .is-many):hover .bird-shape,\n  .bird-ui:not(.bird-off):hover .bird-rule {\n    stroke: var(--bird-accent);\n  }\n}\n.bird-ui:not(.bird-off, .is-many):has(.bird-native:active) .bird-lines {\n  transform: scale(0.985);\n  filter: brightness(0.94);\n}\n.bird-off .bird-shape {\n  stroke-dasharray: 5 4;\n}\n.bird-off .bird-lines .bird-mark {\n  filter: saturate(0.35);\n  stroke-dasharray: 5 4;\n}\n.bird-off .bird-lines .bird-thumb {\n  stroke-dasharray: 5 4;\n}\n[data-bird-style='clean'] .bird-pad,\n[data-bird-style='clean'] .bird-moss,\n[data-bird-style='clean'] .bird-word > span::before {\n  opacity: 0 !important;\n}\n[data-bird-style='clean'] .bird-wire path:not(.is-played) {\n  stroke: var(--bird-stroke);\n  stroke-width: 2;\n}\n[data-bird-style='clean'] .bird-card-face .bird-face-words {\n  top: -4px;\n  border: 1.75px solid var(--bird-stroke);\n  border-radius: 16px;\n  box-shadow: none;\n}\n.bird-style-part {\n  position: absolute;\n  display: block;\n  cursor: pointer;\n}\n.bird-style-part .bird-flock-name {\n  left: 0;\n  right: auto;\n  top: 50%;\n  bottom: auto;\n  width: 54px;\n  text-align: right;\n  transform: translateY(-50%);\n}\n.bird-style-part.is-second .bird-flock-name {\n  left: auto;\n  right: 0;\n  text-align: left;\n}\n.bird-style-part:has(:focus-visible) .bird-flock-name {\n  outline: 2.5px solid var(--bird-focus);\n  outline-offset: 4px;\n  border-radius: 8px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .bird-lines,\n  .bird-mark,\n  .bird-thumb {\n    transition-duration: 0.01s;\n  }\n}\n.bird-title {\n  display: block;\n  margin: 0 auto;\n}\n.bird-title .bird-native {\n  cursor: default;\n  pointer-events: none;\n}\n.bird-none .bird-title .bird-native {\n  opacity: 1;\n  font-size: clamp(60px, 12vw, 200px);\n  text-align: center;\n}\n.bird-title-light {\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  filter: blur(7px);\n  transition: opacity 0.6s;\n}\n.bird-title-light path {\n  fill: none;\n  stroke: rgb(var(--bird-floor));\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  vector-effect: non-scaling-stroke;\n}\n[data-bird-theme='crows'] .bird-title-light {\n  opacity: 0.62;\n}\n";
+var kit_default = ".bird-canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  z-index: 40;\n  pointer-events: none;\n  display: block;\n}\n.bird-sky {\n  position: fixed;\n  inset: 0;\n  z-index: 39;\n  overflow: hidden;\n  pointer-events: none;\n}\n.bird-ui {\n  position: relative;\n  margin: 12px;\n  display: inline-block;\n  vertical-align: middle;\n  box-sizing: border-box;\n  color: var(--bird-ink);\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n  user-select: none;\n  -webkit-user-select: none;\n  text-align: left;\n}\n.bird-tray,\n.bird-ring {\n  position: absolute;\n  max-width: none;\n  pointer-events: none;\n  transition:\n    opacity 0.7s ease,\n    filter 0.18s ease,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-tray {\n  opacity: 0;\n}\n.bird-tray.is-on {\n  opacity: 1;\n}\n.bird-ring {\n  left: 0;\n  top: 0;\n  opacity: 0;\n  transition-duration: 0.12s;\n}\n.bird-ring svg {\n  display: block;\n  width: 1px;\n  height: 1px;\n  overflow: visible;\n}\n.bird-ring * {\n  fill: none;\n  stroke: #4076de;\n  stroke-width: 2.5;\n}\n.bird-ui:has(.bird-native:focus-visible) .bird-ring {\n  opacity: 1;\n}\n.bird-ui:not(.bird-off):hover .bird-tray {\n  filter: brightness(1.035);\n}\n.bird-ui:not(.bird-off):has(.bird-native:active) .bird-tray {\n  transform: scale(0.985);\n  filter: brightness(0.975);\n}\n.bird-ui.bird-off .bird-tray {\n  filter: saturate(0.45) opacity(var(--bird-asleep, 0.55));\n}\n.bird-ui.bird-off .bird-moss,\n.bird-ui.bird-off .bird-pad {\n  display: none;\n}\n.bird-pad,\n.bird-knob,\n.bird-moss,\n.bird-trace {\n  position: absolute;\n  left: 0;\n  top: 0;\n  border-radius: 99px;\n  pointer-events: none;\n}\n.bird-pad {\n  background: radial-gradient(closest-side, var(--bird-pad) 45%, transparent 96%);\n  transition:\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),\n    opacity 0.16s;\n}\n.bird-moss {\n  inset: 1px;\n  background: var(--bird-moss);\n  opacity: 0;\n  filter: blur(1.5px);\n  transition: opacity 0.25s;\n}\n.bird-trace {\n  border: 1px dashed var(--bird-soft);\n  opacity: 0;\n  transition: opacity 0.4s;\n}\n.bird-trace {\n  scale: 0.985;\n}\n.bird-ui.bird-off .bird-text {\n  opacity: 0.5;\n}\n.bird-native {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  opacity: 0;\n  cursor: pointer;\n  touch-action: manipulation;\n  appearance: none;\n  -webkit-appearance: none;\n}\n.bird-native:disabled {\n  cursor: not-allowed;\n}\n.bird-text {\n  position: absolute;\n  pointer-events: none;\n  font-variant-numeric: tabular-nums;\n}\n.bird-above {\n  z-index: 41;\n}\n.bird-word {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n  z-index: 41;\n  font-weight: 500;\n  color: var(--bird-floor-soft);\n  transition: color 0.25s;\n}\n.bird-word > span {\n  position: relative;\n  padding: 0 8px;\n  line-height: 1.3;\n}\n.bird-word > span::before {\n  content: '';\n  position: absolute;\n  inset: -1px;\n  border-radius: 14px;\n  background: rgb(var(--bird-floor));\n  opacity: 0;\n  filter: blur(3px);\n  z-index: -1;\n  transition: opacity 0.25s;\n}\n.bird-segment-part {\n  position: absolute;\n  top: 0;\n  height: 100%;\n  display: block;\n  cursor: pointer;\n}\n.bird-segment-part.is-on .bird-word {\n  color: var(--bird-floor-ink);\n}\n.bird-segment-part.is-on .bird-word > span::before {\n  opacity: 0.86;\n}\n.bird-face {\n  position: absolute;\n  box-sizing: border-box;\n  pointer-events: none;\n  will-change: transform;\n}\n.bird-cast {\n  position: absolute;\n  border-radius: 28px;\n  background: var(--bird-drop);\n  filter: blur(11px);\n  opacity: 0;\n  pointer-events: none;\n}\n.bird-face-words {\n  position: absolute;\n  inset: 0;\n  box-sizing: border-box;\n  transition: opacity 0.3s;\n}\n.bird-hold-face .bird-face-words {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 500;\n  color: var(--bird-danger);\n}\n:root .bird-ui.bird-off .bird-face .bird-face-words {\n  color: var(--bird-floor-soft);\n  opacity: 0.8;\n}\n.bird-card-face .bird-face-words {\n  border-radius: 4px 4px 14px 14px;\n  padding: 6px 22px 0;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 3px;\n  color: var(--bird-face-ink);\n  line-height: 1.35;\n  background: var(--bird-face);\n  border: 1px solid var(--bird-edge);\n  box-shadow: 0 10px 22px -8px var(--bird-drop);\n  transition: background 0.5s;\n}\n.bird-card-face .bird-tray {\n  z-index: 1;\n}\n.bird-card-face b {\n  font-weight: 600;\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n}\n.bird-card-face small,\n.bird-card-face time {\n  font-weight: 400;\n  font-size: 0.875em;\n  color: var(--bird-face-soft);\n}\n.bird-native-card {\n  touch-action: pan-y;\n  cursor: grab;\n}\n.bird-native-card:active {\n  cursor: grabbing;\n}\n.bird-native-field {\n  opacity: 1;\n  cursor: text;\n  color: transparent !important;\n  caret-color: transparent;\n  outline: 0;\n  font: inherit;\n  padding: 0 14px 20px;\n  width: calc(100% - 66px);\n  user-select: text;\n  -webkit-user-select: text;\n}\n.bird-native-field::placeholder {\n  color: var(--bird-soft);\n  opacity: 1;\n}\n.bird-native-field::selection {\n  background: transparent;\n  color: transparent;\n}\n.bird-native-field:-webkit-autofill {\n  -webkit-text-fill-color: transparent;\n  transition: background-color 99999s;\n}\n.bird-caret {\n  position: absolute;\n  width: 2px;\n  height: 26px;\n  border-radius: 2px;\n  background: var(--bird-ink);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 41;\n}\n.bird-native-field:focus ~ .bird-caret {\n  animation: bird-caret 1.1s steps(1) infinite;\n}\n@keyframes bird-caret {\n  0% {\n    opacity: 1;\n  }\n  55% {\n    opacity: 0;\n  }\n}\n.bird-selection {\n  position: absolute;\n  height: 38px;\n  border-radius: 9px;\n  background: var(--bird-focus);\n  opacity: 0;\n  pointer-events: none;\n}\n.is-open .bird-native-field {\n  color: var(--bird-ink) !important;\n  caret-color: auto;\n}\n.is-open .bird-native-field::selection {\n  background: var(--bird-focus);\n  color: var(--bird-page);\n}\n.is-open .bird-caret,\n.is-open .bird-selection {\n  display: none;\n}\n.is-open .bird-native-field:-webkit-autofill {\n  -webkit-text-fill-color: var(--bird-ink);\n}\n.bird-reveal {\n  position: absolute;\n  right: 0;\n  top: 4px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 18px;\n  background: none;\n  font: inherit;\n  font-weight: 500;\n  color: var(--bird-accent);\n  cursor: pointer;\n  z-index: 42;\n  transition:\n    background 0.15s,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-reveal:active {\n  transform: scale(0.96);\n}\n.bird-reveal:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n.bird-reveal:focus-visible {\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 0;\n}\n@media (hover: hover) {\n  .bird-reveal:hover:not(:disabled) {\n    background: var(--bird-hair);\n  }\n}\n.bird-native-number {\n  opacity: 1;\n  inset: auto;\n  color: var(--bird-ink);\n  text-align: center;\n  font: inherit;\n  font-size: 2.1em;\n  font-weight: 500;\n  outline: 0;\n  cursor: text;\n  -moz-appearance: textfield;\n  user-select: text;\n  -webkit-user-select: text;\n  font-variant-numeric: tabular-nums;\n}\n.bird-native-number::-webkit-inner-spin-button,\n.bird-native-number::-webkit-outer-spin-button {\n  appearance: none;\n  -webkit-appearance: none;\n  margin: 0;\n}\n.bird-step {\n  position: absolute;\n  border: 0;\n  padding: 0;\n  background: none;\n  color: var(--bird-floor-ink);\n  border-radius: 50%;\n  cursor: pointer;\n  display: grid;\n  place-items: center;\n  touch-action: manipulation;\n  transition: opacity 0.2s;\n}\n.bird-step svg {\n  transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-step:active svg {\n  transform: scale(0.8);\n}\n.bird-step:disabled {\n  opacity: 0.32;\n  cursor: default;\n}\n.bird-step:focus-visible {\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 8px;\n}\n.bird-wire {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  overflow: visible;\n  pointer-events: none;\n}\n.bird-wire path {\n  fill: none;\n  stroke: var(--bird-line);\n  stroke-width: 1.5;\n  stroke-linecap: round;\n}\n.bird-wire .is-played {\n  stroke: var(--bird-accent);\n  stroke-width: 2.6;\n}\n.bird-wire circle {\n  fill: var(--bird-accent);\n}\n.bird-seek {\n  inset: auto;\n  opacity: 0;\n  touch-action: pan-y;\n}\n.bird-ui:has(.bird-seek:focus-visible) .bird-ring {\n  opacity: 0;\n}\n.bird-seek:focus-visible {\n  opacity: 1;\n  outline: 3px solid var(--bird-focus);\n  outline-offset: 2px;\n  border-radius: 16px;\n}\n.bird-seek::-webkit-slider-thumb,\n.bird-seek::-webkit-slider-runnable-track {\n  opacity: 0;\n}\n.bird-seek::-moz-range-thumb,\n.bird-seek::-moz-range-track {\n  opacity: 0;\n}\n.bird-clock {\n  right: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  width: 46px;\n  text-align: right;\n  font-weight: 500;\n  line-height: 1.3;\n}\n.bird-clock small {\n  display: block;\n  font-size: 0.82em;\n  font-weight: 400;\n  color: var(--bird-soft);\n}\n.bird-moss.is-round {\n  inset: auto;\n  transition:\n    left 0.2s,\n    top 0.2s,\n    opacity 0.2s;\n}\n.bird-flock-part {\n  position: absolute;\n  display: block;\n  cursor: pointer;\n  text-align: center;\n}\n.bird-flock-name {\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 8px;\n  pointer-events: none;\n  color: var(--bird-soft);\n  font-size: 0.94em;\n  transition: color 0.3s;\n}\n.bird-flock-name::after {\n  content: '';\n  position: absolute;\n  left: 50%;\n  bottom: -6px;\n  width: 22px;\n  height: 2.5px;\n  margin-left: -11px;\n  border-radius: 2px;\n  background: var(--bird-accent);\n  opacity: 0;\n  transform: scaleX(0.2);\n  transition:\n    opacity 0.2s,\n    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.is-on .bird-flock-name {\n  color: var(--bird-ink);\n  font-weight: 500;\n}\n.is-on .bird-flock-name::after {\n  opacity: 1;\n  transform: none;\n}\n.bird-flock-part:has(:focus-visible)::before {\n  content: '';\n  position: absolute;\n  left: 50%;\n  top: -6px;\n  width: 80px;\n  height: 80px;\n  margin-left: -40px;\n  border-radius: 50%;\n  border: 2.5px solid var(--bird-focus);\n  box-sizing: border-box;\n}\n.bird-play {\n  position: absolute;\n  display: grid;\n  place-items: center;\n  pointer-events: none;\n  color: var(--bird-floor-ink);\n}\n.bird-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n@media (prefers-reduced-motion: reduce) {\n  .bird-tray,\n  .bird-pad,\n  .bird-face,\n  .bird-ring {\n    transition-duration: 0.01s;\n  }\n  .bird-native-field:focus ~ .bird-caret {\n    animation: none;\n    opacity: 1;\n  }\n}\n.bird-segment-part:has(:focus-visible) .bird-word > span {\n  outline: 2px solid var(--bird-focus);\n  outline-offset: 1px;\n  border-radius: 10px;\n}\n.bird-none .bird-ui:not(:has(.bird-pad)):has(.bird-native:checked)::after {\n  content: '\\2713';\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  font-size: 1.8em;\n  pointer-events: none;\n}\n.bird-none .bird-pad {\n  background: var(--bird-soft);\n}\n\n.bird-lines {\n  position: absolute;\n  pointer-events: none;\n  opacity: 0;\n  transition:\n    opacity 0.28s ease,\n    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),\n    filter 0.15s;\n}\n.bird-lines > span {\n  position: absolute;\n  left: 0;\n  top: 0;\n  width: 100%;\n  height: 100%;\n}\n.bird-piece {\n  position: absolute;\n  max-width: none;\n  opacity: 0;\n  transition: opacity 0.7s ease;\n}\n.bird-piece.is-on {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-lines {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-tray {\n  opacity: 0;\n}\n[data-bird-swap] .bird-tray {\n  transition-duration: 0.28s;\n}\n.bird-lines .bird-mark {\n  opacity: 0;\n  transition:\n    opacity 0.2s,\n    transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-lines .bird-mark.is-on {\n  opacity: 1;\n}\n.bird-hold-face .bird-lines .bird-mark {\n  transition: none;\n}\n.bird-thumb {\n  transition: transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);\n}\n.bird-lines .bird-press,\n.bird-lines .bird-matte {\n  opacity: 0;\n  transition: opacity 0.09s;\n}\n.is-pressed > .bird-press,\n.bird-ui:has(.bird-native:not(.bird-seek):active) > .bird-lines > .bird-press {\n  opacity: 1;\n}\n.bird-ui:has(.bird-step.is-less:active) > .bird-lines > .bird-press.is-less,\n.bird-ui:has(.bird-step.is-more:active) > .bird-lines > .bird-press.is-more,\n.bird-ui:not(.bird-off):has(.bird-step.is-less:disabled) > .bird-lines > .bird-matte.is-less,\n.bird-ui:not(.bird-off):has(.bird-step.is-more:disabled) > .bird-lines > .bird-matte.is-more {\n  opacity: 1;\n}\n[data-bird-style='clean'] .bird-step:active svg,\n[data-bird-style='clean'] .bird-ui:has(.bird-native:not(.bird-seek):active) > .bird-play svg {\n  transform: translateY(1px) scale(0.92);\n}\n.bird-lines .bird-halo {\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.bird-halo svg {\n  display: block;\n  overflow: visible;\n}\n.bird-halo * {\n  fill: none;\n  stroke: var(--bird-accent);\n  stroke-width: 1.5;\n}\n@media (hover: hover) {\n  .bird-ui:not(.bird-off, .is-many):hover .bird-halo {\n    opacity: 0.7;\n  }\n}\n.bird-ui:not(.bird-off, .is-many):has(.bird-native:active) .bird-lines {\n  filter: brightness(0.96);\n}\n[data-bird-style='clean'] .bird-pad,\n[data-bird-style='clean'] .bird-moss,\n[data-bird-style='clean'] .bird-word > span::before {\n  opacity: 0 !important;\n}\n.bird-wire .is-shade,\n.bird-wire .is-shine {\n  display: none;\n}\n[data-bird-style='clean'] .bird-wire path {\n  display: inline;\n  stroke-width: 5;\n}\n[data-bird-style='clean'] .bird-wire path:not([class]) {\n  stroke: var(--bird-rail);\n  paint-order: stroke;\n}\n[data-bird-style='clean'] .bird-wire .is-shade {\n  stroke: var(--bird-clay);\n  stroke-width: 6.6;\n  filter: drop-shadow(2px 4px 2.5px var(--bird-drop));\n}\n[data-bird-style='clean'] .bird-wire .is-played {\n  stroke: var(--bird-rail-on);\n}\n[data-bird-style='clean'] .bird-wire .is-shine {\n  stroke: rgba(255, 255, 255, 0.55);\n  stroke-width: 1.2;\n  transform: translate(-0.4px, -1.2px);\n}\n[data-bird-style='clean'] .bird-wire circle {\n  r: 6px;\n  stroke: var(--bird-clay);\n  stroke-width: 1;\n}\n[data-bird-style='clean'] .bird-card-face .bird-face-words {\n  top: -4px;\n  background: none;\n  border-color: transparent;\n  box-shadow: none;\n}\n.bird-style-part {\n  position: absolute;\n  display: block;\n  cursor: pointer;\n}\n.bird-style-part .bird-flock-name {\n  left: 0;\n  right: auto;\n  top: 50%;\n  bottom: auto;\n  width: 54px;\n  text-align: right;\n  transform: translateY(-50%);\n}\n.bird-style-part.is-second .bird-flock-name {\n  left: auto;\n  right: 0;\n  text-align: left;\n}\n.bird-style-part:has(:focus-visible) .bird-flock-name {\n  outline: 2.5px solid var(--bird-focus);\n  outline-offset: 4px;\n  border-radius: 8px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .bird-lines,\n  .bird-piece,\n  .bird-lines .bird-mark,\n  .bird-thumb {\n    transition-duration: 0.01s;\n  }\n}\n.bird-title {\n  display: block;\n  margin: 0 auto;\n}\n.bird-title .bird-native {\n  cursor: default;\n  pointer-events: none;\n}\n.bird-none .bird-title .bird-native {\n  opacity: 1;\n  font-size: clamp(60px, 12vw, 200px);\n  text-align: center;\n}\n.bird-title-light {\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  filter: blur(7px);\n  transition: opacity 0.6s;\n}\n.bird-title-light path {\n  fill: none;\n  stroke: rgb(var(--bird-floor));\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  vector-effect: non-scaling-stroke;\n}\n[data-bird-theme='crows'] .bird-title-light {\n  opacity: 0.62;\n}\n";
 
 // src/themes.js
 var clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
@@ -424,6 +424,7 @@ var THEMES = {
     five: [6, 6, 6, 6, 6],
     sample: [6],
     room: 36,
+    ring: 25,
     turn: [0.7, 1.62],
     seed: ["corn"],
     css: {
@@ -494,38 +495,121 @@ var THEMES = {
   }
 };
 var CLEAN = {
-  songbirds: { stroke: "#8a7763", fill: "#fffdf9", on: "#d6e2f7", "danger-on": "#f8dcd6", water: "#74b4d4", "floor-soft": "#6d6258" },
-  goldfinches: { stroke: "#7a7d3e", fill: "#fbfcf1", on: "#d3dfa2", "danger-on": "#f8ddcf", water: "#6fb8b0", "floor-soft": "#566040" },
-  bluejays: { stroke: "#5d7ba3", fill: "#f8fbfe", on: "#bcd6f5", "danger-on": "#f7d9da", water: "#6ba6df", "floor-soft": "#475c79" },
+  songbirds: {
+    glaze: "#fcf7ed",
+    fill: "#f5ecdc",
+    pool: "#efd9b6",
+    clay: "#a5794c",
+    on: "#aec6ec",
+    "on-pool": "#6b90d0",
+    tile: "#fbf6ea",
+    face: "#fbf6ea",
+    "danger-on": "#eeb5a6",
+    "danger-pool": "#c56a55",
+    gloss: 0.8,
+    airy: 0.66,
+    speck: [112, 76, 44],
+    "floor-soft": "#665b50",
+    "floor-ink": "#33291f",
+    "face-soft": "#6d6258",
+    danger: "#8f2c20"
+  },
+  goldfinches: {
+    glaze: "#f3eac8",
+    fill: "#f3e8c2",
+    pool: "#dbbd68",
+    clay: "#8c6d22",
+    on: "#b3c584",
+    "on-pool": "#839a4e",
+    tile: "#fbf5dc",
+    face: "#fbf5dc",
+    "danger-on": "#eeb394",
+    "danger-pool": "#c56f45",
+    gloss: 0.9,
+    airy: 0.8,
+    "floor-soft": "#5c5a30",
+    "floor-ink": "#2b2f16",
+    "face-soft": "#5f6038",
+    danger: "#8a2f17"
+  },
+  bluejays: {
+    glaze: "#ecf4fc",
+    fill: "#e6f0fa",
+    pool: "#a9c8e6",
+    clay: "#3f679f",
+    on: "#aacdf2",
+    "on-pool": "#73a3de",
+    level: "#6fa3e4",
+    tile: "#f8fbff",
+    face: "#f8fbff",
+    "danger-on": "#efb4b8",
+    "danger-pool": "#c9626c",
+    gloss: 1.1,
+    "floor-soft": "#425773",
+    "floor-ink": "#14253d",
+    "face-soft": "#475c79",
+    danger: "#8f2430"
+  },
   cardinals: {
-    stroke: "#9dbbab",
-    fill: "#2a4a40",
-    on: "#4a6a5b",
-    "danger-on": "#64302f",
-    water: "#5fa3ae",
-    floor: "42,74,64",
-    "floor-ink": "#f3efe2",
-    "floor-soft": "#c6d4c9",
-    danger: "#ffb9a8",
-    face: "#2a4a40",
+    glaze: "#33604f",
+    fill: "#294f40",
+    pool: "#1e4335",
+    clay: "#d99b6c",
+    on: "#477c65",
+    "on-pool": "#316350",
+    level: "#cf8468",
+    tile: "#3f715e",
+    face: "#30594a",
+    "danger-on": "#8a3a35",
+    "danger-pool": "#6d2826",
+    gloss: 0.8,
+    glow: [1, 0.8, 0.58],
+    moon: true,
+    "floor-ink": "#fbf7ea",
+    "floor-soft": "#cfdcd2",
+    danger: "#ffc4b4",
     "face-ink": "#f3efe2",
     "face-soft": "#c6d4c9"
   },
-  snowbirds: { stroke: "#6f849e", fill: "#dfe8f1", on: "#b3cde8", "danger-on": "#f3d7da", water: "#6fa9d0", "floor-soft": "#4b5868" },
+  snowbirds: {
+    glaze: "#fafcff",
+    fill: "#dce7f2",
+    pool: "#a3bdd9",
+    clay: "#7389a5",
+    on: "#abc9ea",
+    "on-pool": "#719dd0",
+    level: "#7ea8d8",
+    tile: "#ffffff",
+    face: "#fbfdff",
+    "danger-on": "#efbcc2",
+    "danger-pool": "#c9707c",
+    gloss: 0.55,
+    "floor-soft": "#455262",
+    "floor-ink": "#1d2733",
+    danger: "#8f2430"
+  },
   crows: {
-    stroke: "#93a4c8",
-    fill: "#55617f",
-    on: "#66759b",
-    "danger-on": "#5a3a4a",
-    water: "#78b4e8",
-    floor: "85,97,127",
-    glow: "rgba(112,130,176,.30)"
+    moon: true,
+    glaze: "#434b5e",
+    fill: "#535e7a",
+    pool: "#343c50",
+    clay: "#b9c9ea",
+    on: "#6176a2",
+    "on-pool": "#485b85",
+    level: "#94aee6",
+    tile: "#5d6a8b",
+    face: "#333b4d",
+    "danger-on": "#8d4a5a",
+    "danger-pool": "#5c2a3a",
+    gloss: 0.6,
+    glow: [0.72, 0.84, 1],
+    "floor-soft": "#e4e9f4"
   }
 };
-var rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+var rgbOf = (hex) => [1, 3, 5].map((i) => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2));
 for (const name in THEMES) {
-  const t = THEMES[name], c = t.clean = CLEAN[name];
-  t.flat = { fill: rgbOf(c.fill), line: rgbOf(c.stroke), water: rgbOf(c.water) };
+  const t = THEMES[name], c = t.clean = CLEAN[name], lit = t.light.key.map((k, i) => 0.865 * k + t.light.sky[i]), under = (hex) => rgbOf(hex).map((v, i) => v / lit[i]);
+  t.flat = { fill: under(c.fill), line: under(c.clay), pool: under(c.pool), glaze: under(c.glaze), glow: c.glow || [1, 1, 1] };
 }
 var STYLES = ["nest", "clean"];
 var styleName = (name) => /clean/i.test(name) ? "clean" : "nest";
@@ -900,7 +984,7 @@ void main() {
 }`;
 var BIT_FRAGMENT = `
 precision highp float;
-in vec2 vP; flat in vec4 vI; flat in vec2 vTurn; uniform vec3 uKey, uSky, uShade, uPool; uniform float uNight, uFlat; out vec4 outColor;
+in vec2 vP; flat in vec4 vI; flat in vec2 vTurn; uniform vec3 uKey, uSky, uShade; uniform float uNight; out vec4 outColor;
 vec3 srgb(float r, float g, float b) { return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
 // Distance to the outline: 0 in the middle, 1 on the edge.
 float shape(vec2 p, float kind) {
@@ -921,8 +1005,7 @@ void main() {
   if (kind > 5.5 && kind < 6.5) {                                // water: clear in the middle, dark toward the edge, one bright glint
     vec3 body = mix(vec3(0.34, 0.52, 0.62), vec3(0.30, 0.42, 0.62), uNight); float a = inside * mix(0.30, 0.78, smoothstep(0.2, 1.0, d)) * vI.z;
     vec3 c = body * (uSky + uKey * 0.35) + vec3(1.0) * smoothstep(0.35, 1.0, light * light) * 0.65; float glint = smoothstep(0.78, 0.93, light) * inside * vI.z;
-    a = max(a, glint); vec4 real = vec4(pow(clamp(mix(c, vec3(1.0), glint), 0.0, 1.0), vec3(1.0 / 2.2)) * a, a); float b = inside * vI.z;
-    outColor = mix(real, vec4(mix(uPool, vec3(1.0), smoothstep(0.72, 0.6, d) * 0.45) * b, b), uFlat); return;
+    a = max(a, glint); outColor = vec4(pow(clamp(mix(c, vec3(1.0), glint), 0.0, 1.0), vec3(1.0 / 2.2)) * a, a); return;
   }
   vec3 c = kind < 0.5 ? srgb(236., 186., 88.) : kind < 1.5 ? srgb(40., 37., 40.) : kind < 2.5 ? srgb(248., 190., 54.) : kind < 3.5 ? srgb(214., 168., 110.) : kind < 4.5 ? srgb(58., 48., 40.) : kind < 5.5 ? srgb(247., 240., 222.) : srgb(214., 190., 150.);
   if (kind > 0.5 && kind < 1.5) c = mix(c, srgb(236., 230., 216.), smoothstep(0.62, 0.86, abs(sin(vP.y * 7.2 / (1.0 - 0.4 * vP.x)))) * 0.92);
@@ -944,7 +1027,7 @@ in vec2 aA; uniform vec4 uView, uSpot; uniform vec2 uTilt; out vec2 vP;   // uSp
 void main() { vP = vec2(aA.x * 104.0, aA.y * 82.0); vec2 s = uSpot.xy + vP - uView.xy; gl_Position = vec4(s.x / uView.z * 2.0 - 1.0, 1.0 - s.y / uView.w * 2.0, 0.0, 1.0); }`;
 var BATH_FRAGMENT = `
 precision highp float;
-in vec2 vP; uniform vec4 uView, uSpot, uWater; uniform vec2 uTilt; uniform vec4 uRings[8]; uniform float uNight, uSamples, uFlat; uniform vec3 uKey, uSky, uBounce, uShade, uStone, uFill, uLine, uPool;
+in vec2 vP; uniform vec4 uView, uSpot, uWater; uniform vec2 uTilt; uniform vec4 uRings[8]; uniform float uNight, uSamples, uFlat; uniform vec3 uKey, uSky, uBounce, uShade, uStone, uFill, uLine, uPool, uGlaze, uGlow;
 out vec4 outColor;                                              // uWater: level, time, liveliness, spring in the middle
 const float R = 78.0, H = 30.0, INNER = 69.0; const vec3 L = vec3(-0.497, 0.865, 0.065);
 float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -958,6 +1041,12 @@ float stone(float r) {
   return max(h, 17.0 * (1.0 - smoothstep(3.2, 7.0, r)));
 }
 vec3 surface(vec3 p) { float r = length(p.xz), e = 0.6, d = (stone(r + e) - stone(r - e)) / (2.0 * e); vec2 o = p.xz / max(r, 0.01); return normalize(vec3(-o.x * d, 1.0, -o.y * d)); }
+// Glaze: the color of the lip outside, that of the recess inside, deeper at its foot, and a line of clay on the crest.
+vec3 glaze(vec3 p, float wet) {
+  float r = length(p.xz); vec3 c = mix(uFill, uGlaze, smoothstep(INNER - 1.0, INNER + 2.5, r));
+  c = mix(c, uPool, 0.75 * (exp(-pow((r - INNER + 6.0) / 7.0, 2.0)) + exp(-pow((r - 7.5) / 4.0, 2.0)) * 0.7) + 0.30 * smoothstep(H - 6.0, 0.0, p.y) * step(R, r));
+  c = mix(c, uLine, 0.85 * exp(-pow((r - 74.6) / 0.85, 2.0)) + 0.8 * smoothstep(2.6, 1.6, p.y) * step(R, r)); return mix(c, uPool, wet * 0.35);
+}
 vec3 rock(vec3 p, float wet) {
   float coarse = noise(p * 0.10 + 3.0), fine = noise(p * 0.55), grain = noise(p * 1.9);
   vec3 c = uStone * (0.80 + 0.26 * coarse + 0.20 * fine + 0.16 * (grain - 0.5)); c = mix(c, c * vec3(0.80, 0.90, 0.72), smoothstep(0.55, 0.85, coarse) * 0.45);
@@ -966,9 +1055,15 @@ vec3 rock(vec3 p, float wet) {
 vec3 bump(vec3 p, vec3 n) { float e = 0.7, a = noise(p * 0.55); return normalize(n + 0.55 * vec3(a - noise((p + vec3(e, 0, 0)) * 0.55), a - noise((p + vec3(0, e, 0)) * 0.55), a - noise((p + vec3(0, 0, e)) * 0.55))); }
 float lit(vec3 p) { float s = 1.0; for (int i = 1; i < 9; i++) { vec3 q = p + L * (float(i) * 3.4); s = min(s, 0.5 + (q.y - stone(length(q.xz))) * 0.22); } return clamp(s, 0.0, 1.0); }
 vec3 shadeRock(vec3 p, float wet) {
-  vec3 n = bump(p, surface(p)); float r = length(p.xz), depth = r < INNER ? smoothstep(0.0, H, p.y) : 1.0;
+  vec3 n = surface(p); if (uFlat < 0.999) n = normalize(mix(bump(p, n), n, uFlat)); float r = length(p.xz), depth = r < INNER ? smoothstep(0.0, H, p.y) : 1.0;
   float ao = mix(0.55, 1.0, depth) * (r > R ? mix(0.42, 1.0, smoothstep(-2.0, 22.0, p.y)) : 1.0), l = max(dot(n, L), 0.0) * lit(p + n * 0.8);
-  return rock(p, wet) * (uKey * l + mix(uBounce, uSky, n.y * 0.5 + 0.5) * ao);
+  vec3 light = uKey * l + mix(uBounce, uSky, n.y * 0.5 + 0.5) * ao; vec3 c = vec3(0.0);
+  if (uFlat > 0.001) {
+    float nh = max(dot(n, normalize(L + vec3(0.0, uTilt.x, uTilt.y))), 0.0); vec3 flat_ = uKey * 0.865 + uSky, warm = 1.0 - 0.36 * uPool / max(max(uPool.r, uPool.g), uPool.b), dim = min(light / flat_, 1.0);
+    c = glaze(p, wet) * max(light, flat_ * (1.0 - (1.0 - dim) * warm)) + uGlow * uKey * (0.30 * pow(nh, 70.0) + 0.07 * pow(nh, 11.0)) * (0.3 + 0.7 * ao) * smoothstep(0.0, 0.4, l);
+  }
+  if (uFlat < 0.999) c = mix(rock(p, wet) * light, c, uFlat);
+  return c;
 }
 // Slope of the water: rings that run out from where something touched it, and a light shiver.
 vec2 waves(vec2 p) {
@@ -979,34 +1074,19 @@ vec2 waves(vec2 p) {
   return s;
 }
 float caustic(vec2 p) { float t = uWater.y * 0.9; vec2 q = p * 0.115; float c = 0.0; for (int i = 0; i < 3; i++) { q += vec2(sin(q.y * 1.7 + t), cos(q.x * 1.6 - t * 0.8)) * 0.62; c += abs(sin(q.x * 1.3 + q.y)); q *= 1.25; } return pow(clamp(1.35 - c * 0.52, 0.0, 1.0), 3.0); }
-// The clean style: what a line of sight meets, 0 nothing, 1 stone, 2 water, and how far the edge of the water is.
-float met = 0.0, metDeep = 0.0, metOut = 0.0; vec2 metAt = vec2(0.0);
-float oval(vec2 p, float y, float r) { p.y += y * uTilt.y; vec2 ab = vec2(r, r * uTilt.x); float f = length(p / ab), g = length(p / (ab * ab)); return f * (f - 1.0) / max(g, 1e-4); }
-float pen(float d, float width) { return 1.0 - smoothstep(width * 0.5 - 0.35, width * 0.5 + 0.35, abs(d)); }
-vec4 drawn(vec2 s) {
-  vec4 c = vec4(0.0);
-  if (met > 1.5) {
-    float ring = 0.0, r = length(metAt) + 0.01; for (int i = 0; i < 8; i++) { vec4 w = uRings[i]; ring += pen(length(metAt - w.xy) - w.z * 34.0, 1.5) * w.w * exp(-w.z * 1.7); }
-    ring += smoothstep(0.90, 0.985, sin(r * 0.42 - uWater.y * 5.0)) * uWater.w * exp(-r * 0.035);
-    c = vec4(mix(uPool, vec3(1.0), clamp(ring, 0.0, 1.0) * 0.6), 1.0); c.rgb = mix(c.rgb, uLine, 1.0 - smoothstep(0.8, 1.7, metDeep));
-  } else if (met > 0.5) c = vec4(mix(uFill, uLine, metOut < INNER ? 0.10 : 0.0), 1.0);
-  float edge = 1e3; for (int i = 0; i < 7; i++) { float t = float(i) / 6.0; edge = min(edge, oval(s, H * t, mix(R + 4.6, R, t))); }
-  float line = max(pen(edge + 0.9, 1.75), pen(oval(s, 27.5, INNER + 1.0), 1.4)); return mix(c, vec4(uLine, 1.0), line);
-}
 vec4 look(vec2 s, out float depthOut) {
-  met = 0.0;
-  float slope = uTilt.y / uTilt.x, z0 = s.y / uTilt.x; depthOut = 1.0; float level = uWater.x, y = H + 1.0; bool hit = false;
+  vec4 seen = vec4(0.0); float slope = uTilt.y / uTilt.x, z0 = s.y / uTilt.x; depthOut = 1.0; float level = uWater.x, y = H + 1.0; bool hit = false;
   // Down the line of sight, one pixel at a time, then closer in on the surface.
   for (int i = 0; i < 33; i++) { vec3 p = vec3(s.x, y, z0 + y * slope); if (y < stone(length(p.xz))) { hit = true; break; } y -= 1.0; if (y < 0.0) break; }
   if (hit) { float lo = y, hi = y + 1.0; for (int i = 0; i < 4; i++) { float m = 0.5 * (lo + hi); if (m < stone(length(vec2(s.x, z0 + m * slope)))) lo = m; else hi = m; } y = hi; }
   vec3 w = vec3(s.x, level, z0 + level * slope); float rw = length(w.xz);
   if (level > 3.2 && rw < INNER + 3.0 && stone(rw) < level && (!hit || y <= level + 0.02)) {
-    float deep = level - stone(rw); met = 2.0; metDeep = deep / max(stone(rw + 0.5) - stone(rw - 0.5), 0.07); metAt = w.xz; if (uFlat > 0.999) { depthOut = 0.5 - ((uSpot.w + w.z - (uView.y + uView.w * 0.5) / uTilt.x) * uTilt.y + w.y * uTilt.x) / 8000.0; return vec4(0.0); }
+    float deep = level - stone(rw);
     vec2 g = waves(w.xz) * smoothstep(0.0, 3.0, deep); vec3 n = normalize(vec3(-g.x, 2.4, -g.y)), v = vec3(0.0, uTilt.x, uTilt.y);
     // The bottom, seen through the bent line of sight.
     vec3 d = refract(-v, n, 0.752); d /= max(-d.y, 0.2); float h = level; vec3 b = w; for (int i = 0; i < 14; i++) { b = w + d * (level - h); if (h < stone(length(b.xz))) break; h -= 1.8; }
     b.y = max(stone(length(b.xz)), 2.0); float far = max(level - b.y, 0.0);
-    vec3 bottom = shadeRock(b, 0.55) + uStone * uKey * caustic(b.xz + g * 5.0) * 0.55 * smoothstep(0.5, 5.0, far) * max(uWater.z, 0.35);
+    vec3 bottom = shadeRock(b, 0.55) + mix(uStone, uFill, uFlat) * uKey * caustic(b.xz + g * 5.0) * 0.55 * smoothstep(0.5, 5.0, far) * max(uWater.z, 0.35);
     vec3 tint = mix(vec3(0.10, 0.44, 0.56), vec3(0.05, 0.17, 0.42), uNight); vec3 c = mix(tint * (uSky * 0.9 + uKey * 0.18), bottom, exp(-far * vec3(0.150, 0.070, 0.050) - mix(vec3(0.42, 0.14, 0.06), vec3(0.75, 0.50, 0.25), uNight)));
     vec3 r = reflect(-v, n); float fresnel = 0.05 + 0.95 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
     vec3 sky = mix(mix(vec3(0.72, 0.80, 0.86), vec3(0.93, 0.97, 1.0), clamp(r.y, 0.0, 1.0)), mix(vec3(0.05, 0.07, 0.12), vec3(0.34, 0.44, 0.68), pow(clamp(0.5 - r.x * 0.9 - r.z * 0.3, 0.0, 1.0), 2.0)), uNight);
@@ -1014,19 +1094,20 @@ vec4 look(vec2 s, out float depthOut) {
     float glint = pow(max(dot(r, normalize(vec3(-0.22, 0.66, -0.72))), 0.0), 180.0); c += mix(vec3(1.0), vec3(0.75, 0.88, 1.15), uNight) * glint * 1.3;
     c = mix(c, c + uSky * 0.55, 1.0 - smoothstep(0.0, 1.1, deep));                               // the bright line where water meets stone
     float foam = uWater.w * smoothstep(13.0, 3.0, rw) * smoothstep(0.42, 0.75, noise(vec3(w.xz * 0.55, uWater.y * 5.0))); c = mix(c, vec3(0.92, 0.96, 1.0) * (uSky + uKey * 0.5), foam * 0.8);
-    float depth = (uSpot.w + w.z - (uView.y + uView.w * 0.5) / uTilt.x) * uTilt.y + w.y * uTilt.x; depthOut = 0.5 - depth / 8000.0; return vec4(c, 1.0);
-  }
-  if (!hit) { vec2 q = (s - vec2(9.0, 8.0)) / vec2(1.0, uTilt.x); float a = (1.0 - smoothstep(R - 14.0, R + 16.0, length(q))) * 0.42 + (1.0 - smoothstep(R - 3.0, R + 9.0, length((s - vec2(2.0, 2.0)) / vec2(1.0, uTilt.x)))) * 0.25; return vec4(uShade, -max(a, 1e-4)); }
-  vec3 p = vec3(s.x, y, z0 + y * slope); float r = length(p.xz); met = 1.0; metOut = r; float wet = r < INNER + 2.0 ? 1.0 - smoothstep(level, level + 3.0, p.y + 1.5 * noise(p * 0.3)) : 0.0;
+    float depth = (uSpot.w + w.z - (uView.y + uView.w * 0.5) / uTilt.x) * uTilt.y + w.y * uTilt.x; depthOut = 0.5 - depth / 8000.0; seen = vec4(c, 1.0);
+  } else if (!hit) { vec2 q = (s - vec2(9.0, 8.0)) / vec2(1.0, uTilt.x); float a = (1.0 - smoothstep(R - 14.0, R + 16.0, length(q))) * 0.42 + (1.0 - smoothstep(R - 3.0, R + 9.0, length((s - vec2(2.0, 2.0)) / vec2(1.0, uTilt.x)))) * 0.25; seen = vec4(uShade, -max(a, 1e-4));
+  } else {
+  vec3 p = vec3(s.x, y, z0 + y * slope); float r = length(p.xz); float wet = r < INNER + 2.0 ? 1.0 - smoothstep(level, level + 3.0, p.y + 1.5 * noise(p * 0.3)) : 0.0;
   float depth = (uSpot.w + p.z - (uView.y + uView.w * 0.5) / uTilt.x) * uTilt.y + p.y * uTilt.x; depthOut = 0.5 - depth / 8000.0;
-  if (uFlat > 0.999) return vec4(0.0);
-  return vec4(shadeRock(p, wet * 0.8), 1.0);
+  seen = vec4(shadeRock(p, wet * 0.8), 1.0);
+  }
+  return seen;
 }
 void main() {
-  vec4 sum = vec4(0.0), flat_ = vec4(0.0); float depth = 1.0, near = 1.0; float e = 0.5 / uSpot.z;
-  for (int i = 0; i < 4; i++) { if (float(i) >= uSamples) break; vec2 o = vec2(i == 0 ? -0.375 : i == 1 ? 0.125 : i == 2 ? 0.375 : -0.125, i == 0 ? -0.125 : i == 1 ? -0.375 : i == 2 ? 0.125 : 0.375) * 2.0 * e; float d; vec4 c = look(vP + o, d); near = min(near, d); if (uFlat > 0.0) flat_ += drawn(vP + o);
+  vec4 sum = vec4(0.0); float depth = 1.0, near = 1.0; float e = 0.5 / uSpot.z;
+  for (int i = 0; i < 4; i++) { if (float(i) >= uSamples) break; vec2 o = vec2(i == 0 ? -0.375 : i == 1 ? 0.125 : i == 2 ? 0.375 : -0.125, i == 0 ? -0.125 : i == 1 ? -0.375 : i == 2 ? 0.125 : 0.375) * 2.0 * e; float d; vec4 c = look(vP + o, d); near = min(near, d);
     sum += c.a < 0.0 ? vec4(c.rgb * -c.a, -c.a) : vec4(pow(clamp(c.rgb / (1.0 + 0.10 * c.rgb), 0.0, 1.0), vec3(1.0 / 2.2)), 1.0); }
-  if (uFlat > 0.0) sum = mix(sum, flat_, uFlat); if (sum.a < 0.004) discard; outColor = sum / uSamples; gl_FragDepth = near;
+  if (sum.a < 0.004) discard; outColor = sum / uSamples; gl_FragDepth = near;
 }`;
 
 // src/flock.js
@@ -2136,6 +2217,967 @@ var Flock = class {
   }
 };
 
+// src/paint.js
+var workshop = ({ THEMES: THEMES2, CLEAN: CLEAN2, SEED_SIZE: SEED_SIZE2 }) => {
+  const clamp2 = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+  const mix2 = (a, b, t) => a + (b - a) * t;
+  const ease2 = (a, b, v) => {
+    const t = clamp2((v - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const TAU2 = Math.PI * 2;
+  const planned = (name, make2) => (...args) => Object.assign(make2(...args), { plan: [name, args] });
+  const roundRect2 = planned("roundRect", (x0, y0, w, h, r) => {
+    const f = (x, y) => {
+      const dx = Math.abs(x - x0 - w / 2) - w / 2 + r, dy = Math.abs(y - y0 - h / 2) - h / 2 + r;
+      return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r;
+    };
+    const points = [], steps = Math.max(6, Math.round(r / 2.5));
+    for (const [cx, cy, a] of [
+      [x0 + w - r, y0 + r, -0.5],
+      [x0 + w - r, y0 + h - r, 0],
+      [x0 + r, y0 + h - r, 0.5],
+      [x0 + r, y0 + r, 1]
+    ])
+      for (let i = 0; i <= steps; i++) {
+        const t = (a + i / steps * 0.5) * Math.PI;
+        points.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]);
+      }
+    f.loops = [contour(points)];
+    f.rect = [x0, y0, w, h, r];
+    return f;
+  });
+  const circle2 = (cx, cy, r) => roundRect2(cx - r, cy - r, 2 * r, 2 * r, r);
+  const heart2 = planned("heart", (w, h) => {
+    const points = [], n = 88;
+    for (let i = 0; i < n; i++) {
+      const t = i / n * TAU2, s = Math.sin(t);
+      points.push([
+        w / 2 + 16 * s * s * s / 33 * w,
+        h * 0.42 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 30.5 * h
+      ]);
+    }
+    const f = (x, y) => {
+      let best = 1e9, inside = false;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const [ax, ay] = points[j], [bx, by] = points[i], ex = bx - ax, ey = by - ay, t = clamp2(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey), 0, 1), dx = x - ax - ex * t, dy = y - ay - ey * t;
+        best = Math.min(best, dx * dx + dy * dy);
+        if (ay > y !== by > y && x < ex * (y - ay) / ey + ax) inside = !inside;
+      }
+      return Math.sqrt(best) * (inside ? -1 : 1);
+    };
+    f.loops = [contour(points)];
+    return f;
+  });
+  function contour(corners) {
+    const points = [], step = 1.5;
+    let rest = 0;
+    for (let i = 0; i < corners.length; i++) {
+      const a = corners[i], b = corners[(i + 1) % corners.length], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (length < 1e-6) continue;
+      let s = rest;
+      for (; s < length; s += step) points.push([mix2(a[0], b[0], s / length), mix2(a[1], b[1], s / length)]);
+      rest = s - length;
+    }
+    const n = points.length;
+    for (let i = 0; i < n; i++) {
+      const a = points[(i + n - 2) % n], b = points[(i + 2) % n], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
+      points[i][2] = ty / l;
+      points[i][3] = -tx / l;
+    }
+    return {
+      points,
+      length: n * step,
+      at(s, out) {
+        const u = (s / step % n + n) % n, i = Math.floor(u), t = u - i, p = points[i], q = points[(i + 1) % n];
+        return [mix2(p[0], q[0], t) + mix2(p[2], q[2], t) * out, mix2(p[1], q[1], t) + mix2(p[3], q[3], t) * out, p[2], p[3]];
+      }
+    };
+  }
+  const TRAY_PAD2 = 46;
+  const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`, tone = (c, k) => c.map((v) => clamp2(v * k, 0, 255));
+  const dice = (seed) => {
+    let s = seed >>> 0 || 1;
+    return (lo = 0, hi = 1) => {
+      s = s + 1831565813 | 0;
+      let t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return lo + ((t ^ t >>> 14) >>> 0) / 4294967296 * (hi - lo);
+    };
+  };
+  const trace = (g, points, close) => {
+    g.beginPath();
+    points.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+    if (close) g.closePath();
+  };
+  const walk = (loop, out) => loop.points.map((p) => [p[0] + p[2] * out, p[1] + p[3] * out]);
+  function shadowOf(g, color, blur, dx, dy, draw) {
+    const far = 4e3;
+    g.save();
+    g.shadowColor = color;
+    g.shadowBlur = blur * g.scaling;
+    g.shadowOffsetX = (far + dx) * g.scaling;
+    g.shadowOffsetY = dy * g.scaling;
+    g.translate(-far, 0);
+    draw();
+    g.restore();
+  }
+  const outline2 = (shape, grow2, className, more = "") => {
+    if (shape.rect) {
+      const [x, y, w, h, r] = shape.rect;
+      return `<rect class="${className}" x="${x - grow2}" y="${y - grow2}" width="${w + 2 * grow2}" height="${h + 2 * grow2}" rx="${r + grow2}" ${more}/>`;
+    }
+    const points = shape.loops[0].points, xs = points.map((p) => p[0]), ys = points.map((p) => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, k = 1 + grow2 / (Math.max(...xs) - cx);
+    return `<path class="${className}" stroke-linejoin="round" d="M${points.map((p) => (cx + (p[0] - cx) * k).toFixed(1) + "," + (cy + (p[1] - cy) * k).toFixed(1)).join("L")}Z" ${more}/>`;
+  };
+  const nest2 = (shape, options = {}) => Object.assign(weave(shape, options), {
+    clean: { shape, rim: options.rim || 6, ...options.floor === false ? { kind: "rail", haze: true } : {}, ...options.clean }
+  });
+  const weave = planned(
+    "weave",
+    (shape, { rim = 6, floor = true, seed = 1 }) => function* (g, wood) {
+      const roll = dice(seed * 7919), fill = (out) => {
+        g.beginPath();
+        for (const l of shape.loops) {
+          walk(l, l.inner ? -out : out).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+          g.closePath();
+        }
+      };
+      const band = (out, width) => {
+        g.lineWidth = width;
+        for (const l of shape.loops) {
+          trace(g, walk(l, l.inner ? -out : out), true);
+          g.stroke();
+        }
+      };
+      g.lineCap = g.lineJoin = "round";
+      g.strokeStyle = g.fillStyle = "#000";
+      const drop = floor ? () => {
+        fill(rim - 1);
+        g.fill("evenodd");
+      } : () => band(rim / 2, rim - 1);
+      if (wood.haze && !floor) shadowOf(g, rgba(wood.haze, 0.34), 22, 0, -6, () => band(rim / 2, 14));
+      shadowOf(g, rgba(wood.shade, wood.drop * 0.62), 13, 3, 6, drop);
+      shadowOf(g, rgba(wood.shade, wood.drop), 3, 0.8, 1.6, drop);
+      yield;
+      if (floor) {
+        let top = 1e9, low = -1e9;
+        for (const p of shape.loops[0].points) {
+          top = Math.min(top, p[1]);
+          low = Math.max(low, p[1]);
+        }
+        const lining = g.createLinearGradient(0, top, 0, low);
+        lining.addColorStop(0, rgba(wood.floorEdge));
+        lining.addColorStop(0.55, rgba(wood.floor));
+        lining.addColorStop(1, rgba(wood.floor));
+        g.save();
+        fill(1);
+        g.fillStyle = lining;
+        g.fill("evenodd");
+        g.clip("evenodd");
+        shadowOf(g, rgba(wood.shade, wood.inner), 5, 1.4, 2.4, () => band(2, 4));
+        shadowOf(g, rgba(wood.shade, wood.inner * 0.7), 1.5, 0.3, 0.7, () => band(2, 4));
+        g.restore();
+        yield;
+      }
+      g.strokeStyle = rgba(wood.gap);
+      band(rim / 2, rim - 1.6);
+      for (const loop of shape.loops) {
+        const flip = loop.inner ? -1 : 1, count = Math.round(loop.length * rim / 18);
+        for (let n = 0; n < count; n++) {
+          if (n % 10 === 9) yield;
+          const depth = n / count, w = roll(0.7, 1.3), length = Math.min(roll(20, 58), loop.length * 0.22), start = roll(0, loop.length), color = wood.twigs[Math.floor(roll(0, wood.twigs.length))];
+          const side = roll() < 0.5, from = side ? roll(0.02, 0.3) : roll(0.7, 0.98), to = side ? roll(0.62, 0.98) : roll(0.02, 0.38), bow = roll(-0.16, 0.16), parts = Math.max(3, Math.round(length / 5)), line = [];
+          for (let i = 0; i <= parts; i++) {
+            const t = i / parts, across = clamp2(mix2(from, to, t * t * (3 - 2 * t)) + bow * Math.sin(t * Math.PI), 0.03, 0.97), p = loop.at(start + t * length, flip * (0.5 + across * (rim - 1)));
+            p.push(across * 2 - 1);
+            line.push(p);
+          }
+          g.save();
+          g.translate(0.35, 0.75);
+          trace(g, line);
+          g.strokeStyle = rgba(wood.gap, 0.42);
+          g.lineWidth = w + 0.5;
+          g.stroke();
+          g.restore();
+          for (let i = 0; i < parts; i++) {
+            const a = line[i], b = line[i + 1], q = (a[4] + b[4]) / 2, up = Math.sqrt(1 - q * q * 0.9), light = Math.max(0, (a[2] * q * -0.46 + a[3] * q * -0.62) * flip + up * 0.64), k = (0.5 + 0.66 * light) * mix2(0.8, 1.08, depth);
+            g.beginPath();
+            g.moveTo(a[0], a[1]);
+            g.lineTo(b[0], b[1]);
+            g.lineWidth = w * (i === 0 || i === parts - 1 ? 0.8 : 1);
+            g.strokeStyle = rgba(tone(color, k));
+            g.stroke();
+            if (depth > 0.45 && light > 0.62) {
+              g.beginPath();
+              g.moveTo(a[0] - 0.2, a[1] - 0.28);
+              g.lineTo(b[0] - 0.2, b[1] - 0.28);
+              g.lineWidth = w * 0.36;
+              g.strokeStyle = wood.frost ? rgba(wood.frost, roll() < 0.55 ? roll(0.12, 0.6) : 0) : rgba([255, 250, 234], 0.34);
+              g.stroke();
+            }
+          }
+        }
+        if (!loop.inner)
+          for (let n = 0, ends = Math.round(loop.length / 52); n < ends; n++) {
+            const s = (n + roll(0.1, 0.9)) / ends * loop.length, way = roll() < 0.5 ? -1 : 1, a = loop.at(s, rim * 0.6), b = loop.at(s + way * roll(8, 13), rim + roll(0.4, 1.8)), c = wood.twigs[Math.floor(roll(0, wood.twigs.length))];
+            g.beginPath();
+            g.moveTo(a[0], a[1]);
+            g.lineTo(b[0], b[1]);
+            g.lineWidth = roll(0.7, 1.05);
+            g.strokeStyle = rgba(tone(c, 0.86));
+            g.stroke();
+          }
+        if (wood.snow && !loop.inner)
+          for (let s = 0; s < loop.length; s += roll(9, 20)) {
+            const n = loop.at(s, 0)[3];
+            if (n > 0.1 ? roll() < 0.8 : roll() < 0.12) continue;
+            const run = roll(8, 24), line = [];
+            for (let i = 0; i <= 5; i++) line.push(loop.at(s + run * i / 5, rim * (0.62 + 0.06 * Math.sin(i * 2))));
+            trace(g, line);
+            g.lineWidth = roll(1.6, 3.1);
+            g.strokeStyle = rgba([206, 220, 238], 0.9);
+            g.stroke();
+            g.save();
+            g.translate(-0.3, -0.55);
+            trace(g, line);
+            g.lineWidth *= 0.72;
+            g.strokeStyle = rgba(wood.frost);
+            g.stroke();
+            g.restore();
+          }
+        yield;
+      }
+    }
+  );
+  const branch2 = (options) => {
+    const {
+      from: [x, y],
+      to: [u, v]
+    } = options, h = (y + v) / 2;
+    return Object.assign(limb(options), { clean: options.clean || !options.bare && groove2(x, h, u) });
+  };
+  const groove2 = (from, y, to) => ({ shape: roundRect2(from, y - 4.5, to - from, 9, 4.5), rim: 3.2, cove: 4.2, deep: 0.65, haze: true });
+  const limb = planned(
+    "limb",
+    ({ from, to, thick = [3.6, 2], bend = 2, twigs = 3, seed = 1, haze = true, buds = true, ties }) => function* (g, wood) {
+      const roll = dice(seed * 104729), dx = to[0] - from[0], dy = to[1] - from[1], length = Math.hypot(dx, dy), ux = dx / length, uy = dy / length, phase = roll(0, TAU2), limbs = [], knobs = [];
+      const spine = (t) => {
+        const wave = bend * (Math.sin(t * length / 74 + phase) * 0.6 + Math.sin(t * length / 31 + phase * 2) * 0.28) * Math.min(1, t * 8, (1 - t) * 8 + 0.4);
+        return [from[0] + dx * t - uy * wave, from[1] + dy * t + ux * wave];
+      };
+      const main = [];
+      for (let i = 0, n = Math.max(8, Math.round(length / 4)); i <= n; i++) {
+        const t = i / n;
+        main.push([...spine(t), mix2(thick[0], thick[1], t) * (1 + 0.07 * Math.sin(t * length / 9 + phase))]);
+      }
+      limbs.push(main);
+      for (let i = 0; i < twigs; i++) {
+        const t = clamp2((i + 0.5 + roll(-0.28, 0.28)) / twigs, 0.04, 0.96), p = spine(t), side = i % 2 ? 1 : -1, r = mix2(thick[0], thick[1], t), a = side * roll(0.45, 0.85), reach2 = roll(9, 17) + r * 1.5, twig = [];
+        for (let k = 0; k <= 5; k++) {
+          const s = k / 5, turn = a * (1 - 0.35 * s), x = ux * Math.cos(turn) - uy * Math.sin(turn), y = uy * Math.cos(turn) + ux * Math.sin(turn);
+          twig.push([p[0] + x * reach2 * s, p[1] + y * reach2 * s, mix2(r * 0.5, 0.65, s)]);
+        }
+        limbs.unshift(twig);
+        const e = twig[5], d = twig[4];
+        if (buds) knobs.push([e[0], e[1], Math.atan2(e[1] - d[1], e[0] - d[0]), roll(1.5, 2), roll() < 0.6]);
+        if (buds && roll() < 0.6) {
+          const m = twig[3];
+          knobs.push([m[0], m[1], Math.atan2(uy, ux) + a * 1.9, 1.25, false]);
+        }
+      }
+      const end = main[main.length - 1], back = main[main.length - 3];
+      if (buds) knobs.push([end[0], end[1], Math.atan2(end[1] - back[1], end[0] - back[0]), thick[1] * 0.95 + 0.4, true]);
+      const outline3 = (limb2, shrink, shift) => {
+        const left = [], right = [];
+        limb2.forEach((p, i) => {
+          const a = limb2[Math.max(i - 1, 0)], b = limb2[Math.min(i + 1, limb2.length - 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, r = p[2] * shrink, sx = p[0] - 0.24 * p[2] * shift, sy = p[1] - 0.46 * p[2] * shift;
+          left.push([sx + ty / l * r, sy - tx / l * r]);
+          right.push([sx - ty / l * r, sy + tx / l * r]);
+        });
+        trace(g, [...left, ...right.reverse()], true);
+      };
+      const all = () => {
+        for (const l of limbs) {
+          outline3(l, 1, 0);
+          g.fill();
+        }
+      };
+      g.lineCap = g.lineJoin = "round";
+      g.fillStyle = g.strokeStyle = "#000";
+      if (wood.haze && haze) {
+        shadowOf(g, rgba(wood.haze, 0.34), 26, 0, -8, () => {
+          g.lineWidth = 13;
+          trace(g, main);
+          g.stroke();
+        });
+        yield;
+      }
+      shadowOf(g, rgba(wood.shade, wood.drop * 0.55), 10, 3, 7, all);
+      shadowOf(g, rgba(wood.shade, wood.drop * 0.9), 2.5, 0.8, 2, all);
+      yield;
+      const ramp = (c, k) => k < 0.5 ? c[0].map((v, i) => mix2(v, c[1][i], k * 2)) : c[1].map((v, i) => mix2(v, c[2][i], k * 2 - 1));
+      for (const l of limbs)
+        for (let i = 0; i < 6; i++) {
+          outline3(l, 1 - i / 6 * 0.9, i / 6);
+          g.fillStyle = rgba(ramp(wood.bark, i / 5));
+          g.fill();
+        }
+      yield;
+      g.save();
+      g.beginPath();
+      outline3(main, 1, 0);
+      g.clip();
+      for (let i = 0, n = length / 4; i < n; i++) {
+        const t = roll(0, 0.98), across = roll(-0.8, 0.9), a = spine(t), b = spine(Math.min(1, t + roll(5, 15) / length)), r = mix2(thick[0], thick[1], t);
+        g.beginPath();
+        g.moveTo(a[0] - uy * across * r, a[1] + ux * across * r);
+        g.lineTo(b[0] - uy * across * r, b[1] + ux * across * r);
+        g.lineWidth = roll(0.35, 0.7);
+        g.strokeStyle = roll() < 0.6 ? rgba(wood.mark, roll(0.12, 0.34)) : rgba(wood.bark[2], roll(0.2, 0.5));
+        g.stroke();
+      }
+      for (let s = roll(4, 14); s < length; s += roll(7, 26)) {
+        const p = spine(s / length), r = mix2(thick[0], thick[1], s / length), lo = roll(-0.7, 0.1), hi = lo + roll(0.5, 1.1);
+        g.beginPath();
+        g.moveTo(p[0] - uy * lo * r, p[1] + ux * lo * r);
+        g.quadraticCurveTo(
+          p[0] + ux * 0.9 - uy * (lo + hi) / 2 * r,
+          p[1] + uy * 0.9 + ux * (lo + hi) / 2 * r,
+          p[0] - uy * hi * r,
+          p[1] + ux * hi * r
+        );
+        g.lineWidth = roll(0.5, 1.1);
+        g.strokeStyle = rgba(wood.mark, roll(0.3, 0.62));
+        g.stroke();
+      }
+      g.restore();
+      yield;
+      if (wood.snow)
+        for (let i = 0; i < main.length - 3; i++) {
+          if (roll() < 0.3) continue;
+          const line = main.slice(i, i + 3).map((p) => [p[0], p[1] - p[2] * 0.72]);
+          trace(g, line);
+          g.lineWidth = main[i][2] * roll(0.55, 0.85);
+          g.strokeStyle = rgba([206, 220, 238], 0.95);
+          g.stroke();
+          g.save();
+          g.translate(0, -0.6);
+          trace(g, line);
+          g.lineWidth *= 0.7;
+          g.strokeStyle = rgba(wood.frost);
+          g.stroke();
+          g.restore();
+        }
+      else if (wood.frost)
+        for (const l of limbs)
+          for (let i = 0; i < l.length - 1; i++) {
+            if (roll() < 0.35) continue;
+            const a = l[i], b = l[i + 1];
+            g.beginPath();
+            g.moveTo(a[0] - 0.3 * a[2], a[1] - a[2] * 0.78);
+            g.lineTo(b[0] - 0.3 * b[2], b[1] - b[2] * 0.78);
+            g.lineWidth = roll(0.5, 1.05);
+            g.strokeStyle = rgba(wood.frost, roll(0.18, 0.62));
+            g.stroke();
+          }
+      for (const [x, y, a, r, green] of knobs)
+        for (let i = 0; i < 4; i++) {
+          const k = 1 - i / 4 * 0.8;
+          g.save();
+          g.translate(x - 0.25 * r * i / 4, y - 0.4 * r * i / 4);
+          g.rotate(a);
+          g.beginPath();
+          g.moveTo(-r * 0.7 * k, 0);
+          g.bezierCurveTo(-r * 0.5 * k, -r * 1.25 * k, r * 1.1 * k, -r * 0.95 * k, r * 2.1 * k, 0);
+          g.bezierCurveTo(r * 1.1 * k, r * 0.95 * k, -r * 0.5 * k, r * 1.25 * k, -r * 0.7 * k, 0);
+          g.fillStyle = rgba(ramp(green ? wood.tip : wood.bud, i / 3));
+          g.fill();
+          g.restore();
+        }
+      for (const t of ties || []) {
+        const p = spine(t), r = mix2(thick[0], thick[1], t);
+        for (let i = 0; i < 4; i++) {
+          const x = p[0] + (i - 1.5) * 1.35;
+          g.beginPath();
+          g.moveTo(x + 0.7, p[1] - r - 0.5);
+          g.quadraticCurveTo(x - 0.7, p[1], x - 0.3, p[1] + r + 2.6);
+          g.lineWidth = 1.5;
+          g.strokeStyle = rgba(wood.mark, 0.55);
+          g.stroke();
+          g.lineWidth = 0.95;
+          g.strokeStyle = rgba(tone(wood.twine, 0.88 + 0.08 * i));
+          g.stroke();
+        }
+      }
+    }
+  );
+  const cup2 = (options) => Object.assign(basket(options), { clean: bowl(options) });
+  const basket = planned(
+    "basket",
+    ({ x, y, rx = 21, ry = 11, deep = 15, seed = 1, kinds }) => function* (g, wood) {
+      const roll = dice(seed * 6151), at = (a, k, drop = 0) => [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k + drop], pick = () => wood.twigs[Math.floor(roll(0, wood.twigs.length))];
+      const body = () => {
+        g.beginPath();
+        g.ellipse(x, y, rx, ry, 0, Math.PI, TAU2);
+        g.bezierCurveTo(x + rx * 0.98, y + deep * 0.75, x + rx * 0.62, y + ry + deep * 0.62, x, y + ry + deep * 0.62);
+        g.bezierCurveTo(x - rx * 0.62, y + ry + deep * 0.62, x - rx * 0.98, y + deep * 0.75, x - rx, y);
+      };
+      const strand = (points, w, c, k) => {
+        g.beginPath();
+        points.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+        g.lineWidth = w + 0.6;
+        g.strokeStyle = rgba(wood.gap, 0.5);
+        g.save();
+        g.translate(0.3, 0.7);
+        g.stroke();
+        g.restore();
+        g.lineWidth = w;
+        g.strokeStyle = rgba(tone(c, k));
+        g.stroke();
+      };
+      g.lineCap = g.lineJoin = "round";
+      g.fillStyle = g.strokeStyle = "#000";
+      if (wood.haze)
+        shadowOf(g, rgba(wood.haze, 0.34), 20, 0, 0, () => {
+          body();
+          g.fill();
+        });
+      shadowOf(g, rgba(wood.shade, wood.drop * 0.8), 9, 4, 6, () => {
+        body();
+        g.fill();
+      });
+      shadowOf(g, rgba(wood.shade, wood.drop), 3, 1, 2, () => {
+        body();
+        g.fill();
+      });
+      yield;
+      body();
+      g.fillStyle = rgba(wood.gap);
+      g.fill();
+      g.save();
+      g.clip();
+      for (let band = 0; band < 6; band++)
+        for (let n = 0; n < 9; n++) {
+          const t = (band + roll(-0.2, 0.3)) / 5.4, from = Math.PI * (n / 9 + roll(-0.05, 0.02)), to = from + roll(0.5, 0.85), line = [];
+          const k = mix2(1, 0.6, t * t);
+          for (let i = 0; i <= 6; i++) {
+            const a = mix2(from, to, i / 6);
+            line.push([
+              x + Math.cos(a) * rx * k * 1.02,
+              y + Math.sin(a) * ry * mix2(1.05, 0.95, t) + t * deep * 0.62 + (n + band) % 2 * 0.5
+            ]);
+          }
+          strand(line, roll(0.9, 1.5), pick(), (0.62 + 0.42 * Math.max(0, -Math.cos((from + to) / 2) * 0.5 + 0.45)) * mix2(1.05, 0.68, t));
+        }
+      g.restore();
+      yield;
+      g.save();
+      g.beginPath();
+      g.ellipse(x, y, rx - 2, ry - 1.6, 0, 0, TAU2);
+      g.fillStyle = rgba(wood.gap.map((v, i) => mix2(v, wood.floor[i], 0.22)));
+      g.fill();
+      g.clip();
+      shadowOf(g, rgba(wood.shade, 0.6), 5, 2, 3, () => {
+        g.lineWidth = 5;
+        g.beginPath();
+        g.ellipse(x, y, rx, ry, 0, 0, TAU2);
+        g.stroke();
+      });
+      const grains = [];
+      for (let n = 0; n < 84; n++) {
+        const a = roll(0, TAU2), r = Math.sqrt(roll()) * 0.88;
+        grains.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r + 1.4 - (1 - r) * 5.5, n]);
+      }
+      grains.sort((a, b) => a[1] - b[1]);
+      for (const [sx, sy, n] of grains)
+        paintSeed(g, sx, sy, SEED_SIZE2[kinds[n % kinds.length]] * 0.98, roll(0, TAU2), kinds[n % kinds.length], wood);
+      g.restore();
+      yield;
+      for (let n = 0; n < 34; n++) {
+        const from = roll(0, TAU2), to = from + roll(0.5, 1.1), k = roll(0.95, 1.06), line = [];
+        for (let i = 0; i <= 7; i++) line.push(at(mix2(from, to, i / 7), k + 0.03 * Math.sin(i)));
+        const m = (from + to) / 2;
+        strand(line, roll(0.8, 1.4), pick(), 0.74 + 0.36 * clamp2(-Math.cos(m) * 0.45 - Math.sin(m) * 0.55 + 0.4, 0, 1));
+        if (wood.frost && roll() < (wood.snow ? 0.75 : 0.45)) {
+          g.beginPath();
+          line.forEach((p, i) => i ? g.lineTo(p[0] - 0.2, p[1] - 0.7) : g.moveTo(p[0] - 0.2, p[1] - 0.7));
+          g.lineWidth = wood.snow ? 1.1 : 0.6;
+          g.strokeStyle = rgba(wood.frost, wood.snow ? 0.85 : 0.4);
+          g.stroke();
+        }
+      }
+    }
+  );
+  const SEED_PAINT = {
+    millet: [236, 186, 88],
+    sunflower: [48, 44, 47],
+    corn: [248, 190, 54],
+    peanut: [214, 168, 110],
+    nyjer: [66, 55, 46],
+    safflower: [247, 240, 222]
+  };
+  function paintSeed(g, x, y, size, angle, kind, wood) {
+    const c = SEED_PAINT[kind], dim = wood.haze ? 0.74 : 1, [a, b] = {
+      millet: [0.62, 0.52],
+      sunflower: [1, 0.5],
+      corn: [0.86, 0.66],
+      peanut: [1.15, 0.5],
+      nyjer: [0.95, 0.3],
+      safflower: [0.86, 0.46]
+    }[kind];
+    g.fillStyle = rgba(wood.shade, 0.45);
+    g.beginPath();
+    g.ellipse(x + 0.5, y + 0.8, size * a, size * b, angle, 0, TAU2);
+    g.fill();
+    g.fillStyle = rgba(tone(c, 0.8 * dim));
+    g.beginPath();
+    g.ellipse(x, y, size * a, size * b, angle, 0, TAU2);
+    g.fill();
+    g.fillStyle = rgba(tone(c, 1.18 * dim));
+    g.beginPath();
+    g.ellipse(x - size * 0.14, y - size * 0.18, size * a * 0.58, size * b * 0.5, angle, 0, TAU2);
+    g.fill();
+    if (kind === "sunflower") {
+      g.strokeStyle = rgba([232, 226, 212], 0.8 * dim);
+      g.lineWidth = size * 0.16;
+      g.beginPath();
+      g.moveTo(x - Math.cos(angle) * size * 0.7, y - Math.sin(angle) * size * 0.7);
+      g.lineTo(x + Math.cos(angle) * size * 0.7, y + Math.sin(angle) * size * 0.7);
+      g.stroke();
+    }
+  }
+  const SECTIONS = {
+    dish(d, rim, cove) {
+      const c = rim * 0.55, t = Math.max(0, (d - c) / (rim - c)), u = c - d;
+      return {
+        slope: d > c ? -(0.25 * t + 2.1 * Math.pow(t, 2.4)) : 1.75 * ease2(0, rim * 0.45, u) * Math.pow(1 - ease2(rim * 0.35, c + cove, u), 1.25),
+        pool: Math.exp(-(((d + cove * 0.36) / (cove * 0.52)) ** 2)),
+        clay: 0.8 * Math.exp(-(((d - c + rim * 0.1) / (rim * 0.115)) ** 2)),
+        fill: 1 - ease2(c - rim * 0.42, c - rim * 0.16, d),
+        shade: 1 - 0.3 * Math.exp(-(((d + cove * 0.2) / (cove * 0.8)) ** 2))
+      };
+    },
+    button(d, rim) {
+      const s = SECTIONS.dish(d, rim, 2), t = clamp2((-1.4 - d) / 7.5, 0, 1);
+      if (d < -1.4) s.slope = -1.7 * Math.pow(1 - t, 1.9) * ease2(0, 0.1, t);
+      s.pool = 0.9 * Math.exp(-(((d + 1.2) / 1.1) ** 2));
+      s.shade = 1 - 0.42 * Math.exp(-(((d + 1.1) / 1.2) ** 2));
+      return s;
+    },
+    tile(d) {
+      const t = clamp2(1 + d / 3.6, 0, 1);
+      return {
+        slope: -(0.15 * t + 2.3 * Math.pow(t, 2.2)) + 0.2 * Math.exp(-(((d + 7) / 2.4) ** 2)),
+        pool: 0.35 * Math.exp(-(((d + 8) / 3) ** 2)),
+        clay: 0.5 * Math.exp(-(((d + 3.1) / 0.8) ** 2)),
+        fill: 1,
+        shade: 1
+      };
+    },
+    rail(d, rim) {
+      const t = (d - rim / 2) / (rim / 2);
+      return {
+        slope: -t / Math.sqrt(1.1 - Math.min(t * t, 1)),
+        pool: 0,
+        clay: 0.75 * Math.exp(-(((t + 0.05) / 0.26) ** 2)),
+        fill: 0,
+        shade: 1
+      };
+    }
+  };
+  const sections = {};
+  const section = (kind, rim, cove) => sections[[kind, rim, cove]] ??= (() => {
+    const low = -(cove + 9), n = Math.ceil((rim + 2 - low) * 8), out = { low, n };
+    for (const k of ["slope", "pool", "clay", "fill", "shade"]) out[k] = new Float32Array(n + 1);
+    for (let i = 0; i <= n; i++) {
+      const s = SECTIONS[kind](Math.min(low + i / 8, rim), rim, cove);
+      for (const k in s) out[k][i] = s[k];
+    }
+    return out;
+  })();
+  const hexOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), blend = (a, b, t) => a.map((v, i) => mix2(v, b[i], t));
+  function glazeOf(theme, tint, off) {
+    const c = CLEAN2[theme], at = (name) => hexOf(c[name]), page = hexOf(THEMES2[theme].css.page), tile = tint.startsWith("tile");
+    let glaze = at(tile ? "tile" : "glaze"), fill = at(
+      { level: c.level ? "level" : "on", base: "fill", tile: "tile", face: "face" }[tint] || (/danger/.test(tint) ? "danger-on" : "on")
+    ), pool = tint === "level" ? tone(fill, 0.8) : at(
+      tint === "face" || tile && tint === "tile" ? "fill" : /danger/.test(tint) ? "danger-pool" : /on$/i.test(tint) ? "on-pool" : "pool"
+    ), clay = at("clay");
+    if (off) {
+      glaze = blend(glaze, page, 0.45);
+      fill = blend(fill, page, 0.42);
+      pool = blend(fill, pool, 0.22);
+      clay = blend(clay, page, 0.62);
+    }
+    return {
+      glaze,
+      fill,
+      pool,
+      clay,
+      gloss: off ? 0 : c.gloss ?? 1,
+      glow: c.glow || [1, 1, 1],
+      speck: c.speck,
+      moon: !!c.moon,
+      airy: tint === "base" || tint === "face" ? c.airy || 1 : 1
+    };
+  }
+  const LIGHT = [-0.5, -0.56, 0.661], HALF = [-0.2745, -0.3074, 0.9111], LINEAR = Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 2.2)), SCREEN = Uint8ClampedArray.from({ length: 4097 }, (_, i) => Math.pow(i / 4096, 1 / 2.2) * 255);
+  const TIGHT = Float32Array.from({ length: 1025 }, (_, i) => Math.pow(i / 1024, 70)), WIDE = Float32Array.from({ length: 1025 }, (_, i) => Math.pow(i / 1024, 11));
+  const boundsOf = (shape) => {
+    if (shape.rect) {
+      const [x, y, w, h] = shape.rect;
+      return [x, y, x + w, y + h];
+    }
+    const p = shape.loops[0].points, xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  const grow = (g, shape, out) => {
+    g.beginPath();
+    for (const l of shape.loops) {
+      walk(l, l.inner ? -out : out).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+      g.closePath();
+    }
+  };
+  function* glazed(g, piece, theme, off) {
+    off ||= piece.off;
+    const b = boundsOf(piece.shape), {
+      shape,
+      kind = "dish",
+      rim = 6,
+      cove = clamp2(Math.min(b[2] - b[0], b[3] - b[1]) * 0.17, 5, 9),
+      tint = "base",
+      only = false,
+      deep = 1
+    } = piece, wood = THEMES2[theme].wood, c = glazeOf(theme, tint, off), raised = kind === "tile", edge = raised ? 0 : rim, drop = (piece.drop ?? 1) * (off ? 0.5 : 1);
+    g.fillStyle = g.strokeStyle = "#000";
+    if (!only && drop) {
+      const solid = kind === "rail" ? () => {
+        g.lineWidth = rim - 1;
+        trace(g, walk(shape.loops[0], rim / 2), true);
+        g.stroke();
+      } : () => {
+        grow(g, shape, edge - 0.6);
+        g.fill();
+      };
+      if (wood.haze && piece.haze)
+        shadowOf(g, rgba(wood.haze, 0.34), 24, 0, -7, () => {
+          g.lineWidth = 14;
+          trace(g, walk(shape.loops[0], 2), true);
+          g.stroke();
+        });
+      if (raised) {
+        shadowOf(g, rgba(wood.shade, wood.drop * 1.1 * drop), 6, 2.6, 3.4, solid);
+        shadowOf(g, rgba(wood.shade, wood.drop * 0.9 * drop), 1.6, 0.6, 0.9, solid);
+      } else {
+        shadowOf(g, rgba(wood.shade, wood.drop * 0.75 * drop), 16, 5, 8, solid);
+        shadowOf(g, rgba(wood.shade, wood.drop * 0.95 * drop), 4, 1.5, 2.2, solid);
+      }
+      yield;
+    }
+    const s = g.scaling, X = Math.floor(b[0] - edge - 1), Y = Math.floor(b[1] - edge - 1), W = Math.ceil((b[2] + edge + 1 - X) * s), H = Math.ceil((b[3] + edge + 1 - Y) * s), stride = W + 2, field = new Float32Array(stride * (H + 2));
+    if (shape.rect) {
+      const [x0, y0, w, h, r] = shape.rect, cx = x0 + w / 2, cy = y0 + h / 2, hx = w / 2 - r, hy = h / 2 - r;
+      for (let j = 0, o = 0; j < H + 2; j++) {
+        const dy = Math.abs((j - 0.5) / s + Y - cy) - hy;
+        for (let i = 0; i < stride; i++, o++) {
+          const dx = Math.abs((i - 0.5) / s + X - cx) - hx;
+          field[o] = (dx > 0 && dy > 0 ? Math.sqrt(dx * dx + dy * dy) : Math.max(dx, dy)) - r;
+        }
+      }
+    } else {
+      for (let j = 0, o = 0; j < H + 2; j++) {
+        for (let i = 0; i < stride; i++, o++) field[o] = shape((i - 0.5) / s + X, (j - 0.5) / s + Y);
+        if (j % 6 === 5) yield;
+      }
+      for (let n2 = 0; n2 < 5; n2++) {
+        const old = field.slice();
+        for (let j = 1; j <= H; j++)
+          for (let i = 1, o = j * stride + 1; i <= W; i++, o++)
+            if (old[o] < 1) {
+              const v = (old[o - 1] + old[o + 1] + old[o - stride] + old[o + stride]) / 4;
+              field[o] = mix2(old[o], v, ease2(1, -2, old[o]));
+            }
+        yield;
+      }
+    }
+    yield;
+    const { low, n, slope, pool, clay, fill, shade } = section(kind, rim, cove), crest = rim * 0.55, sheet = newCanvas(W, H);
+    const paint = sheet.getContext("2d", inMemory), image = paint.createImageData(W, H), out = image.data, [G, F, P, C] = [c.glaze, c.fill, c.pool, c.clay].map((q) => q.map((v) => LINEAR[Math.round(v)]));
+    const sky = off ? 0.62 : 0.5, sun = 1 - sky, flat = sky + sun * LIGHT[2], tight = c.gloss * 0.34, wide = c.gloss * 0.13, flatWide = WIDE[Math.round(HALF[2] * 1024)] * wide, hollow = kind === "dish" ? deep : kind === "button" ? 0.35 : 0;
+    const near = rim + cove * 0.3, far = cove * 1.7, jump = (k) => Math.round(-0.75 * k * s) * stride + Math.round(-0.66 * k * s), close = jump(near), wideJump = jump(far), size = field.length, bright = Math.max(...P), hue = P.map((v) => 1 - (c.moon ? 0.12 : 0.34) * v / bright), mid = [W / 2, H / 2], plain = Math.min(low, hollow ? -cove * 1.7 - far - 1 : low), floor = P.map((v, i) => mix2(mix2(G[i], F[i], fill[0]), v, pool[0] * fill[0] * 0.85) * (sky * shade[0] + sun * LIGHT[2]) / flat);
+    let steps = 0;
+    for (let j = 0, q = 0; j < H; j++) {
+      for (let i = 0; i < W; i++, q += 4) {
+        const o = (j + 1) * stride + i + 1, d = field[o];
+        let alpha = (edge - d) * s + 0.5;
+        if (alpha <= 0) continue;
+        if (kind === "rail") alpha = Math.min(alpha, d * s + 0.5);
+        if (only) alpha = Math.min(alpha, 1 - ease2(-0.8, 0.5, d - crest + rim * 0.4));
+        if (alpha <= 0) continue;
+        const grain = 1 + ((Math.imul(Math.imul(i + 71, 374761393) ^ Math.imul(j + 29, 668265263), 1274126177) >>> 24) / 255 - 0.5) * (off ? 0.05 : 0.012), sheen = 1 + 0.045 * ((i - mid[0]) / W + 1.2 * (j - mid[1]) / H);
+        if (d < plain) {
+          const t = sheen * grain * 4096;
+          out[q] = SCREEN[Math.min(floor[0] * t, 4096) | 0];
+          out[q + 1] = SCREEN[Math.min(floor[1] * t, 4096) | 0];
+          out[q + 2] = SCREEN[Math.min(floor[2] * t, 4096) | 0];
+          out[q + 3] = 255;
+          continue;
+        }
+        steps++;
+        const k = clamp2(Math.round((d - low) * 8), 0, n), lean = slope[k] * (off ? 0.8 : d < crest ? c.airy : 1);
+        let nx = 0, ny = 0, nz = 1, side = 1;
+        if (lean > 4e-3 || lean < -4e-3) {
+          const gx = field[o + 1] - field[o - 1], gy = field[o + stride] - field[o - stride], l = Math.sqrt(gx * gx + gy * gy) || 1;
+          nx = -gx / l * lean;
+          ny = -gy / l * lean;
+          nz = 1 / Math.sqrt(1 + nx * nx + ny * ny);
+          nx *= nz;
+          ny *= nz;
+          if (c.moon && k * 0.125 + low > crest - 3) side = 0.42 + 0.58 * ease2(-0.5, 0.75, -(gx * 0.66 + gy * 0.75) / l);
+        }
+        let dark = 0;
+        if (hollow && d < crest) {
+          const a = o + close, e = o + wideJump, fa = a < 0 ? 9 : field[a], fe = e < 0 ? 9 : field[e];
+          dark = hollow * c.airy * ease2(crest, crest - 1.6, d) * ((c.moon ? 0.36 : 0.45) * ease2(-cove * 0.6, crest + 0.5, fa) + 0.16 * ease2(-cove * 1.7, crest, fe));
+        }
+        const sunny = Math.max(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2], 0) * (1 - dark), half = clamp2(nx * HALF[0] + ny * HALF[1] + nz * HALF[2], 0, 1) * 1024 | 0;
+        const light = (sky * shade[k] * (0.72 + 0.28 * nz) * (1 - dark * 0.35) + sun * sunny) / flat * sheen, shine = (TIGHT[half] * tight + WIDE[half] * wide - flatWide) * (1 - dark);
+        const f = fill[k], p = pool[k] * f * 0.85, m = only ? 0 : clay[k] * 0.9 * side;
+        for (let v = 0; v < 3; v++) {
+          let a = G[v] + (F[v] - G[v]) * f;
+          a += (P[v] - a) * p;
+          a += (C[v] - a) * m;
+          out[q + v] = SCREEN[clamp2((a * (light < 1 ? 1 - (1 - light) * hue[v] : light) * grain + shine * c.glow[v]) * 4096, 0, 4096) | 0];
+        }
+        out[q + 3] = 255 * Math.min(alpha, 1);
+      }
+      if (steps > 3e3) {
+        steps = 0;
+        yield;
+      }
+    }
+    paint.putImageData(image, 0, 0);
+    g.drawImage(sheet, X, Y, W / s, H / s);
+    if (c.speck && !only) {
+      const roll = dice(Math.round(W * 31 + H * 17 + b[0]));
+      g.save();
+      for (let k = Math.round(W * H / s / s / 75); k > 0; k--) {
+        const x = Math.round(roll(1, W - 1)), y = Math.round(roll(1, H - 1)), d = field[(y + 1) * stride + x + 1];
+        if (d > edge - 1 || kind === "rail" && d < 1) continue;
+        const r = roll(0.22, 0.62);
+        g.fillStyle = rgba(c.speck, roll(0.12, 0.42) * (off ? 0.6 : 1));
+        g.beginPath();
+        g.ellipse(X + x / s, Y + y / s, r, r * roll(0.6, 1), roll(0, 3), 0, TAU2);
+        g.fill();
+      }
+      g.restore();
+    }
+    yield;
+  }
+  const bowl = planned("bowl", ({ x, y, rx = 21, ry = 11, deep = 15, seed = 1 }) => ({
+    box: [x - rx - 3, y - ry - 6, x + rx + 3, y + ry + deep],
+    paint: function* (g, theme, off) {
+      const c = glazeOf(theme, "tile", off), wood = THEMES2[theme].wood, kinds = THEMES2[theme].seed, roll = dice(seed * 6151), low = y + ry + deep * 0.52, night = THEMES2[theme].light.night;
+      const body = () => {
+        g.beginPath();
+        g.ellipse(x, y, rx, ry, 0, Math.PI, TAU2);
+        g.bezierCurveTo(x + rx * 0.96, y + deep * 0.85, x + rx * 0.58, low, x + rx * 0.34, low);
+        g.lineTo(x - rx * 0.34, low);
+        g.bezierCurveTo(x - rx * 0.58, low, x - rx * 0.96, y + deep * 0.85, x - rx, y);
+        g.closePath();
+      }, solid = () => {
+        body();
+        g.fill();
+      };
+      const tone2 = (a, k) => rgba(k > 1 ? blend(a, [255, 255, 255], k - 1) : tone(a, k));
+      g.fillStyle = g.strokeStyle = "#000";
+      shadowOf(g, rgba(wood.shade, wood.drop), 10, 5, 6, solid);
+      shadowOf(g, rgba(wood.shade, wood.drop * 1.1), 3, 1.4, 2, solid);
+      const side = g.createLinearGradient(x - rx, 0, x + rx, 0), wall = c.glaze;
+      for (const [t, k] of [
+        [0, 0.9],
+        [0.16, 1.02],
+        [0.3, 1.1],
+        [0.52, 0.96],
+        [0.82, 0.76],
+        [1, 0.7]
+      ])
+        side.addColorStop(t, tone2(wall, night ? 0.4 + k * 0.6 : k));
+      g.fillStyle = side;
+      body();
+      g.fill();
+      g.save();
+      body();
+      g.clip();
+      const down = g.createLinearGradient(0, y + 2, 0, low);
+      down.addColorStop(0, rgba(c.pool, 0));
+      down.addColorStop(0.7, rgba(c.pool, 0.35));
+      down.addColorStop(0.9, rgba(c.pool, 0.85));
+      down.addColorStop(0.92, rgba(c.clay, 0.9));
+      down.addColorStop(1, rgba(tone(c.clay, 0.7), 0.9));
+      g.fillStyle = down;
+      g.fillRect(x - rx, y, rx * 2, low - y);
+      if (!off) {
+        g.globalAlpha = night ? 0.5 : 0.75;
+        g.lineCap = "round";
+        g.lineWidth = 2.2;
+        g.strokeStyle = rgba(
+          c.glow.map((v) => v * 255),
+          0.75
+        );
+        g.filter = `blur(${0.8 * g.scaling}px)`;
+        g.beginPath();
+        g.moveTo(x - rx * 0.66, y + ry * 0.95);
+        g.quadraticCurveTo(x - rx * 0.6, y + ry * 1.2, x - rx * 0.44, y + ry * 1.45);
+        g.stroke();
+        g.filter = "none";
+      }
+      g.restore();
+      yield;
+      const inner = glazeOf(theme, "base", off), hole = g.createLinearGradient(x - rx, y - ry, x + rx, y + ry);
+      hole.addColorStop(0, tone2(inner.pool, 0.7));
+      hole.addColorStop(0.6, tone2(inner.pool, 0.95));
+      hole.addColorStop(1, tone2(inner.fill, 1.05));
+      g.save();
+      g.beginPath();
+      g.ellipse(x, y, rx - 1, ry - 0.8, 0, 0, TAU2);
+      g.fillStyle = hole;
+      g.fill();
+      g.clip();
+      const grains = [];
+      for (let n = 0; n < 84; n++) {
+        const a = roll(0, TAU2), r = Math.sqrt(roll()) * 0.84;
+        grains.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r + 2 - (1 - r) * 5.5, n]);
+      }
+      grains.sort((a, b) => a[1] - b[1]);
+      for (const [sx, sy, n] of grains)
+        paintSeed(g, sx, sy, SEED_SIZE2[kinds[n % kinds.length]] * 0.98, roll(0, TAU2), kinds[n % kinds.length], wood);
+      g.lineWidth = 5;
+      shadowOf(g, rgba(wood.shade, 0.45), 4, 2, 2.5, () => {
+        g.beginPath();
+        g.ellipse(x, y, rx + 1, ry + 1, 0, 0, TAU2);
+        g.stroke();
+      });
+      g.restore();
+      yield;
+      g.lineWidth = 2.6;
+      const lip = g.createLinearGradient(x - rx, y - ry, x + rx * 0.7, y + ry);
+      lip.addColorStop(0, tone2(wall, 1.12));
+      lip.addColorStop(1, tone2(wall, 0.8));
+      g.strokeStyle = lip;
+      g.beginPath();
+      g.ellipse(x, y, rx - 0.6, ry - 0.4, 0, 0, TAU2);
+      g.stroke();
+      g.lineWidth = 0.95;
+      g.strokeStyle = rgba(c.clay, 0.95);
+      g.beginPath();
+      g.ellipse(x, y, rx - 0.3, ry - 0.2, 0, 0, TAU2);
+      g.stroke();
+      if (!off) {
+        g.lineWidth = 0.9;
+        g.lineCap = "round";
+        g.strokeStyle = rgba(
+          c.glow.map((v) => v * 255),
+          0.9
+        );
+        g.beginPath();
+        g.ellipse(x, y, rx - 1.5, ry - 1.3, 0, Math.PI * 0.86, Math.PI * 1.34);
+        g.stroke();
+      }
+      yield;
+    }
+  }));
+  function* drawGlaze(pieces, theme, off, scale) {
+    const box = [1e9, 1e9, -1e9, -1e9];
+    if (!pieces.length) return { canvas: newCanvas(1, 1), box: [0, 0, 1, 1] };
+    for (const p of pieces) {
+      const b = p.box || boundsOf(p.shape), pad = (p.kind === "tile" ? 2 : p.rim ?? 6) + (p.only ? 1 : p.haze && THEMES2[theme].wood.haze ? 38 : p.kind === "tile" ? 10 : 24);
+      box[0] = Math.min(box[0], b[0] - pad);
+      box[1] = Math.min(box[1], b[1] - pad);
+      box[2] = Math.max(box[2], b[2] + pad);
+      box[3] = Math.max(box[3], b[3] + pad);
+    }
+    const [x, y] = box.map(Math.floor), w = Math.ceil(box[2]) - x, h = Math.ceil(box[3]) - y, [canvas, g] = sheetOf(x, y, w, h, scale);
+    yield;
+    for (const p of pieces) {
+      g.save();
+      yield* p.paint ? p.paint(g, theme, off) : glazed(g, p, theme, off);
+      g.restore();
+    }
+    return { canvas, box: [x, y, w, h] };
+  }
+  function* drawArt(painters, width, height, theme, scale) {
+    const [canvas, g] = sheetOf(-TRAY_PAD2, -TRAY_PAD2, width + TRAY_PAD2 * 2, height + TRAY_PAD2 * 2, scale);
+    yield;
+    for (const paint of painters) {
+      g.save();
+      yield* paint(g, THEMES2[theme].wood);
+      g.restore();
+    }
+    return { canvas, box: [-TRAY_PAD2, -TRAY_PAD2, width + TRAY_PAD2 * 2, height + TRAY_PAD2 * 2] };
+  }
+  const newCanvas = (w, h) => typeof OffscreenCanvas === "undefined" ? Object.assign(document.createElement("canvas"), { width: w, height: h }) : new OffscreenCanvas(w, h), inMemory = { willReadFrequently: true };
+  function sheetOf(x, y, w, h, scale) {
+    const canvas = newCanvas(Math.round(w * scale), Math.round(h * scale)), g = canvas.getContext("2d", inMemory);
+    g.scaling = scale;
+    g.scale(scale, scale);
+    g.translate(-x, -y);
+    return [canvas, g];
+  }
+  function* paintOrder2({ style, sets, theme, off, width, height, scale }) {
+    const pictures = [];
+    for (const set of sets)
+      pictures.push(style === "nest" ? yield* drawArt(set, width, height, theme, scale) : yield* drawGlaze(set, theme, off, scale));
+    return pictures;
+  }
+  const MAKERS = { roundRect: roundRect2, heart: heart2, weave, limb, basket, bowl };
+  const pack2 = (v) => v?.plan ? { made: v.plan[0], from: pack2(v.plan[1]) } : Array.isArray(v) ? v.map(pack2) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, w]) => [k, pack2(w)])) : v;
+  const unpack2 = (v) => v?.made ? MAKERS[v.made](...unpack2(v.from)) : Array.isArray(v) ? v.map(unpack2) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, w]) => [k, unpack2(w)])) : v;
+  const SONG2 = { rate: 30, bands: 32, low: 55, high: 9e3, sample: 22050 };
+  function* listenTo2({ samples }) {
+    const N = 1024, count = Math.floor(samples.length / SONG2.sample * SONG2.rate), out = new Uint8Array(count * SONG2.bands), re = new Float32Array(N), im = new Float32Array(N), smooth = new Float32Array(N / 2), width = SONG2.sample / N;
+    const taper = Float32Array.from({ length: N }, (_, i) => 0.42 - 0.5 * Math.cos(TAU2 * i / N) + 0.08 * Math.cos(2 * TAU2 * i / N)), cos = Float32Array.from({ length: N / 2 }, (_, i) => Math.cos(TAU2 * i / N)), sin = Float32Array.from({ length: N / 2 }, (_, i) => -Math.sin(TAU2 * i / N));
+    const flip = Uint16Array.from({ length: N }, (_, i) => {
+      let r = 0;
+      for (let b = 1, c = N >> 1; b < N; b <<= 1, c >>= 1) if (i & b) r |= c;
+      return r;
+    }), edge = (i) => SONG2.low * Math.pow(SONG2.high / SONG2.low, i / SONG2.bands) / width;
+    for (let f = 0; f < count; f++) {
+      const from = Math.floor(f * SONG2.sample / SONG2.rate) - N / 2;
+      for (let i = 0; i < N; i++) {
+        const s = samples[from + i] || 0;
+        re[flip[i]] = s * taper[i];
+        im[flip[i]] = 0;
+      }
+      for (let size = 2; size <= N; size *= 2)
+        for (let half = size / 2, step = N / size, a = 0; a < N; a += size)
+          for (let k = 0, t = 0; k < half; k++, t += step) {
+            const p = a + k, q = p + half, x = re[q] * cos[t] - im[q] * sin[t], y = re[q] * sin[t] + im[q] * cos[t];
+            re[q] = re[p] - x;
+            im[q] = im[p] - y;
+            re[p] += x;
+            im[p] += y;
+          }
+      for (let i = 0; i < N / 2; i++) smooth[i] = smooth[i] * 0.36 + Math.sqrt(re[i] * re[i] + im[i] * im[i]) / N * 0.64;
+      for (let b = 0; b < SONG2.bands; b++) {
+        const lo = Math.floor(edge(b)), hi = Math.max(edge(b + 1), lo + 1);
+        let sum = 0, k = 0;
+        for (let j = lo; j < hi; j++, k++) sum += clamp2((20 * Math.log10(smooth[j] + 1e-9) + 82) / 64, 0, 1);
+        out[f * SONG2.bands + b] = 255 * sum / k;
+      }
+      if (f % 8 === 7) yield;
+    }
+    return out;
+  }
+  return { SONG: SONG2, TRAY_PAD: TRAY_PAD2, roundRect: roundRect2, circle: circle2, heart: heart2, outline: outline2, nest: nest2, branch: branch2, groove: groove2, cup: cup2, paintOrder: paintOrder2, listenTo: listenTo2, pack: pack2, unpack: unpack2 };
+};
+var given = { THEMES, CLEAN, SEED_SIZE };
+var { SONG, TRAY_PAD, roundRect, circle, heart, outline, nest, branch, groove, cup, paintOrder, listenTo, pack, unpack } = workshop(given);
+var THREAD = () => `'use strict'; const { paintOrder, listenTo, unpack } = (${workshop})(${JSON.stringify(given)});
+      onmessage = ({ data: { kind, data } }) => { const work = kind === 'song' ? listenTo(data) : paintOrder(unpack(data)); let step; do step = work.next(); while (!step.done);
+        if (kind === 'song') return postMessage(step.value, [step.value.buffer]); const pictures = step.value.map(p => ({ box: p.box, bitmap: p.canvas.transferToImageBitmap() })); postMessage(pictures, pictures.map(p => p.bitmap)); };`;
+
 // src/stage.js
 import * as THREE from "three";
 
@@ -2395,7 +3437,7 @@ var Stage = class {
     this.flock = flock;
     this.margin = 140;
     this.softShadows = true;
-    this.fine = true;
+    this.light = false;
     this.samples = 4;
     this.baths = [];
     this.ready = false;
@@ -2439,6 +3481,8 @@ var Stage = class {
       uFill: color(),
       uLine: color(),
       uPool: color(),
+      uGlaze: color(),
+      uGlow: color(),
       uFlat: { value: 0 }
     };
     this.setLight(flock.theme, 1);
@@ -2504,7 +3548,9 @@ var Stage = class {
       ["uStone", light.stone],
       ["uFill", theme.flat.fill],
       ["uLine", theme.flat.line],
-      ["uPool", theme.flat.water]
+      ["uPool", theme.flat.pool],
+      ["uGlaze", theme.flat.glaze],
+      ["uGlow", theme.flat.glow]
     ]) {
       const v = u[name].value;
       v.set(near(v.x, goal[0]), near(v.y, goal[1]), near(v.z, goal[2]));
@@ -2521,11 +3567,13 @@ var Stage = class {
     this.batches = [];
     for (const level of [0, 1, 2]) {
       await rest();
+      if (this.gone) return;
       this.batches.push(this.birdBatch(level));
     }
     this.shadows = this.shadowBatch();
     this.bits = this.bitBatch();
     await rest();
+    if (this.gone) return;
     await this.compile();
     this.flock.changed = true;
   }
@@ -2597,7 +3645,7 @@ var Stage = class {
     this.ready = true;
   }
   dispose() {
-    this.lost = true;
+    this.lost = this.gone = true;
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.canvas.remove();
@@ -2634,6 +3682,7 @@ var Stage = class {
     u.uView.value.set(0, this.top, this.width, this.height);
     for (const b of this.batches) b.count = 0;
     shadow.count = 0;
+    const crowded = this.flock.inAir > 70;
     this.drawBits();
     this.drawBaths();
     for (const b of this.flock.birds) {
@@ -2642,8 +3691,8 @@ var Stage = class {
       const groundY = b.z * SIN_VIEW - this.top;
       if (b.x < -reach2 || b.x > this.width + reach2 || Math.max(screenY, groundY) < -reach2 || Math.min(screenY, groundY) > this.height + reach2)
         continue;
-      const size = S * this.dpr;
-      let batch = this.batches[size > 74 ? 2 : size > (this.fine ? 30 : 46) ? 1 : 0];
+      const size = S * this.dpr, quick = b.mode === "fly" && (crowded || this.light) ? 1.7 : 1;
+      let batch = this.batches[size > 74 * quick ? 2 : size > 30 * quick ? 1 : 0];
       if (batch.count >= batch.most) batch = this.batches[1];
       const d = batch.data;
       let o = batch.count++ * batch.stride;
@@ -2697,7 +3746,7 @@ var Stage = class {
       sd[q++] = b.x + lift * 0.4 + S * 0.08;
       sd[q++] = groundY + this.top + lift * 0.1 + S * 0.04 - (b.spot?.ground || 0) * COS_VIEW;
       sd[q++] = S;
-      sd[q++] = this.softShadows ? Math.min(soft * 0.075, 0.95) : 0.12;
+      sd[q++] = this.softShadows ? Math.min(soft * 0.075, crowded ? 0.7 : 0.95) : Math.min(soft * 0.05, 0.4);
       sd[q++] = b.yaw;
       sd[q++] = open;
       sd[q++] = b.alpha * mix(0.42, 0.24, clamp(soft / 5, 0, 1)) * (1 - clamp(soft / 26, 0, 0.85)) * mix(1, 1.25, u.uNight.value);
@@ -2751,570 +3800,6 @@ var Stage = class {
     }
   }
 };
-var roundRect = (x0, y0, w, h, r) => {
-  const f = (x, y) => {
-    const dx = Math.abs(x - x0 - w / 2) - w / 2 + r, dy = Math.abs(y - y0 - h / 2) - h / 2 + r;
-    return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r;
-  };
-  const points = [], steps = Math.max(6, Math.round(r / 2.5));
-  for (const [cx, cy, a] of [
-    [x0 + w - r, y0 + r, -0.5],
-    [x0 + w - r, y0 + h - r, 0],
-    [x0 + r, y0 + h - r, 0.5],
-    [x0 + r, y0 + r, 1]
-  ])
-    for (let i = 0; i <= steps; i++) {
-      const t = (a + i / steps * 0.5) * Math.PI;
-      points.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]);
-    }
-  f.loops = [contour(points)];
-  f.rect = [x0, y0, w, h, r];
-  return f;
-};
-var circle = (cx, cy, r) => roundRect(cx - r, cy - r, 2 * r, 2 * r, r);
-function heart(w, h) {
-  const points = [], n = 88;
-  for (let i = 0; i < n; i++) {
-    const t = i / n * TAU, s = Math.sin(t);
-    points.push([
-      w / 2 + 16 * s * s * s / 33 * w,
-      h * 0.42 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 30.5 * h
-    ]);
-  }
-  const f = (x, y) => {
-    let best = 1e9, inside = false;
-    for (let i = 0, j = n - 1; i < n; j = i++) {
-      const [ax, ay] = points[j], [bx, by] = points[i], ex = bx - ax, ey = by - ay, t = clamp(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey), 0, 1), dx = x - ax - ex * t, dy = y - ay - ey * t;
-      best = Math.min(best, dx * dx + dy * dy);
-      if (ay > y !== by > y && x < ex * (y - ay) / ey + ax) inside = !inside;
-    }
-    return Math.sqrt(best) * (inside ? -1 : 1);
-  };
-  f.loops = [contour(points)];
-  return f;
-}
-function contour(corners) {
-  const points = [], step = 1.5;
-  let rest = 0;
-  for (let i = 0; i < corners.length; i++) {
-    const a = corners[i], b = corners[(i + 1) % corners.length], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (length < 1e-6) continue;
-    let s = rest;
-    for (; s < length; s += step) points.push([mix(a[0], b[0], s / length), mix(a[1], b[1], s / length)]);
-    rest = s - length;
-  }
-  const n = points.length;
-  for (let i = 0; i < n; i++) {
-    const a = points[(i + n - 2) % n], b = points[(i + 2) % n], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
-    points[i][2] = ty / l;
-    points[i][3] = -tx / l;
-  }
-  return {
-    points,
-    length: n * step,
-    at(s, out) {
-      const u = (s / step % n + n) % n, i = Math.floor(u), t = u - i, p = points[i], q = points[(i + 1) % n];
-      return [mix(p[0], q[0], t) + mix(p[2], q[2], t) * out, mix(p[1], q[1], t) + mix(p[3], q[3], t) * out, p[2], p[3]];
-    }
-  };
-}
-var TRAY_PAD = 46;
-var FOCUS = [64, 118, 222];
-var rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
-var tone = (c, k) => c.map((v) => clamp(v * k, 0, 255));
-var dice = (seed) => {
-  let s = seed >>> 0 || 1;
-  return (lo = 0, hi = 1) => {
-    s = s + 1831565813 | 0;
-    let t = Math.imul(s ^ s >>> 15, 1 | s);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return lo + ((t ^ t >>> 14) >>> 0) / 4294967296 * (hi - lo);
-  };
-};
-var trace = (g, points, close) => {
-  g.beginPath();
-  points.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
-  if (close) g.closePath();
-};
-var walk = (loop, out) => loop.points.map((p) => [p[0] + p[2] * out, p[1] + p[3] * out]);
-function shadowOf(g, color, blur, dx, dy, draw) {
-  const far = 4e3;
-  g.save();
-  g.shadowColor = color;
-  g.shadowBlur = blur * g.scaling;
-  g.shadowOffsetX = (far + dx) * g.scaling;
-  g.shadowOffsetY = dy * g.scaling;
-  g.translate(-far, 0);
-  draw();
-  g.restore();
-}
-var outline = (shape, grow, className, more = "") => {
-  if (shape.rect) {
-    const [x, y, w, h, r] = shape.rect;
-    return `<rect class="${className}" x="${x - grow}" y="${y - grow}" width="${w + 2 * grow}" height="${h + 2 * grow}" rx="${r + grow}" ${more}/>`;
-  }
-  const points = shape.loops[0].points, xs = points.map((p) => p[0]), ys = points.map((p) => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, k = 1 + grow / (Math.max(...xs) - cx);
-  return `<path class="${className}" stroke-linejoin="round" d="M${points.map((p) => (cx + (p[0] - cx) * k).toFixed(1) + "," + (cy + (p[1] - cy) * k).toFixed(1)).join("L")}Z" ${more}/>`;
-};
-var nest = (shape, options = {}) => Object.assign(weave(shape, options), {
-  clean: outline(shape, (options.rim || 6) / 2, options.floor === false ? "bird-shape is-open" : "bird-shape")
-});
-var weave = (shape, { rim = 6, floor = true, seed = 1 }) => function* (g, wood) {
-  const roll = dice(seed * 7919), fill = (out) => {
-    g.beginPath();
-    for (const l of shape.loops) {
-      walk(l, l.inner ? -out : out).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
-      g.closePath();
-    }
-  };
-  const band = (out, width) => {
-    g.lineWidth = width;
-    for (const l of shape.loops) {
-      trace(g, walk(l, l.inner ? -out : out), true);
-      g.stroke();
-    }
-  };
-  g.lineCap = g.lineJoin = "round";
-  g.strokeStyle = g.fillStyle = "#000";
-  const drop = floor ? () => {
-    fill(rim - 1);
-    g.fill("evenodd");
-  } : () => band(rim / 2, rim - 1);
-  if (wood.haze && !floor) shadowOf(g, rgba(wood.haze, 0.34), 22, 0, -6, () => band(rim / 2, 14));
-  shadowOf(g, rgba(wood.shade, wood.drop * 0.62), 13, 3, 6, drop);
-  shadowOf(g, rgba(wood.shade, wood.drop), 3, 0.8, 1.6, drop);
-  yield;
-  if (floor) {
-    let top = 1e9, low = -1e9;
-    for (const p of shape.loops[0].points) {
-      top = Math.min(top, p[1]);
-      low = Math.max(low, p[1]);
-    }
-    const lining = g.createLinearGradient(0, top, 0, low);
-    lining.addColorStop(0, rgba(wood.floorEdge));
-    lining.addColorStop(0.55, rgba(wood.floor));
-    lining.addColorStop(1, rgba(wood.floor));
-    g.save();
-    fill(1);
-    g.fillStyle = lining;
-    g.fill("evenodd");
-    g.clip("evenodd");
-    shadowOf(g, rgba(wood.shade, wood.inner), 5, 1.4, 2.4, () => band(2, 4));
-    shadowOf(g, rgba(wood.shade, wood.inner * 0.7), 1.5, 0.3, 0.7, () => band(2, 4));
-    g.restore();
-    yield;
-  }
-  g.strokeStyle = rgba(wood.gap);
-  band(rim / 2, rim - 1.6);
-  for (const loop of shape.loops) {
-    const flip = loop.inner ? -1 : 1, count = Math.round(loop.length * rim / 18);
-    for (let n = 0; n < count; n++) {
-      if (n % 10 === 9) yield;
-      const depth = n / count, w = roll(0.7, 1.3), length = Math.min(roll(20, 58), loop.length * 0.22), start = roll(0, loop.length), color = wood.twigs[Math.floor(roll(0, wood.twigs.length))];
-      const side = roll() < 0.5, from = side ? roll(0.02, 0.3) : roll(0.7, 0.98), to = side ? roll(0.62, 0.98) : roll(0.02, 0.38), bow = roll(-0.16, 0.16), parts = Math.max(3, Math.round(length / 5)), line = [];
-      for (let i = 0; i <= parts; i++) {
-        const t = i / parts, across = clamp(mix(from, to, t * t * (3 - 2 * t)) + bow * Math.sin(t * Math.PI), 0.03, 0.97), p = loop.at(start + t * length, flip * (0.5 + across * (rim - 1)));
-        p.push(across * 2 - 1);
-        line.push(p);
-      }
-      g.save();
-      g.translate(0.35, 0.75);
-      trace(g, line);
-      g.strokeStyle = rgba(wood.gap, 0.42);
-      g.lineWidth = w + 0.5;
-      g.stroke();
-      g.restore();
-      for (let i = 0; i < parts; i++) {
-        const a = line[i], b = line[i + 1], q = (a[4] + b[4]) / 2, up = Math.sqrt(1 - q * q * 0.9), light = Math.max(0, (a[2] * q * -0.46 + a[3] * q * -0.62) * flip + up * 0.64), k = (0.5 + 0.66 * light) * mix(0.8, 1.08, depth);
-        g.beginPath();
-        g.moveTo(a[0], a[1]);
-        g.lineTo(b[0], b[1]);
-        g.lineWidth = w * (i === 0 || i === parts - 1 ? 0.8 : 1);
-        g.strokeStyle = rgba(tone(color, k));
-        g.stroke();
-        if (depth > 0.45 && light > 0.62) {
-          g.beginPath();
-          g.moveTo(a[0] - 0.2, a[1] - 0.28);
-          g.lineTo(b[0] - 0.2, b[1] - 0.28);
-          g.lineWidth = w * 0.36;
-          g.strokeStyle = wood.frost ? rgba(wood.frost, roll() < 0.55 ? roll(0.12, 0.6) : 0) : rgba([255, 250, 234], 0.34);
-          g.stroke();
-        }
-      }
-    }
-    if (!loop.inner)
-      for (let n = 0, ends = Math.round(loop.length / 52); n < ends; n++) {
-        const s = (n + roll(0.1, 0.9)) / ends * loop.length, way = roll() < 0.5 ? -1 : 1, a = loop.at(s, rim * 0.6), b = loop.at(s + way * roll(8, 13), rim + roll(0.4, 1.8)), c = wood.twigs[Math.floor(roll(0, wood.twigs.length))];
-        g.beginPath();
-        g.moveTo(a[0], a[1]);
-        g.lineTo(b[0], b[1]);
-        g.lineWidth = roll(0.7, 1.05);
-        g.strokeStyle = rgba(tone(c, 0.86));
-        g.stroke();
-      }
-    if (wood.snow && !loop.inner)
-      for (let s = 0; s < loop.length; s += roll(9, 20)) {
-        const n = loop.at(s, 0)[3];
-        if (n > 0.1 ? roll() < 0.8 : roll() < 0.12) continue;
-        const run = roll(8, 24), line = [];
-        for (let i = 0; i <= 5; i++) line.push(loop.at(s + run * i / 5, rim * (0.62 + 0.06 * Math.sin(i * 2))));
-        trace(g, line);
-        g.lineWidth = roll(1.6, 3.1);
-        g.strokeStyle = rgba([206, 220, 238], 0.9);
-        g.stroke();
-        g.save();
-        g.translate(-0.3, -0.55);
-        trace(g, line);
-        g.lineWidth *= 0.72;
-        g.strokeStyle = rgba(wood.frost);
-        g.stroke();
-        g.restore();
-      }
-    yield;
-  }
-};
-var branch = (options) => {
-  const {
-    from: [x, y],
-    to: [u, v]
-  } = options, h = (y + v) / 2, d = `M${x},${h}H${u}`;
-  return Object.assign(limb(options), {
-    clean: options.bare ? "" : `<path class="bird-glow" d="${d}"/><path class="bird-rule" d="${d}"/>`
-  });
-};
-var limb = ({ from, to, thick = [3.6, 2], bend = 2, twigs = 3, seed = 1, haze = true, buds = true, ties }) => function* (g, wood) {
-  const roll = dice(seed * 104729), dx = to[0] - from[0], dy = to[1] - from[1], length = Math.hypot(dx, dy), ux = dx / length, uy = dy / length, phase = roll(0, TAU), limbs = [], knobs = [];
-  const spine = (t) => {
-    const wave = bend * (Math.sin(t * length / 74 + phase) * 0.6 + Math.sin(t * length / 31 + phase * 2) * 0.28) * Math.min(1, t * 8, (1 - t) * 8 + 0.4);
-    return [from[0] + dx * t - uy * wave, from[1] + dy * t + ux * wave];
-  };
-  const main = [];
-  for (let i = 0, n = Math.max(8, Math.round(length / 4)); i <= n; i++) {
-    const t = i / n;
-    main.push([...spine(t), mix(thick[0], thick[1], t) * (1 + 0.07 * Math.sin(t * length / 9 + phase))]);
-  }
-  limbs.push(main);
-  for (let i = 0; i < twigs; i++) {
-    const t = clamp((i + 0.5 + roll(-0.28, 0.28)) / twigs, 0.04, 0.96), p = spine(t), side = i % 2 ? 1 : -1, r = mix(thick[0], thick[1], t), a = side * roll(0.45, 0.85), reach2 = roll(9, 17) + r * 1.5, twig = [];
-    for (let k = 0; k <= 5; k++) {
-      const s = k / 5, turn = a * (1 - 0.35 * s), x = ux * Math.cos(turn) - uy * Math.sin(turn), y = uy * Math.cos(turn) + ux * Math.sin(turn);
-      twig.push([p[0] + x * reach2 * s, p[1] + y * reach2 * s, mix(r * 0.5, 0.65, s)]);
-    }
-    limbs.unshift(twig);
-    const e = twig[5], d = twig[4];
-    if (buds) knobs.push([e[0], e[1], Math.atan2(e[1] - d[1], e[0] - d[0]), roll(1.5, 2), roll() < 0.6]);
-    if (buds && roll() < 0.6) {
-      const m = twig[3];
-      knobs.push([m[0], m[1], Math.atan2(uy, ux) + a * 1.9, 1.25, false]);
-    }
-  }
-  const end = main[main.length - 1], back = main[main.length - 3];
-  if (buds) knobs.push([end[0], end[1], Math.atan2(end[1] - back[1], end[0] - back[0]), thick[1] * 0.95 + 0.4, true]);
-  const outline2 = (limb2, shrink, shift) => {
-    const left = [], right = [];
-    limb2.forEach((p, i) => {
-      const a = limb2[Math.max(i - 1, 0)], b = limb2[Math.min(i + 1, limb2.length - 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, r = p[2] * shrink, sx = p[0] - 0.24 * p[2] * shift, sy = p[1] - 0.46 * p[2] * shift;
-      left.push([sx + ty / l * r, sy - tx / l * r]);
-      right.push([sx - ty / l * r, sy + tx / l * r]);
-    });
-    trace(g, [...left, ...right.reverse()], true);
-  };
-  const all = () => {
-    for (const l of limbs) {
-      outline2(l, 1, 0);
-      g.fill();
-    }
-  };
-  g.lineCap = g.lineJoin = "round";
-  g.fillStyle = g.strokeStyle = "#000";
-  if (wood.haze && haze) {
-    shadowOf(g, rgba(wood.haze, 0.34), 26, 0, -8, () => {
-      g.lineWidth = 13;
-      trace(g, main);
-      g.stroke();
-    });
-    yield;
-  }
-  shadowOf(g, rgba(wood.shade, wood.drop * 0.55), 10, 3, 7, all);
-  shadowOf(g, rgba(wood.shade, wood.drop * 0.9), 2.5, 0.8, 2, all);
-  yield;
-  const ramp = (c, k) => k < 0.5 ? c[0].map((v, i) => mix(v, c[1][i], k * 2)) : c[1].map((v, i) => mix(v, c[2][i], k * 2 - 1));
-  for (const l of limbs)
-    for (let i = 0; i < 6; i++) {
-      outline2(l, 1 - i / 6 * 0.9, i / 6);
-      g.fillStyle = rgba(ramp(wood.bark, i / 5));
-      g.fill();
-    }
-  yield;
-  g.save();
-  g.beginPath();
-  outline2(main, 1, 0);
-  g.clip();
-  for (let i = 0, n = length / 4; i < n; i++) {
-    const t = roll(0, 0.98), across = roll(-0.8, 0.9), a = spine(t), b = spine(Math.min(1, t + roll(5, 15) / length)), r = mix(thick[0], thick[1], t);
-    g.beginPath();
-    g.moveTo(a[0] - uy * across * r, a[1] + ux * across * r);
-    g.lineTo(b[0] - uy * across * r, b[1] + ux * across * r);
-    g.lineWidth = roll(0.35, 0.7);
-    g.strokeStyle = roll() < 0.6 ? rgba(wood.mark, roll(0.12, 0.34)) : rgba(wood.bark[2], roll(0.2, 0.5));
-    g.stroke();
-  }
-  for (let s = roll(4, 14); s < length; s += roll(7, 26)) {
-    const p = spine(s / length), r = mix(thick[0], thick[1], s / length), lo = roll(-0.7, 0.1), hi = lo + roll(0.5, 1.1);
-    g.beginPath();
-    g.moveTo(p[0] - uy * lo * r, p[1] + ux * lo * r);
-    g.quadraticCurveTo(
-      p[0] + ux * 0.9 - uy * (lo + hi) / 2 * r,
-      p[1] + uy * 0.9 + ux * (lo + hi) / 2 * r,
-      p[0] - uy * hi * r,
-      p[1] + ux * hi * r
-    );
-    g.lineWidth = roll(0.5, 1.1);
-    g.strokeStyle = rgba(wood.mark, roll(0.3, 0.62));
-    g.stroke();
-  }
-  g.restore();
-  yield;
-  if (wood.snow)
-    for (let i = 0; i < main.length - 3; i++) {
-      if (roll() < 0.3) continue;
-      const line = main.slice(i, i + 3).map((p) => [p[0], p[1] - p[2] * 0.72]);
-      trace(g, line);
-      g.lineWidth = main[i][2] * roll(0.55, 0.85);
-      g.strokeStyle = rgba([206, 220, 238], 0.95);
-      g.stroke();
-      g.save();
-      g.translate(0, -0.6);
-      trace(g, line);
-      g.lineWidth *= 0.7;
-      g.strokeStyle = rgba(wood.frost);
-      g.stroke();
-      g.restore();
-    }
-  else if (wood.frost)
-    for (const l of limbs)
-      for (let i = 0; i < l.length - 1; i++) {
-        if (roll() < 0.35) continue;
-        const a = l[i], b = l[i + 1];
-        g.beginPath();
-        g.moveTo(a[0] - 0.3 * a[2], a[1] - a[2] * 0.78);
-        g.lineTo(b[0] - 0.3 * b[2], b[1] - b[2] * 0.78);
-        g.lineWidth = roll(0.5, 1.05);
-        g.strokeStyle = rgba(wood.frost, roll(0.18, 0.62));
-        g.stroke();
-      }
-  for (const [x, y, a, r, green] of knobs)
-    for (let i = 0; i < 4; i++) {
-      const k = 1 - i / 4 * 0.8;
-      g.save();
-      g.translate(x - 0.25 * r * i / 4, y - 0.4 * r * i / 4);
-      g.rotate(a);
-      g.beginPath();
-      g.moveTo(-r * 0.7 * k, 0);
-      g.bezierCurveTo(-r * 0.5 * k, -r * 1.25 * k, r * 1.1 * k, -r * 0.95 * k, r * 2.1 * k, 0);
-      g.bezierCurveTo(r * 1.1 * k, r * 0.95 * k, -r * 0.5 * k, r * 1.25 * k, -r * 0.7 * k, 0);
-      g.fillStyle = rgba(ramp(green ? wood.tip : wood.bud, i / 3));
-      g.fill();
-      g.restore();
-    }
-  for (const t of ties || []) {
-    const p = spine(t), r = mix(thick[0], thick[1], t);
-    for (let i = 0; i < 4; i++) {
-      const x = p[0] + (i - 1.5) * 1.35;
-      g.beginPath();
-      g.moveTo(x + 0.7, p[1] - r - 0.5);
-      g.quadraticCurveTo(x - 0.7, p[1], x - 0.3, p[1] + r + 2.6);
-      g.lineWidth = 1.5;
-      g.strokeStyle = rgba(wood.mark, 0.55);
-      g.stroke();
-      g.lineWidth = 0.95;
-      g.strokeStyle = rgba(tone(wood.twine, 0.88 + 0.08 * i));
-      g.stroke();
-    }
-  }
-};
-var cup = (options) => {
-  const { x, y, rx = 21, ry = 11, deep = 15 } = options, low = y + ry + deep * 0.62, grains = [
-    [-11, 1],
-    [-4, 2.5],
-    [4, 2.5],
-    [11, 1],
-    [-7.5, -2.5],
-    [0, -1.5],
-    [7.5, -2.5],
-    [-3, -5],
-    [4, -5]
-  ];
-  return Object.assign(basket(options), {
-    clean: `<path class="bird-shape" d="M${x - rx},${y}C${x - rx * 0.98},${y + deep * 0.75} ${x - rx * 0.62},${low} ${x},${low}S${x + rx * 0.98},${y + deep * 0.75} ${x + rx},${y}"/><ellipse class="bird-shape" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>` + grains.map(([a, b]) => `<ellipse class="bird-grain" cx="${x + a}" cy="${y + b}" rx="2.6" ry="1.9"/>`).join("")
-  });
-};
-var basket = ({ x, y, rx = 21, ry = 11, deep = 15, seed = 1, kinds }) => function* (g, wood) {
-  const roll = dice(seed * 6151), at = (a, k, drop = 0) => [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k + drop], pick = () => wood.twigs[Math.floor(roll(0, wood.twigs.length))];
-  const body = () => {
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, Math.PI, TAU);
-    g.bezierCurveTo(x + rx * 0.98, y + deep * 0.75, x + rx * 0.62, y + ry + deep * 0.62, x, y + ry + deep * 0.62);
-    g.bezierCurveTo(x - rx * 0.62, y + ry + deep * 0.62, x - rx * 0.98, y + deep * 0.75, x - rx, y);
-  };
-  const strand = (points, w, c, k) => {
-    g.beginPath();
-    points.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
-    g.lineWidth = w + 0.6;
-    g.strokeStyle = rgba(wood.gap, 0.5);
-    g.save();
-    g.translate(0.3, 0.7);
-    g.stroke();
-    g.restore();
-    g.lineWidth = w;
-    g.strokeStyle = rgba(tone(c, k));
-    g.stroke();
-  };
-  g.lineCap = g.lineJoin = "round";
-  g.fillStyle = g.strokeStyle = "#000";
-  if (wood.haze)
-    shadowOf(g, rgba(wood.haze, 0.34), 20, 0, 0, () => {
-      body();
-      g.fill();
-    });
-  shadowOf(g, rgba(wood.shade, wood.drop * 0.8), 9, 4, 6, () => {
-    body();
-    g.fill();
-  });
-  shadowOf(g, rgba(wood.shade, wood.drop), 3, 1, 2, () => {
-    body();
-    g.fill();
-  });
-  yield;
-  body();
-  g.fillStyle = rgba(wood.gap);
-  g.fill();
-  g.save();
-  g.clip();
-  for (let band = 0; band < 6; band++)
-    for (let n = 0; n < 9; n++) {
-      const t = (band + roll(-0.2, 0.3)) / 5.4, from = Math.PI * (n / 9 + roll(-0.05, 0.02)), to = from + roll(0.5, 0.85), line = [];
-      const k = mix(1, 0.6, t * t);
-      for (let i = 0; i <= 6; i++) {
-        const a = mix(from, to, i / 6);
-        line.push([
-          x + Math.cos(a) * rx * k * 1.02,
-          y + Math.sin(a) * ry * mix(1.05, 0.95, t) + t * deep * 0.62 + (n + band) % 2 * 0.5
-        ]);
-      }
-      strand(line, roll(0.9, 1.5), pick(), (0.62 + 0.42 * Math.max(0, -Math.cos((from + to) / 2) * 0.5 + 0.45)) * mix(1.05, 0.68, t));
-    }
-  g.restore();
-  yield;
-  g.save();
-  g.beginPath();
-  g.ellipse(x, y, rx - 2, ry - 1.6, 0, 0, TAU);
-  g.fillStyle = rgba(wood.gap.map((v, i) => mix(v, wood.floor[i], 0.22)));
-  g.fill();
-  g.clip();
-  shadowOf(g, rgba(wood.shade, 0.6), 5, 2, 3, () => {
-    g.lineWidth = 5;
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, 0, TAU);
-    g.stroke();
-  });
-  const grains = [];
-  for (let n = 0; n < 84; n++) {
-    const a = roll(0, TAU), r = Math.sqrt(roll()) * 0.88;
-    grains.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r + 1.4 - (1 - r) * 5.5, n]);
-  }
-  grains.sort((a, b) => a[1] - b[1]);
-  for (const [sx, sy, n] of grains)
-    paintSeed(g, sx, sy, SEED_SIZE[kinds[n % kinds.length]] * 0.98, roll(0, TAU), kinds[n % kinds.length], wood);
-  g.restore();
-  yield;
-  for (let n = 0; n < 34; n++) {
-    const from = roll(0, TAU), to = from + roll(0.5, 1.1), k = roll(0.95, 1.06), line = [];
-    for (let i = 0; i <= 7; i++) line.push(at(mix(from, to, i / 7), k + 0.03 * Math.sin(i)));
-    const m = (from + to) / 2;
-    strand(line, roll(0.8, 1.4), pick(), 0.74 + 0.36 * clamp(-Math.cos(m) * 0.45 - Math.sin(m) * 0.55 + 0.4, 0, 1));
-    if (wood.frost && roll() < (wood.snow ? 0.75 : 0.45)) {
-      g.beginPath();
-      line.forEach((p, i) => i ? g.lineTo(p[0] - 0.2, p[1] - 0.7) : g.moveTo(p[0] - 0.2, p[1] - 0.7));
-      g.lineWidth = wood.snow ? 1.1 : 0.6;
-      g.strokeStyle = rgba(wood.frost, wood.snow ? 0.85 : 0.4);
-      g.stroke();
-    }
-  }
-};
-var SEED_PAINT = {
-  millet: [236, 186, 88],
-  sunflower: [48, 44, 47],
-  corn: [248, 190, 54],
-  peanut: [214, 168, 110],
-  nyjer: [66, 55, 46],
-  safflower: [247, 240, 222]
-};
-function paintSeed(g, x, y, size, angle, kind, wood) {
-  const c = SEED_PAINT[kind], dim = wood.haze ? 0.74 : 1, [a, b] = {
-    millet: [0.62, 0.52],
-    sunflower: [1, 0.5],
-    corn: [0.86, 0.66],
-    peanut: [1.15, 0.5],
-    nyjer: [0.95, 0.3],
-    safflower: [0.86, 0.46]
-  }[kind];
-  g.fillStyle = rgba(wood.shade, 0.45);
-  g.beginPath();
-  g.ellipse(x + 0.5, y + 0.8, size * a, size * b, angle, 0, TAU);
-  g.fill();
-  g.fillStyle = rgba(tone(c, 0.8 * dim));
-  g.beginPath();
-  g.ellipse(x, y, size * a, size * b, angle, 0, TAU);
-  g.fill();
-  g.fillStyle = rgba(tone(c, 1.18 * dim));
-  g.beginPath();
-  g.ellipse(x - size * 0.14, y - size * 0.18, size * a * 0.58, size * b * 0.5, angle, 0, TAU);
-  g.fill();
-  if (kind === "sunflower") {
-    g.strokeStyle = rgba([232, 226, 212], 0.8 * dim);
-    g.lineWidth = size * 0.16;
-    g.beginPath();
-    g.moveTo(x - Math.cos(angle) * size * 0.7, y - Math.sin(angle) * size * 0.7);
-    g.lineTo(x + Math.cos(angle) * size * 0.7, y + Math.sin(angle) * size * 0.7);
-    g.stroke();
-  }
-}
-function* drawArt(canvas, items, width, height, theme) {
-  const scale = clamp(Math.ceil(window.devicePixelRatio || 1), 2, 3);
-  canvas.width = Math.round((width + TRAY_PAD * 2) * scale);
-  canvas.height = Math.round((height + TRAY_PAD * 2) * scale);
-  Object.assign(canvas.style, {
-    left: -TRAY_PAD + "px",
-    top: -TRAY_PAD + "px",
-    width: canvas.width / scale + "px",
-    height: canvas.height / scale + "px"
-  });
-  const g = canvas.getContext("2d");
-  g.scaling = scale;
-  g.scale(scale, scale);
-  g.translate(TRAY_PAD, TRAY_PAD);
-  yield;
-  for (const paint of items) {
-    g.save();
-    yield* paint(g, THEMES[theme].wood);
-    g.restore();
-  }
-}
-function* drawFocusRing(canvas, field, width, height, rim) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 3), W = Math.round((width + TRAY_PAD * 2) * dpr), H = Math.round((height + TRAY_PAD * 2) * dpr);
-  const image = new ImageData(W, H), out = image.data;
-  for (let j = 0, o = 0; j < H; j++, j % 12 || (yield))
-    for (let i = 0; i < W; i++, o += 4) {
-      const d = field((i + 0.5) / dpr - TRAY_PAD, (j + 0.5) / dpr - TRAY_PAD) - rim - 5;
-      [out[o], out[o + 1], out[o + 2]] = FOCUS;
-      out[o + 3] = 255 * clamp((1.25 - Math.abs(d)) * dpr + 0.5, 0, 1);
-    }
-  canvas.width = W;
-  canvas.height = H;
-  Object.assign(canvas.style, { left: -TRAY_PAD + "px", top: -TRAY_PAD + "px", width: W / dpr + "px", height: H / dpr + "px" });
-  canvas.getContext("2d").putImageData(image, 0, 0);
-}
 
 // src/controls.js
 var make = (tag, className, parent, html) => {
@@ -3344,11 +3829,24 @@ var remember = (el) => [el, ...el.querySelectorAll("*")].map((node) => ({
 function restore(records) {
   for (const { node, attributes, children } of records) {
     for (const { name } of [...node.attributes]) if (OURS.test(name) && !attributes.some((a) => a[0] === name)) node.removeAttribute(name);
-    for (const [name, value] of attributes) node.setAttribute(name, value);
+    for (const [name, value] of attributes) name === "style" ? node.style.cssText = value : node.setAttribute(name, value);
     if (node.childNodes.length !== children.length || children.some((c, i) => c !== node.childNodes[i])) node.replaceChildren(...children);
   }
 }
 var enter = (el, value) => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, value);
+var filled = (shape, rim = 6, more) => ({ name: "bird-mark", pieces: [{ shape, rim, only: true, tint: "on", ...more }] });
+function hang(canvas, { canvas: sheet, bitmap, box: [x, y, w, h] }) {
+  if (bitmap) canvas.getContext("bitmaprenderer").transferFromImageBitmap(bitmap);
+  else {
+    const g = canvas.getContext("2d");
+    if (g) {
+      canvas.width = sheet.width;
+      canvas.height = sheet.height;
+      g.drawImage(sheet, 0, 0);
+    } else createImageBitmap(sheet).then((b) => canvas.getContext("bitmaprenderer").transferFromImageBitmap(b));
+  }
+  Object.assign(canvas.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+}
 var Control = class {
   constructor(kit2, el, width, height) {
     this.kit = kit2;
@@ -3380,6 +3878,7 @@ var Control = class {
   // Takes the nest away and gives the plain element back as it was, with the value it has now.
   retire() {
     const focused = document.activeElement === this.el;
+    this.retired = true;
     for (const b of this.birds) {
       b.home = null;
       b.mode = "gone";
@@ -3428,50 +3927,70 @@ var Control = class {
       return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8];
     });
   }
-  /* Lay nests and branches under the control. Every layer has two pictures, one for the theme in use and one for the
-     theme before it, so going back is instant. A new picture is painted out of sight and then faded in. */
-  dress(name, items, parent = this.host, width = this.width, height = this.height, marks = "") {
-    const lines = (this.lines ??= {})[name] ??= (() => {
-      const e = make("span", "bird-lines");
-      parent.insertBefore(e, parent.firstChild);
-      return e;
-    })();
-    lines.innerHTML = `<svg width="${width}" height="${height}" aria-hidden="true">${items.map((i) => i.clean || "").join("")}${marks}</svg>`;
-    const layer = (this.layers ??= {})[name] ??= {
-      on: 0,
-      slots: [0, 1].map(() => {
+  /* Lay nests and branches under the control, in both styles. Each has two sets of pictures, one for the theme in use and
+     one for the theme before it, so going back is instant. A new picture is painted out of sight and then faded in.
+     The style that is not in use is painted later, while nothing flies. items: the nests; marks: pieces of the clean style
+     that come and go or move with the state: { name, pieces }. Both may be functions of the theme. */
+  dress(name, items, parent = this.host, width = this.width, height = this.height, marks = []) {
+    const slots = (className, parents) => [0, 1].map(() => ({
+      key: "",
+      canvases: parents.map((p) => {
         const canvas = document.createElement("canvas");
-        canvas.className = "bird-tray";
-        parent.insertBefore(canvas, parent.firstChild);
-        return { canvas, theme: "" };
+        canvas.className = className;
+        p.appendChild(canvas);
+        return canvas;
       })
-    };
-    Object.assign(layer, { items, width, height });
-    for (const s of layer.slots) s.theme = "";
+    })), of = (v) => typeof v === "function" ? v(this.kit.themeName) : v;
+    const layer = (this.layers ??= {})[name] ??= (() => {
+      const lines = (this.lines ??= {})[name] = make("span", "bird-lines"), nests = make("span", "bird-nests");
+      parent.prepend(lines, nests);
+      const parts = [lines, ...of(marks).map((m) => make("span", m.name, lines))];
+      const halo = make("span", "bird-halo", lines);
+      return { parts, halo, nest: { on: 0, slots: slots("bird-tray", [nests]) }, clean: { on: 0, slots: slots("bird-piece", parts) } };
+    })();
+    for (const s of layer.clean.slots) layer.parts[0].insertBefore(s.canvases[0], layer.parts[1] || layer.parts[0].lastChild);
+    Object.assign(layer, { items, marks, width, height });
+    for (const p of layer.parts) place(p, 0, 0, width, height);
+    for (const style of STYLES) for (const s of layer[style].slots) s.key = "";
     this.paint(name);
   }
   paint(name) {
-    const layer = this.layers[name], theme = this.kit.themeName, show = (i) => {
-      layer.on = i;
-      layer.slots.forEach((s, k) => s.canvas.classList.toggle("is-on", k === i));
-    };
-    const have = layer.slots.findIndex((s) => s.theme === theme);
-    if (have >= 0) {
-      this.kit.drop(this, name);
-      return show(have);
+    const layer = this.layers[name], theme = this.kit.themeName, off = this.disabled, of = (v) => typeof v === "function" ? v(theme) : v;
+    for (const style of STYLES) {
+      const set = layer[style], key = style === "clean" && off ? theme + " off" : theme, job = name + " " + style, show = (i) => {
+        set.on = i;
+        set.slots.forEach((s, k) => s.canvases.forEach((c) => c.classList.toggle("is-on", k === i)));
+      };
+      const have = set.slots.findIndex((s) => s.key === key);
+      if (have >= 0) {
+        this.kit.drop(this, job);
+        show(have);
+        continue;
+      }
+      const next = 1 - set.on, slot = set.slots[next], used = style === this.kit.styleName, items = of(layer.items);
+      slot.key = "";
+      const pieces = items.map((i) => i.clean).filter(Boolean), sets = style === "nest" ? [items] : [pieces, ...of(layer.marks).map((m) => m.pieces)];
+      if (style === "clean")
+        layer.halo.innerHTML = `<svg width="${layer.width}" height="${layer.height}" aria-hidden="true">${pieces.filter((p) => p.shape && p.rim && p.tint !== "face").map((p) => outline(p.shape, p.rim + 1.5, "")).join("")}</svg>`;
+      this.kit.job(this, job, {
+        order: used ? this.visible ? 0 : 2 : 3,
+        kind: "paint",
+        data: () => ({
+          style,
+          sets,
+          theme,
+          off,
+          width: layer.width,
+          height: layer.height,
+          scale: clamp(Math.ceil(window.devicePixelRatio || 1), 2, 3)
+        }),
+        done: (pictures) => {
+          pictures.forEach((p, i) => hang(slot.canvases[i], p));
+          slot.key = key;
+          show(next);
+        }
+      });
     }
-    const next = 1 - layer.on, slot = layer.slots[next];
-    slot.theme = "";
-    this.kit.job(
-      this,
-      name,
-      function* () {
-        yield* drawArt(slot.canvas, layer.items, layer.width, layer.height, theme);
-        slot.theme = theme;
-        show(next);
-      },
-      this.visible && this.kit.styleName === "nest" ? 0 : 2
-    );
   }
   mark(i, on, name = "nest") {
     const m = this.lines[name].querySelectorAll(".bird-mark")[i];
@@ -3481,15 +4000,15 @@ var Control = class {
   repaint() {
     for (const name in this.layers) this.paint(name);
   }
-  focusRing(field, rim = 6, parent = this.host, width = this.width, height = this.height) {
-    if (!this.ringCanvas) {
-      this.ringCanvas = document.createElement("canvas");
-      this.ringCanvas.className = "bird-ring";
-      parent.insertBefore(this.ringCanvas, parent.firstChild);
-    }
-    this.kit.job(this, "ring", () => drawFocusRing(this.ringCanvas, field, width, height, rim), 1);
+  focusRing(shape, rim = 6, parent = this.host) {
+    this.outlined ??= (() => {
+      const e = make("span", "bird-ring");
+      parent.prepend(e);
+      return e;
+    })();
+    this.outlined.innerHTML = `<svg aria-hidden="true">${outline(shape, rim + 5, "")}</svg>`;
   }
-  addNest(shape, rim = 6, marks = outline(shape, rim / 2, "bird-mark")) {
+  addNest(shape, rim = 6, marks = [filled(shape, rim)]) {
     this.dress("nest", [nest(shape, { rim, seed: this.number })], this.host, this.width, this.height, marks);
     this.focusRing(shape, rim);
   }
@@ -3509,6 +4028,18 @@ var Control = class {
   }
   // A round huddle: rings of birds around one in the middle.
   huddle(prefix, cx, cy, radius) {
+    if (this.kit.flock.theme.ring)
+      return (radius > 25 ? [
+        [-11, -8, 0.42],
+        [11, -9, -0.46],
+        [0, 1, 0.3],
+        [-10, 11, -0.38],
+        [11, 10, 0.44]
+      ] : [
+        [-8, -6, 0.42],
+        [8, -5, -0.44],
+        [0, 6, 0.32]
+      ]).map(([x, y, yaw], i) => this.spot(prefix + i, cx + x, cy + y + this.unit * 0.3, { yaw }));
     const u = this.unit, reach2 = radius - u * 0.36, rings = Math.max(1, Math.round(reach2 / (u * 0.56))), spots = [this.spot(prefix + 0, cx, cy + u * 0.32)];
     let n = 1;
     for (let k = 1; k <= rings; k++) {
@@ -3559,8 +4090,13 @@ var Control = class {
     return !!this.el.disabled;
   }
   update(dt) {
+    if (this.later > 0) {
+      this.later--;
+      return;
+    }
     const off = this.disabled;
     if (off !== this.off) {
+      if (this.off !== void 0 || off) this.repaint();
       this.off = off;
       this.host.classList.toggle("bird-off", off);
       this.relayout = true;
@@ -3574,10 +4110,11 @@ var Control = class {
     this.show(state, before, before === void 0);
   }
   // A new flock takes over: keep the state, call everybody in again.
-  changeFlock(options) {
+  changeFlock(options, later = 0) {
     this.sow([]);
     this.flockOptions = options;
     this.relayout = true;
+    this.later = later;
   }
   options(extra) {
     const o = { ...extra, ...this.flockOptions };
@@ -3591,11 +4128,10 @@ var Toggle = class extends Control {
     super(kit2, el, small ? 108 : 146, small ? 54 : 72);
     el.setAttribute("role", "switch");
     const h = this.height, track = roundRect(0, 0, this.width, h, h / 2);
-    this.addNest(
-      track,
-      small ? 5 : 6,
-      outline(track, small ? 2.5 : 3, "bird-mark") + `<circle class="bird-thumb" cx="${h / 2}" cy="${h / 2}" r="${h / 2 - 4}"/>`
-    );
+    this.addNest(track, small ? 5 : 6, [
+      filled(track, small ? 5 : 6),
+      { name: "bird-thumb", pieces: [{ shape: circle(h / 2, h / 2, h / 2 - 5), kind: "tile", tint: "tile" }] }
+    ]);
     this.moss = make("span", "bird-moss", this.host);
     this.host.insertBefore(this.moss, el);
     this.pad = make("span", "bird-pad", this.host);
@@ -3647,9 +4183,28 @@ var Check = class extends Control {
   }
 };
 var Radio = class _Radio extends Control {
+  // The nest is as wide as the bird of the theme needs it; the space around it is always the same.
   constructor(kit2, el) {
-    super(kit2, el, 44, 44);
-    this.addNest(circle(22, 22, 17.5), 5);
+    super(kit2, el, 62, 62);
+    this.dress(
+      "nest",
+      (theme) => [nest(this.round(theme), { rim: 5, seed: this.number })],
+      this.host,
+      62,
+      62,
+      (theme) => [filled(this.round(theme), 5)]
+    );
+    this.ringNow();
+  }
+  round(theme) {
+    return circle(31, 31, THEMES[theme].ring || 17.5);
+  }
+  ringNow() {
+    this.focusRing(this.round(this.kit.themeName), 5);
+  }
+  repaint() {
+    super.repaint();
+    this.ringNow();
   }
   read() {
     return this.el.checked;
@@ -3662,11 +4217,11 @@ var Radio = class _Radio extends Control {
       const other = this.kit.controls.find(
         (c) => c !== this && c instanceof _Radio && c.el.name === this.el.name && c.el.form === this.el.form && c.birds.length
       ), bird = other && other.birds[0];
-      const spot = this.spot("one", 22, 22 + this.unit * 0.38, {
-        yaw: mix(...this.kit.flock.theme.turn, 0.45),
+      const spot = this.spot("one", 31, 31 + this.unit * 0.38, {
+        yaw: this.kit.flock.theme.ring ? 0.86 : mix(...this.kit.flock.theme.turn, 0.45),
         species: this.kit.flock.theme.one
       });
-      if (this.changed) this.sow(this.pinch(22, 27, 10, 6), 2.8);
+      if (this.changed) this.sow(this.pinch(31, 36, 10, 6), 2.8);
       if (bird && !this.kit.flock.reduced && this.kit.flock.fits(bird, spot)) {
         other.birds.length = 0;
         this.birds.push(bird);
@@ -3702,27 +4257,12 @@ var Slider = class extends Control {
     this.host.insertBefore(this.knob, el);
     place(this.knob, -30, 4, 60, 60);
     this.basket();
-    this.focusRing(roundRect(4, 4, 52, 46, 20), 0, this.knob, 60, 60);
+    this.focusRing(roundRect(4, 4, 52, 46, 20), 0, this.knob);
     this.tray();
     this.drag();
   }
   basket() {
-    const kinds = this.kit.flock.theme.seed;
-    this.cupTheme = this.kit.themeName;
-    this.dress(
-      "knob",
-      [
-        Object.assign(
-          function* (g, wood) {
-            yield* cup({ x: 30, y: 21, seed: 5, kinds: Object.values(THEMES).find((t) => t.wood === wood)?.seed || kinds })(g, wood);
-          },
-          { clean: cup({ x: 30, y: 21, kinds }).clean }
-        )
-      ],
-      this.knob,
-      60,
-      60
-    );
+    this.dress("knob", (theme) => [cup({ x: 30, y: 21, seed: 5, kinds: THEMES[theme].seed })], this.knob, 60, 60);
   }
   size() {
     this.host.style.width = this.fluid ? "calc(100% - 24px)" : this.width + "px";
@@ -3744,7 +4284,7 @@ var Slider = class extends Control {
       this.host,
       this.width,
       this.height,
-      `<path class="bird-fill"/>`
+      [{ name: "bird-fill", pieces: [{ ...groove(4, this.height / 2 + 2, this.width - 6), only: true, tint: "level" }] }]
     );
     this.filled = this.lines.branch.querySelector(".bird-fill");
   }
@@ -3830,7 +4370,7 @@ var Slider = class extends Control {
       s.x = this.at - 27 - (i + 0.5) / n * room + jitter(i) * 1.5;
     });
     if (this.guest) this.guest.x = this.at + 15;
-    this.filled.setAttribute("d", this.at > this.height / 2 + 1 ? `M4,${this.height / 2 + 2}H${(this.at - 20).toFixed(1)}` : "");
+    this.filled.style.clipPath = `inset(0 ${(this.width - (this.at > this.height / 2 + 1 ? this.at - 8 : 0)).toFixed(1)}px 0 0)`;
     this.reading.style.transform = this.knob.style.transform = `translateX(${this.at.toFixed(2)}px)`;
   }
   update(dt) {
@@ -3841,7 +4381,7 @@ var Slider = class extends Control {
 var Segment = class extends Control {
   constructor(kit2, box) {
     const radios = [...box.querySelectorAll("input[type=radio]")];
-    super(kit2, box, 414, 84);
+    super(kit2, box, 414, 100);
     box.classList.remove("bird-native");
     this.radios = radios;
     this.width = this.fit();
@@ -3859,10 +4399,10 @@ var Segment = class extends Control {
       make("span", "bird-word", label).appendChild(Object.assign(document.createElement("span"), { textContent: text }));
       return label;
     });
-    this.addNest(roundRect(0, 0, this.width, 84, 42), 6, this.pill);
+    this.addNest(roundRect(0, 0, this.width, 100, 50), 6, this.pill);
     this.pad = make("span", "bird-pad", this.host);
     this.host.insertBefore(this.pad, box);
-    place(this.pad, 6, 0, w, 84);
+    place(this.pad, 6, 0, w, 100);
   }
   fit() {
     const n = this.radios.length;
@@ -3870,12 +4410,12 @@ var Segment = class extends Control {
     return this.part * n + 12;
   }
   get pill() {
-    return outline(roundRect(8, 3, this.part - 4, 78, 39), 0, "bird-mark");
+    return [{ name: "bird-mark", pieces: [{ shape: roundRect(9, 6, this.part - 6, 88, 44), kind: "tile", tint: "tileOn" }] }];
   }
   reshape() {
     const w = this.part;
-    this.addNest(roundRect(0, 0, this.width, 84, 42), 6, this.pill);
-    place(this.pad, 6, 0, w, 84);
+    this.addNest(roundRect(0, 0, this.width, 100, 50), 6, this.pill);
+    place(this.pad, 6, 0, w, 100);
     this.parts.forEach((p, i) => Object.assign(p.style, { left: 6 + i * w + "px", width: w + "px" }));
   }
   read() {
@@ -3889,22 +4429,20 @@ var Segment = class extends Control {
     this.pad.style.opacity = index < 0 ? 0 : 1;
     this.mark(0, index >= 0).style.transform = this.pad.style.transform = `translateX(${Math.max(index, 0) * this.part}px)`;
     if (index < 0) return this.settle([], this.options());
-    const u = this.unit, cx = 6 + (index + 0.5) * this.part, spots = [], half = this.part / 2 - 14, behind = 27, front = 54 + this.kit.flock.theme.room * 1.02, step = this.gap(u > 28 ? 0.72 : 0.62), n = Math.max(2, Math.round(2 * half / step));
+    const u = this.unit, cx = 6 + (index + 0.5) * this.part, spots = [], half = this.part / 2 - 18, behind = 28, front = 93, step = this.gap(u > 28 ? 0.72 : 0.62), n = Math.max(2, Math.round(2 * half / step));
     for (const [row, y] of [
       ["a", behind],
       ["b", front]
     ])
       for (let i = 0; i <= n; i++) {
-        const x = i / n * 2 - 1, bow = 9 * x * x * (row === "a" ? 1 : -1);
+        const x = i / n * 2 - 1, bow = 7 * x * x * (row === "a" ? 1 : -1);
         spots.push(this.spot(index + row + i, cx + x * half, y + bow));
       }
-    if (u < 29)
-      for (const side of [-1, 1]) spots.push(this.spot(index + "s" + side, cx + side * (half + u * 0.36), (behind + front) / 2 + 1));
     if (this.changed)
       this.sow(
         Array.from({ length: 46 }, (_, i) => {
           const a = (i + random(-0.4, 0.4)) / 46 * TAU;
-          return [cx + Math.cos(a) * (half + random(-4, 4)), 43 + Math.sin(a) * random(22, 30)];
+          return [cx + Math.cos(a) * (half + random(-4, 4)), 53 + Math.sin(a) * random(27, 35)];
         })
       );
     this.settle(spots, this.options());
@@ -4012,16 +4550,30 @@ var Stepper = class extends Control {
     el.classList.add("bird-native-number");
     place(el, 150 - 34, 82 - 26, 68, 52);
     this.host.style.color = "var(--bird-ink)";
-    this.dress("nest", [
-      nest(circle(150, 82, 58), { rim: 6.5, floor: false, seed: this.number }),
-      nest(circle(24, 82, 20), { rim: 4.5, seed: this.number + 50 }),
-      nest(circle(276, 82, 20), { rim: 4.5, seed: this.number + 51 })
-    ]);
+    this.dress(
+      "nest",
+      [
+        nest(circle(150, 82, 58), { rim: 6.5, floor: false, seed: this.number }),
+        nest(circle(24, 82, 20), { rim: 4.5, seed: this.number + 50, clean: { kind: "button" } }),
+        nest(circle(276, 82, 20), { rim: 4.5, seed: this.number + 51, clean: { kind: "button" } })
+      ],
+      this.host,
+      this.width,
+      this.height,
+      // Both buttons pressed in, and unglazed when there is nothing to add or take away.
+      [
+        ["is-less", 24],
+        ["is-more", 276]
+      ].flatMap(([name, x]) => [
+        { name: "bird-press " + name, pieces: [{ shape: circle(x, 82, 20), rim: 4.5, cove: 6, deep: 1.25, drop: 0 }] },
+        { name: "bird-matte " + name, pieces: [{ shape: circle(x, 82, 20), rim: 4.5, cove: 6, drop: 0, off: true }] }
+      ])
+    );
     this.focusRing(circle(150, 82, 58), 8);
     const step = (name, x, icon, way) => {
       const b = make(
         "button",
-        "bird-step",
+        "bird-step " + (way > 0 ? "is-more" : "is-less"),
         this.host,
         `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${icon}"/></svg>`
       );
@@ -4073,7 +4625,7 @@ var Stepper = class extends Control {
 };
 var Rating = class extends Control {
   constructor(kit2, el) {
-    super(kit2, el, 5 * 62, 48);
+    super(kit2, el, 5 * 62, 62);
     this.host.classList.add("is-many");
     this.width = this.fit();
     this.size();
@@ -4107,20 +4659,23 @@ var Rating = class extends Control {
     this.on(el, "pointercancel", end);
   }
   fit() {
-    this.pitch = Math.floor(clamp((this.host.parentNode.clientWidth - 24 || 360) / 5, 48, 56));
+    this.pitch = Math.floor(clamp((this.host.parentNode.clientWidth - 24 || 360) / 5, 48, 63));
     return this.pitch * 5;
   }
+  round(i, theme) {
+    return circle((i + 0.5) * this.pitch, 31, Math.min(THEMES[theme].ring || 17.5, this.pitch / 2 - 7.5));
+  }
   reshape() {
-    const p = this.pitch;
+    const five = [0, 1, 2, 3, 4];
     this.dress(
       "nest",
-      [0, 1, 2, 3, 4].map((i) => nest(circle((i + 0.5) * p, 24, 17.5), { rim: 5, seed: this.number + i * 13 })),
+      (theme) => five.map((i) => nest(this.round(i, theme), { rim: 5, seed: this.number + i * 13 })),
       this.host,
       this.width,
       this.height,
-      [0, 1, 2, 3, 4].map((i) => outline(circle((i + 0.5) * p, 24, 17.5), 2.5, "bird-mark")).join("")
+      (theme) => five.map((i) => filled(this.round(i, theme), 5))
     );
-    this.focusRing(roundRect(0, -2, this.width, 52, 26), 0);
+    this.focusRing(roundRect(0, 0, this.width, 62, 31), 0);
   }
   read() {
     return +this.el.value;
@@ -4128,9 +4683,9 @@ var Rating = class extends Control {
   show(value, before) {
     for (let i = 0; i < 5; i++) this.mark(i, i < value);
     const theme = this.kit.flock.theme, spots = theme.five.map(
-      (species, i) => this.spot("r" + i, (i + 0.5) * this.pitch, 24 + this.unit * 0.34, {
+      (species, i) => this.spot("r" + i, (i + 0.5) * this.pitch, 31 + this.unit * 0.34, {
         species,
-        yaw: [0.5, 0.25, 0.1, -0.25, -0.5][i] + Math.sign([1, 1, 1, -1, -1][i]) * theme.turn[0] * 0.7,
+        yaw: [0.5, 0.25, 0.1, -0.25, -0.5][i] * (theme.ring ? 0.5 : 1) + Math.sign([1, 1, 1, -1, -1][i]) * theme.turn[0] * 0.7,
         gray: i < value ? 0 : 1,
         look: i < value && !this.off
       })
@@ -4138,7 +4693,7 @@ var Rating = class extends Control {
     const old = this.spots;
     if (this.changed)
       this.sow(
-        spots.slice(before, value).flatMap((s) => this.pinch(s.x + 3 * Math.sign(s.yaw), 32, 9, 5)),
+        spots.slice(before, value).flatMap((s) => this.pinch(s.x + 3 * Math.sign(s.yaw), 39, 9, 5)),
         2.8
       );
     this.settle(spots, this.options());
@@ -4366,14 +4921,14 @@ var Music = class extends Control {
     this.icon = make("span", "bird-play", this.host);
     place(this.icon, 8, 24, 44, 44);
     this.clock = make("span", "bird-text bird-clock", this.host, "<span>0:00</span><small>0:00</small>");
-    this.lines = make(
+    this.track = make(
       "span",
       "",
       this.host,
-      '<svg class="bird-wire" aria-hidden="true"><path/><path class="is-played" pathLength="100"/><circle r="4.2"/></svg>'
+      '<svg class="bird-wire" aria-hidden="true"><path class="is-shade"/><path/><path class="is-played" pathLength="100"/><path class="is-shine"/><circle r="4.2"/></svg>'
     );
-    [this.wire, this.played, this.bead] = this.lines.querySelectorAll("path,circle");
-    this.host.insertBefore(this.lines, el);
+    [this.shadeLine, this.wire, this.played, this.shineLine, this.bead] = this.track.querySelectorAll("path,circle");
+    this.host.insertBefore(this.track, el);
     this.seek = make("input", "bird-native bird-seek", this.host);
     Object.assign(this.seek, { type: "range", min: 0, max: 1, step: 1, value: 0 });
     this.seek.setAttribute("aria-label", "Position in " + this.title);
@@ -4416,7 +4971,7 @@ var Music = class extends Control {
   }
   retire() {
     this.audio?.pause();
-    this.sound?.close();
+    if (this.songAddress) URL.revokeObjectURL(this.songAddress);
     super.retire();
   }
   // The play button is a nest. A wire runs from it to a twig standing at the far end.
@@ -4425,13 +4980,25 @@ var Music = class extends Control {
     this.dress(
       "nest",
       [
-        nest(circle(30, 46, 23), { rim: 5, seed: this.number }),
-        branch({ from: [x, 78], to: [x + 3, 32], thick: [2.5, 1.5], bend: 1.2, twigs: 2, seed: this.number, haze: false, bare: true })
+        nest(circle(30, 46, 23), { rim: 5, seed: this.number, clean: { kind: "button" } }),
+        branch({
+          from: [x, 78],
+          to: [x + 3, 32],
+          thick: [2.5, 1.5],
+          bend: 1.2,
+          twigs: 2,
+          seed: this.number,
+          haze: false,
+          clean: { shape: circle(x + 2, 54, 6), kind: "tile", tint: "tile" }
+        })
       ],
       this.host,
       this.width,
       this.height,
-      outline(circle(30, 46, 23), 2.5, "bird-mark")
+      [
+        { name: "bird-press", pieces: [{ shape: circle(30, 46, 23), rim: 5, cove: 7, deep: 1.25, drop: 0 }] },
+        { name: "bird-mark", pieces: [{ shape: circle(30, 46, 23), rim: 5, cove: 7, drop: 0, tint: "on" }] }
+      ]
     );
     this.focusRing(circle(30, 46, 23), 5);
     place(this.seek, 66, 14, this.width - 128, 70);
@@ -4453,10 +5020,10 @@ var Music = class extends Control {
       audio.preload = "metadata";
       if (src.startsWith("data:"))
         try {
-          src = URL.createObjectURL(await (await fetch(src)).blob());
+          src = this.songAddress = URL.createObjectURL(await (await fetch(src)).blob());
         } catch {
         }
-      else if (new URL(src, location.href).origin !== location.origin) audio.crossOrigin = "anonymous";
+      if (/^(data|blob):/.test(this.el.dataset.src) || new URL(src, location.href).protocol !== "file:") this.hear(src);
       const known = () => {
         if (isFinite(audio.duration) && audio.duration > 0) {
           this.duration = audio.duration;
@@ -4478,26 +5045,38 @@ var Music = class extends Control {
       audio.src = src;
     })();
   }
+  /* The birds know the song before it plays: it is decoded and listened to in the background, well ahead of the first press.
+     Playing then only starts the sound. A song that may not be read, from another site for example, gets a simple swaying. */
+  async hear(src) {
+    try {
+      const bytes = await (await fetch(src)).arrayBuffer();
+      await new Promise((done) => setTimeout(done, 600));
+      const Quiet = window.OfflineAudioContext || window.webkitOfflineAudioContext, song = await new Quiet(1, 1, SONG.sample).decodeAudioData(bytes), samples = song.getChannelData(0).slice(), other = song.numberOfChannels > 1 ? song.getChannelData(1) : null;
+      if (other)
+        for (let i = 0; i < samples.length && !this.retired; i++) {
+          samples[i] = (samples[i] + other[i]) / 2;
+          if (i % 2e5 === 199999) await new Promise((done) => setTimeout(done));
+        }
+      if (this.retired) return;
+      this.kit.job(this, "song", {
+        order: 2,
+        kind: "song",
+        data: () => ({ samples }),
+        done: (heard) => {
+          this.heard = heard;
+          this.range = null;
+        }
+      });
+    } catch {
+    }
+  }
   async play() {
-    const Sound = window.AudioContext || window.webkitAudioContext;
-    if (!this.sound && Sound) this.sound = new Sound();
-    this.sound?.resume();
     this.playing = true;
     fire(this.el, "play", { time: this.now });
     await this.load();
     if (!this.audio || !this.playing) {
       this.playing = !!this.audio && this.playing;
       return;
-    }
-    if (this.sound && !this.ears && !(location.protocol === "file:" && !/^(blob|data):/.test(this.audio.src))) {
-      const ears = this.ears = this.sound.createAnalyser();
-      ears.fftSize = 2048;
-      ears.smoothingTimeConstant = 0.6;
-      ears.minDecibels = -82;
-      ears.maxDecibels = -18;
-      this.sound.createMediaElementSource(this.audio).connect(ears);
-      ears.connect(this.sound.destination);
-      this.heard = new Uint8Array(ears.frequencyBinCount);
     }
     try {
       await this.audio.play();
@@ -4534,23 +5113,31 @@ var Music = class extends Control {
       this.options()
     );
   }
-  // How loud each bird's part of the sound is, low notes on the left, 0 to 1.
+  // How loud each bird's part of the sound is right now, low notes on the left, 0 to 1.
   listen(n) {
-    if (!this.ears)
-      return this.strength = Array.from(
-        { length: n },
-        (_, i) => this.playing ? 0.35 + 0.35 * Math.sin(this.kit.flock.time * (2 + i * 0.13) + i * 1.7) : 0
-      );
-    this.ears.getByteFrequencyData(this.heard);
-    const width = this.sound.sampleRate / this.ears.fftSize, low = 55, high = 9e3;
-    return Array.from({ length: n }, (_, i) => {
-      const a = low * Math.pow(high / low, i / n) / width, b = Math.max(a + 1, low * Math.pow(high / low, (i + 1) / n) / width);
-      let sum = 0, k = 0;
-      for (let j = Math.floor(a); j < b; j++, k++) sum += this.heard[j];
-      const v = sum / k / 255, r = (this.range ??= [])[i] ??= { low: v * 0.6, high: Math.max(v, 0.3) };
-      r.high = Math.max(v, r.high - 6e-4, 0.16);
-      r.low = Math.min(v, r.low + 5e-4);
-      return clamp((v - r.low) / Math.max(r.high - r.low, 0.12), 0, 1) * mix(0.45, 1, Math.min(1, v * 2.2));
+    const heard = this.heard, B = SONG.bands, frames = heard ? heard.length / B : 0;
+    if (!frames) return Array.from({ length: n }, (_, i) => 0.35 + 0.35 * Math.sin(this.kit.flock.time * (2 + i * 0.13) + i * 1.7));
+    const part = (f2, i) => {
+      const a = i / n * B, b = (i + 1) / n * B;
+      let sum = 0, all = 0;
+      for (let k = Math.floor(a); k < b; k++) {
+        const w = Math.min(k + 1, b) - Math.max(k, a);
+        sum += heard[f2 * B + k] * w;
+        all += w;
+      }
+      return sum / all / 255;
+    };
+    if (this.range?.length !== n)
+      this.range = Array.from({ length: n }, (_, i) => {
+        const all = [];
+        for (let f2 = 0; f2 < frames; f2 += 5) all.push(part(f2, i));
+        all.sort((a, b) => a - b);
+        return [all[Math.floor(all.length * 0.12)], all[Math.floor(all.length * 0.97)]];
+      });
+    const at = clamp(this.now * SONG.rate, 0, frames - 1.001), f = Math.floor(at);
+    return this.range.map(([low, high], i) => {
+      const v = mix(part(f, i), part(f + 1, i), at - f);
+      return clamp((v - low) / Math.max(high - low, 0.12), 0, 1) * mix(0.45, 1, Math.min(1, v * 2.2));
     });
   }
   update(dt) {
@@ -4605,6 +5192,10 @@ var Music = class extends Control {
     const p = points[k], q = points[k + 1], u = clamp((x - p[0]) / (q[0] - p[0]), 0, 1);
     this.wire.setAttribute("d", path);
     this.played.setAttribute("d", path);
+    if (this.kit.styleName === "clean") {
+      this.shadeLine.setAttribute("d", path);
+      this.shineLine.setAttribute("d", path);
+    }
     this.played.setAttribute("stroke-dasharray", `${(share * 100).toFixed(2)} 200`);
     this.bead.setAttribute("cx", x.toFixed(1));
     this.bead.setAttribute("cy", mix(p[1], q[1], u * u * (3 - 2 * u)).toFixed(1));
@@ -4681,7 +5272,10 @@ var Hold = class extends Carried {
     this.trace = make("span", "bird-trace", this.host);
     place(this.trace, 0, 8, w, 60);
     this.makeFace("bird-hold-face", 0, 8, w, 60);
-    this.dress("face", [nest(shape, { rim: 6, seed: this.number })], this.face, w, 60, outline(shape, 3, "bird-mark is-on is-danger"));
+    this.dress("face", [nest(shape, { rim: 6, seed: this.number, clean: { kind: "button" } })], this.face, w, 60, [
+      { name: "bird-press", pieces: [{ shape, rim: 6, deep: 1.15, drop: 0 }] },
+      filled(shape, 6, { tint: "danger" })
+    ]);
     this.charge = this.lines.face.querySelector(".bird-mark");
     this.focusRing(roundRect(0, 8, w, 60, 30));
     this.words.textContent = text;
@@ -4791,8 +5385,9 @@ var Hold = class extends Carried {
     const done = this.phase === "home" ? this.progress : this.phase === "back" ? 0 : 1;
     if (done !== this.charged) {
       this.charged = done;
-      this.charge.style.clipPath = `inset(-3px ${((1 - done) * 100).toFixed(1)}% -3px -3px)`;
+      this.charge.style.clipPath = `inset(-3px ${((1 - done) * 100).toFixed(1)}% -3px -3px round 30px)`;
       this.charge.style.opacity = done ? 1 : 0;
+      this.lines.face.classList.toggle("is-pressed", done > 0);
     }
     if (this.spots) {
       const yaws = this.phase === "home" || this.phase === "grab";
@@ -4875,8 +5470,8 @@ var Card = class extends Carried {
           bend: 1.6,
           twigs: 4,
           seed: this.number,
-          bare: true,
-          ties: [0.16, 0.84]
+          ties: [0.16, 0.84],
+          clean: { shape: roundRect(4, 0, this.fw - 8, this.fh - 5, 13), rim: 5, cove: 5, tint: "face" }
         })
       ],
       this.face,
@@ -4982,7 +5577,7 @@ var Card = class extends Carried {
 var Flocks = class extends Control {
   constructor(kit2, box) {
     const radios = [...box.querySelectorAll("input[type=radio]")];
-    super(kit2, box, 640, 110);
+    super(kit2, box, 640, 116);
     this.host.classList.add("is-many");
     box.classList.remove("bird-native");
     this.radios = radios;
@@ -5012,25 +5607,25 @@ var Flocks = class extends Control {
     this.across = clamp(Math.floor(room / 96), 2, n);
     if (this.across < n) this.across = Math.ceil(n / Math.ceil(n / this.across));
     this.part = Math.floor(clamp(room / this.across, 84, 122));
-    this.height = Math.ceil(n / this.across) * 124 - 16;
+    this.height = Math.ceil(n / this.across) * 130 - 16;
     return this.part * this.across;
   }
   corner(i) {
-    return [(i % this.across + 0.5) * this.part, 34 + Math.floor(i / this.across) * 124];
+    return [(i % this.across + 0.5) * this.part, 38 + Math.floor(i / this.across) * 130];
   }
   reshape() {
     this.size();
     this.dress(
       "nest",
-      this.radios.map((r, i) => nest(circle(...this.corner(i), 28), { rim: 5.5, seed: this.number * 3 + i })),
+      this.radios.map((r, i) => nest(circle(...this.corner(i), 31), { rim: 5.5, seed: this.number * 3 + i })),
       this.host,
       this.width,
       this.height,
-      this.radios.map((r, i) => outline(circle(...this.corner(i), 28), 2.75, "bird-mark")).join("")
+      this.radios.map((r, i) => filled(circle(...this.corner(i), 31), 5.5))
     );
     this.parts.forEach((p, i) => {
       const [x, y] = this.corner(i);
-      place(p, x - this.part / 2, y - 34, this.part, 108);
+      place(p, x - this.part / 2, y - 38, this.part, 114);
     });
   }
   read() {
@@ -5070,14 +5665,14 @@ var Flocks = class extends Control {
         spots.push(
           this.spot(i + "." + k, cx + x, cy + y + theme.room * 0.36, {
             species,
-            yaw: (k % 2 ? -1 : 1) * mix(...theme.turn, 0.35 + 0.35 * Math.abs(j))
+            yaw: (k % 2 ? -1 : 1) * (theme.ring ? 0.95 : mix(...theme.turn, 0.35 + 0.35 * Math.abs(j)))
           })
         );
       });
     });
     if (index >= 0) {
       const [x, y] = this.corner(index);
-      place(this.moss, x - 28, y - 28, 56, 56);
+      place(this.moss, x - 31, y - 31, 62, 62);
       this.moss.style.opacity = 1;
       if (before !== void 0 && before !== index) {
         this.sow(this.pinch(x, y + 6, 19, 16));
@@ -5091,20 +5686,22 @@ var Flocks = class extends Control {
 var Styles = class extends Control {
   constructor(kit2, box) {
     const radios = [...box.querySelectorAll("input[type=radio]")].slice(0, 2);
-    super(kit2, box, 236, 54);
+    super(kit2, box, 256, 54);
     this.radios = radios;
     box.classList.remove("bird-native");
     Object.assign(box.style, { position: "absolute", inset: 0, margin: 0, padding: 0, border: 0 });
     if (!box.getAttribute("role")) box.setAttribute("role", "radiogroup");
-    this.addNest(roundRect(64, 0, 108, 54, 27), 5, `<circle class="bird-thumb is-chosen" cx="91" cy="27" r="23"/>`);
+    this.addNest(roundRect(74, 0, 108, 54, 27), 5, [
+      { name: "bird-thumb", pieces: [{ shape: circle(101, 27, 22), kind: "tile", tint: "tileOn" }] }
+    ]);
     this.pad = make("span", "bird-pad", this.host);
     this.host.insertBefore(this.pad, box);
-    place(this.pad, 64, 0, 54, 54);
+    place(this.pad, 74, 0, 54, 54);
     this.parts = radios.map((r, i) => {
       const label = r.closest("label"), text = label.textContent.trim();
       label.textContent = "";
       label.className = "bird-style-part" + (i ? " is-second" : "");
-      place(label, i * 118, 0, 118, 54);
+      place(label, i * 128, 0, 128, 54);
       r.classList.add("bird-native");
       label.appendChild(r);
       make("span", "bird-flock-name", label).textContent = text;
@@ -5123,7 +5720,7 @@ var Styles = class extends Control {
   }
   show(index) {
     this.parts.forEach((p, i) => p.classList.toggle("is-on", i === index));
-    const x = index > 0 ? 54 : 0, cx = 91 + x;
+    const x = index > 0 ? 54 : 0, cx = 101 + x;
     this.lines.nest.querySelector(".bird-thumb").style.transform = this.pad.style.transform = `translateX(${x}px)`;
     if (this.changed) this.sow(this.pinch(cx, 31, 19, 22));
     this.settle(this.huddle(index > 0 ? "r" : "l", cx, 27, 22), this.options());
@@ -5173,7 +5770,8 @@ var kit = {
   start(options = {}) {
     const { theme = "songbirds", style = "nest", shy = true, root = document } = options;
     if (!this.flock) {
-      this.sheet = document.head.appendChild(Object.assign(document.createElement("style"), { textContent: kit_default }));
+      this.addSheet();
+      this.hire();
       const flock = this.flock = new Flock(), { signal } = this.life = new AbortController();
       flock.shy = !!shy;
       flock.watch(signal);
@@ -5256,7 +5854,8 @@ var kit = {
     for (const c of [...this.controls]) c.retire();
     this.stage?.dispose();
     this.sky.remove();
-    this.sheet.remove();
+    this.dropSheet();
+    this.dismissHelpers();
     const root = document.documentElement;
     for (const name of [...root.style]) if (name.startsWith("--bird-")) root.style.removeProperty(name);
     for (const name of ["birdTheme", "birdStyle", "birdSwap"]) delete root.dataset[name];
@@ -5273,6 +5872,20 @@ var kit = {
       judged: 0
     });
     return this;
+  },
+  // A constructed sheet is allowed even where a page forbids style elements.
+  addSheet() {
+    try {
+      this.sheet = new CSSStyleSheet();
+      this.sheet.replaceSync(kit_default);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.sheet];
+    } catch {
+      this.sheet = document.head.appendChild(Object.assign(document.createElement("style"), { textContent: kit_default }));
+    }
+  },
+  dropSheet() {
+    if (this.sheet instanceof CSSStyleSheet) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== this.sheet);
+    else this.sheet.remove();
   },
   // Shy birds keep away from a mouse that comes close. With no argument it returns whether they are.
   shy(on) {
@@ -5305,15 +5918,14 @@ var kit = {
       asleep: "",
       glow: "",
       ...t.css,
-      stroke: t.clean.stroke,
-      fill: t.clean.fill,
-      on: t.clean.on,
-      "danger-on": t.clean["danger-on"],
+      rail: t.clean.glaze,
+      "rail-on": t.clean.level || t.clean["on-pool"],
+      clay: t.clean.clay,
       ...this.styleName === "clean" ? t.clean : {}
     };
     for (const key in colors) root.style.setProperty("--bird-" + key, colors[key]);
   },
-  // Nests or clean lines. Only the containers change: every bird stays where it is and every value stays what it is.
+  // Nests or ceramic. Only the containers change: every bird stays where it is and every value stays what it is.
   style(name) {
     if (name === void 0) return this.styleName;
     name = styleName(name);
@@ -5329,7 +5941,7 @@ var kit = {
     this.dressPage(this.themeName);
     this.flock.changed = true;
     for (const c of this.controls) {
-      if (name === "nest") c.repaint();
+      c.repaint();
       if (c instanceof Styles) for (const r of c.radios) r.checked = styleName(r.value) === name;
     }
     root.dispatchEvent(new CustomEvent("birdstyle", { detail: { style: name } }));
@@ -5343,61 +5955,126 @@ var kit = {
     this.dressPage(name);
     const flock = this.flock;
     const side = Math.random() < 0.5 ? -1 : 1, kind = flock.chooseKind(""), angle = random(0, TAU), exitAngle = (side > 0 ? 0 : Math.PI) + random(-0.45, 0.45);
+    let turn = 4;
     for (const c of this.controls) {
       if (c instanceof Flocks) {
         c.repaint();
         for (const r of c.radios) r.checked = themeName(r.value) === name;
         continue;
       }
-      c.changeFlock({ kind, angle, exitAngle, enterSide: -side, grand: true });
+      c.changeFlock({ kind, angle, exitAngle, enterSide: -side, grand: true }, c.visible ? turn++ >> 1 : 0);
       c.repaint();
     }
     document.documentElement.dispatchEvent(new CustomEvent("birdtheme", { detail: { theme: name } }));
     return this;
   },
-  // Painting is cut into short jobs so that the page never stalls.
-  job(owner, name, run, order) {
+  /* Painting the nests and listening to a song happen in background threads, so they never hold up a frame. Without such
+     threads the same work is cut into short pieces and done between frames. order: 0 comes first, 3 waits for a quiet moment. */
+  job(owner, name, job) {
     this.drop(owner, name);
-    this.jobs.push({ owner, name, run, order });
+    this.jobs.push({ owner, name, ...job });
     this.jobs.sort((a, b) => a.order - b.order);
+    this.assign();
   },
   drop(owner, name) {
     this.jobs = this.jobs.filter((j) => j.owner !== owner || j.name !== name);
   },
-  /* Slow frames make the flocks a little smaller and the shadows simpler. The picture itself always stays sharp.
-     Only frames with birds in the air count, and they are compared with the pace of the screen itself. */
+  hire() {
+    this.helpers = [];
+    if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof ImageBitmapRenderingContext === "undefined")
+      return;
+    try {
+      this.threadAddress = URL.createObjectURL(new Blob([THREAD()], { type: "text/javascript" }));
+      for (let n = navigator.hardwareConcurrency > 5 ? 2 : 1; n > 0; n--) {
+        const h = { worker: new Worker(this.threadAddress), job: null };
+        h.worker.onmessage = (e) => {
+          if (h.job) h.job.result = e.data;
+          h.job = null;
+          this.assign();
+        };
+        h.worker.onerror = (e) => {
+          e.preventDefault();
+          this.dismissHelpers();
+        };
+        this.helpers.push(h);
+      }
+    } catch {
+      this.dismissHelpers();
+    }
+  },
+  dismissHelpers() {
+    for (const h of this.helpers || []) h.worker.terminate();
+    this.helpers = [];
+    for (const j of this.jobs) if (!j.result) j.sent = false;
+    if (this.threadAddress) URL.revokeObjectURL(this.threadAddress);
+    this.threadAddress = null;
+  },
+  assign() {
+    for (const h of this.helpers || [])
+      if (!h.job) {
+        const j = this.jobs.find((j2) => !j2.sent && (j2.order < 3 || this.drawn && this.flock.inAir < 9));
+        if (!j) return;
+        j.sent = true;
+        h.job = j;
+        const data = j.kind === "song" ? j.data() : pack(j.data());
+        h.worker.postMessage({ kind: j.kind, data }, j.kind === "song" ? [data.samples.buffer] : []);
+      }
+  },
+  // Hang up what is finished, only a little in each frame while birds are flying.
+  collect() {
+    const flying = this.flock.inAir > 8, end = performance.now() + (!this.drawn ? 9 : flying ? 1.5 : 5);
+    let left = !this.drawn ? 99 : flying ? 1 : 4;
+    if (this.helpers.length) {
+      this.assign();
+      while (left-- > 0 && performance.now() < end) {
+        const j = this.jobs.find((j2) => j2.result);
+        if (!j) return;
+        this.jobs = this.jobs.filter((q) => q !== j);
+        j.done(j.result);
+      }
+      return;
+    }
+    while (this.jobs.length && performance.now() < end) {
+      const j = this.jobs[0];
+      if (j.order > 2 && (flying || !this.drawn)) return;
+      j.work ??= j.kind === "song" ? listenTo(j.data()) : paintOrder(j.data());
+      const step = j.work.next();
+      if (step.done) {
+        this.jobs = this.jobs.filter((q) => q !== j);
+        j.done(step.value);
+      }
+    }
+  },
+  /* Slow frames make the shadows simpler and the flocks a little smaller. The picture itself always stays sharp. Only frames
+     with birds in the air count, compared with the pace of the screen itself: a few late ones in a short time are enough. */
   judge(gap) {
-    if (gap > 120 || document.hidden || this.jobs.length || this.flock.time < 2.5) return;
+    if (gap > 120 || document.hidden || this.flock.time < 2.5 || !this.helpers.length && this.jobs.some((j) => j.order < 3)) return;
     if (!this.lively && !this.flock.inAir) {
       this.screenPace = Math.min(Math.max(this.screenPace ? mix(this.screenPace, gap, 0.05) : 16.7, 6), 34);
       return;
     }
     if (this.flock.inAir < 8) return;
-    this.slow = mix(this.slow ?? 16, gap, 0.06);
+    const pace = Math.max(this.screenPace || 16.7, 15);
+    this.late = (this.late || 0) * 0.985 + (gap > pace * 1.35 ? 1 : 0);
     this.judged = (this.judged || 0) + 1;
-    if (this.judged > 45 && this.quality > 1 && this.slow > 21.5 && this.slow > (this.screenPace || 16.7) * 1.3)
-      this.setQuality(this.quality - 1);
+    if (this.judged > 20 && this.quality > 1 && this.late > 3.4) this.setQuality(this.quality - 1);
   },
   setQuality(q) {
     this.quality = q;
-    this.thrift = [1, 1.32, 1.15, 1][q];
+    this.thrift = [1, 1.32, 1.06, 1][q];
     this.stage.softShadows = q > 2;
-    this.stage.fine = q > 2;
     this.stage.samples = q > 1 ? 4 : 2;
+    this.stage.light = q < 3;
     this.flock.breath = q > 1;
-    this.slow = 16;
-    this.judged = 0;
+    this.late = 0;
+    this.judged = -40;
   },
   frame(now) {
     this.next = requestAnimationFrame((t) => this.frame(t));
     const gap = now - this.last, dt = clamp(gap / 1e3, 0, 0.05), flock = this.flock, stage = this.stage;
     this.last = now;
     this.count++;
-    for (const until = performance.now() + (this.drawn ? flock.inAir ? 4 : 6 : 9); this.jobs.length && performance.now() < until; ) {
-      const j = this.jobs[0];
-      j.work ??= j.run();
-      if (j.work.next().done) this.jobs = this.jobs.filter((q) => q !== j);
-    }
+    this.collect();
     let moved = false;
     if (stage) {
       if (this.dirty) stage.measure();
@@ -5722,8 +6399,12 @@ var Title = class extends Control {
   get shrink() {
     return clamp(this.kx * 66 / (this.kit.flock.theme.room * 5.5), 0.42, 1);
   }
+  // The word keeps all of its birds until the lowest quality step.
+  get thrift() {
+    return this.kit.quality < 2 ? this.kit.thrift : 1;
+  }
   get unit() {
-    return super.unit * this.shrink;
+    return this.kit.flock.theme.room * this.thrift * this.shrink;
   }
   settle(spots, options) {
     super.settle(spots, options);
@@ -5783,7 +6464,7 @@ var Title = class extends Control {
     this.light.innerHTML = `<svg width="${this.width}" height="${this.height}" aria-hidden="true" stroke-width="${clamp(this.kx * 14, 14, 44)}">${strokes}</svg>`;
     places.forEach((s, i) => s.turn = s.x + jitter(i * 3 + 1) * this.width * 0.16);
     this.places = places.sort((a, b) => a.turn - b.turn);
-    this.laidFor = this.kit.themeName + this.kit.thrift;
+    this.laidFor = this.kit.themeName + this.thrift;
     this.larders.clear();
     if (this.phase !== "waiting" && !sameSize) {
       this.clearGround();
@@ -5891,22 +6572,29 @@ var Title = class extends Control {
     return this.invited;
   }
   show(invited, before) {
-    if (this.laidFor !== this.kit.themeName + this.kit.thrift) this.reshape(true);
-    const guests = this.kit.flock.reduced ? this.places : this.places.slice(0, this.invited);
+    if (this.laidFor !== this.kit.themeName + this.thrift) this.reshape(true);
+    if (this.kit.flock.reduced) this.invited = this.places.length;
     this.state = this.invited;
-    this.settle(guests, this.options(before === void 0 ? {} : { grand: true, enterSide: this.side }));
+    const more = this.phase === "changing" ? this.change : before === void 0 ? {} : { grand: true, enterSide: this.side };
+    this.settle(this.places.slice(0, this.invited), this.options(more));
   }
-  changeFlock(options) {
+  // The old flock leaves as one. The new one comes in over a few frames, so that no frame has to call in everybody.
+  changeFlock(options, later = 0) {
     this.clearGround();
-    if (this.phase !== "waiting") {
-      this.phase = "spelled";
-      this.invited = this.places.length;
-    }
-    this.flockOptions = options;
+    this.later = later;
     this.relayout = true;
+    if (this.phase === "waiting") return;
+    this.phase = "changing";
+    this.invited = this.wave = 0;
+    this.change = options;
   }
   update(dt) {
     const flock = this.kit.flock;
+    if (this.later > 0) return void this.later--;
+    if (this.phase === "changing") {
+      this.invited = Math.ceil(this.places.length * this.wave / 14);
+      this.kit.lively = true;
+    }
     if (this.phase === "waiting") {
       this.side = Math.random() < 0.5 ? -1 : 1;
       if (flock.reduced) {
@@ -5914,7 +6602,7 @@ var Title = class extends Control {
         this.invited = this.places.length;
       } else if (this.visible) this.throwSeed();
     }
-    if (this.laidFor !== this.kit.themeName + this.kit.thrift) this.relayout = true;
+    if (this.laidFor !== this.kit.themeName + this.thrift) this.relayout = true;
     if (this.phase === "thrown") {
       this.clock += dt;
       this.kit.lively = true;
@@ -5928,6 +6616,7 @@ var Title = class extends Control {
       if (due === 1) this.phase = "spelled";
     }
     super.update(dt);
+    if (this.phase === "changing" && this.wave++ === 14) this.phase = "spelled";
     if (this.grains.length) this.moveGrains(dt);
   }
   moveGrains(dt) {

@@ -71,7 +71,7 @@ const daylight = {
   stone: [0.6, 0.55, 0.47],
 };
 /* birds: who belongs to the flock, listed more than once to be more common. room: the space one bird takes, in pixels.
-   turn: how far birds look away from you, from and to, so that long birds show their profile. seed: what they eat.
+   ring: the radius of a nest for one bird, 17.5 unless given. turn: how far birds look away from you, from and to, so that long birds show their profile. seed: what they eat.
    page and the colors after it become CSS variables: --bird-page, --bird-ink and so on. */
 const THEMES = {
   songbirds: {
@@ -430,6 +430,7 @@ const THEMES = {
     five: [6, 6, 6, 6, 6],
     sample: [6],
     room: 36,
+    ring: 25,
     turn: [0.7, 1.62],
     seed: ['corn'],
     css: {
@@ -499,42 +500,130 @@ const THEMES = {
     },
   },
 };
-/* The clean style: thin even lines and flat fills. stroke, fill, on and water draw the containers, the rest replaces
-   the text colors of the nests where the fill is a different one. */
+/* The clean style: glazed ceramic. glaze is the color of the lip, fill of the recess and pool of the glaze that has run together
+   at its foot. clay is what shows where the glaze is thin. on, on-pool: the accent glaze of a control that is on. tile: loose
+   raised pieces. face: the card. moon: the crest catches light mostly on the side of the light.
+   airy: less than 1 makes the shade in an empty recess lighter. gloss, glow: how strong the light on the glaze is and its color. level: the accent glaze in a
+   groove, where it needs more strength. The rest replaces text colors. */
 const CLEAN = {
-  songbirds: { stroke: '#8a7763', fill: '#fffdf9', on: '#d6e2f7', 'danger-on': '#f8dcd6', water: '#74b4d4', 'floor-soft': '#6d6258' },
-  goldfinches: { stroke: '#7a7d3e', fill: '#fbfcf1', on: '#d3dfa2', 'danger-on': '#f8ddcf', water: '#6fb8b0', 'floor-soft': '#566040' },
-  bluejays: { stroke: '#5d7ba3', fill: '#f8fbfe', on: '#bcd6f5', 'danger-on': '#f7d9da', water: '#6ba6df', 'floor-soft': '#475c79' },
+  songbirds: {
+    glaze: '#fcf7ed',
+    fill: '#f5ecdc',
+    pool: '#efd9b6',
+    clay: '#a5794c',
+    on: '#aec6ec',
+    'on-pool': '#6b90d0',
+    tile: '#fbf6ea',
+    face: '#fbf6ea',
+    'danger-on': '#eeb5a6',
+    'danger-pool': '#c56a55',
+    gloss: 0.8,
+    airy: 0.66,
+    speck: [112, 76, 44],
+    'floor-soft': '#665b50',
+    'floor-ink': '#33291f',
+    'face-soft': '#6d6258',
+    danger: '#8f2c20',
+  },
+  goldfinches: {
+    glaze: '#f3eac8',
+    fill: '#f3e8c2',
+    pool: '#dbbd68',
+    clay: '#8c6d22',
+    on: '#b3c584',
+    'on-pool': '#839a4e',
+    tile: '#fbf5dc',
+    face: '#fbf5dc',
+    'danger-on': '#eeb394',
+    'danger-pool': '#c56f45',
+    gloss: 0.9,
+    airy: 0.8,
+    'floor-soft': '#5c5a30',
+    'floor-ink': '#2b2f16',
+    'face-soft': '#5f6038',
+    danger: '#8a2f17',
+  },
+  bluejays: {
+    glaze: '#ecf4fc',
+    fill: '#e6f0fa',
+    pool: '#a9c8e6',
+    clay: '#3f679f',
+    on: '#aacdf2',
+    'on-pool': '#73a3de',
+    level: '#6fa3e4',
+    tile: '#f8fbff',
+    face: '#f8fbff',
+    'danger-on': '#efb4b8',
+    'danger-pool': '#c9626c',
+    gloss: 1.1,
+    'floor-soft': '#425773',
+    'floor-ink': '#14253d',
+    'face-soft': '#475c79',
+    danger: '#8f2430',
+  },
   cardinals: {
-    stroke: '#9dbbab',
-    fill: '#2a4a40',
-    on: '#4a6a5b',
-    'danger-on': '#64302f',
-    water: '#5fa3ae',
-    floor: '42,74,64',
-    'floor-ink': '#f3efe2',
-    'floor-soft': '#c6d4c9',
-    danger: '#ffb9a8',
-    face: '#2a4a40',
+    glaze: '#33604f',
+    fill: '#294f40',
+    pool: '#1e4335',
+    clay: '#d99b6c',
+    on: '#477c65',
+    'on-pool': '#316350',
+    level: '#cf8468',
+    tile: '#3f715e',
+    face: '#30594a',
+    'danger-on': '#8a3a35',
+    'danger-pool': '#6d2826',
+    gloss: 0.8,
+    glow: [1, 0.8, 0.58],
+    moon: true,
+    'floor-ink': '#fbf7ea',
+    'floor-soft': '#cfdcd2',
+    danger: '#ffc4b4',
     'face-ink': '#f3efe2',
     'face-soft': '#c6d4c9',
   },
-  snowbirds: { stroke: '#6f849e', fill: '#dfe8f1', on: '#b3cde8', 'danger-on': '#f3d7da', water: '#6fa9d0', 'floor-soft': '#4b5868' },
+  snowbirds: {
+    glaze: '#fafcff',
+    fill: '#dce7f2',
+    pool: '#a3bdd9',
+    clay: '#7389a5',
+    on: '#abc9ea',
+    'on-pool': '#719dd0',
+    level: '#7ea8d8',
+    tile: '#ffffff',
+    face: '#fbfdff',
+    'danger-on': '#efbcc2',
+    'danger-pool': '#c9707c',
+    gloss: 0.55,
+    'floor-soft': '#455262',
+    'floor-ink': '#1d2733',
+    danger: '#8f2430',
+  },
   crows: {
-    stroke: '#93a4c8',
-    fill: '#55617f',
-    on: '#66759b',
-    'danger-on': '#5a3a4a',
-    water: '#78b4e8',
-    floor: '85,97,127',
-    glow: 'rgba(112,130,176,.30)',
+    moon: true,
+    glaze: '#434b5e',
+    fill: '#535e7a',
+    pool: '#343c50',
+    clay: '#b9c9ea',
+    on: '#6176a2',
+    'on-pool': '#485b85',
+    level: '#94aee6',
+    tile: '#5d6a8b',
+    face: '#333b4d',
+    'danger-on': '#8d4a5a',
+    'danger-pool': '#5c2a3a',
+    gloss: 0.6,
+    glow: [0.72, 0.84, 1],
+    'floor-soft': '#e4e9f4',
   },
 };
-const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+const rgbOf = hex => [1, 3, 5].map(i => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2));
 for (const name in THEMES) {
   const t = THEMES[name],
-    c = (t.clean = CLEAN[name]);
-  t.flat = { fill: rgbOf(c.fill), line: rgbOf(c.stroke), water: rgbOf(c.water) };
+    c = (t.clean = CLEAN[name]),
+    lit = t.light.key.map((k, i) => 0.865 * k + t.light.sky[i]),
+    under = hex => rgbOf(hex).map((v, i) => v / lit[i]);
+  t.flat = { fill: under(c.fill), line: under(c.clay), pool: under(c.pool), glaze: under(c.glaze), glow: c.glow || [1, 1, 1] };
 }
 const STYLES = ['nest', 'clean'],
   styleName = name => (/clean/i.test(name) ? 'clean' : 'nest');

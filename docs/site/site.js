@@ -69,3 +69,7 @@ for (const button of document.querySelectorAll('.copy'))
   );
   for (const id of links.keys()) seen.observe(byId(id));
 }
+
+// ?perf=1 shows what a frame costs on this machine.
+if (new URLSearchParams(location.search).get('perf') === '1')
+  document.body.append(Object.assign(document.createElement('script'), { src: 'site/perf.js' }));

@@ -229,7 +229,16 @@ const guides = {
     assert.deepEqual(page.wrong, []);
   },
   async accessibility() {},
-  async performance() {},
+  async performance([policy]) {
+    const page = await open('/policy.html', {
+      html: '<!doctype html><title>x</title><input type="checkbox" data-birds checked aria-label="x"><script src="/dist/bird-ui.js"></script><script src="/start.js"></script>',
+      files: { '/start.js': 'BirdUI.start();' },
+      policy: policy.code.replace('Content-Security-Policy: ', ''),
+    });
+    await settled(page);
+    assert.ok((await page.evaluate(() => BirdUI.helpers.length)) > 0);
+    assert.deepEqual(page.wrong, []);
+  },
   async react([wrapper, settings]) {
     const contents = `import { createRoot } from 'react-dom/client'; import { StrictMode, useState } from 'react'; import { Settings } from './Settings.jsx';
       function App() { const [shown, show] = useState(true); return <StrictMode><button id="hide" onClick={() => show(!shown)}>x</button>{shown && <Settings />}</StrictMode>; }

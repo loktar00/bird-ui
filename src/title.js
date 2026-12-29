@@ -111,8 +111,12 @@ class Title extends Control {
   get shrink() {
     return clamp((this.kx * 66) / (this.kit.flock.theme.room * 5.5), 0.42, 1);
   }
+  // The word keeps all of its birds until the lowest quality step.
+  get thrift() {
+    return this.kit.quality < 2 ? this.kit.thrift : 1;
+  }
   get unit() {
-    return super.unit * this.shrink;
+    return this.kit.flock.theme.room * this.thrift * this.shrink;
   }
   settle(spots, options) {
     super.settle(spots, options);
@@ -187,7 +191,7 @@ class Title extends Control {
     // They come in from one end of the word to the other, but not in a strict line.
     places.forEach((s, i) => (s.turn = s.x + jitter(i * 3 + 1) * this.width * 0.16));
     this.places = places.sort((a, b) => a.turn - b.turn);
-    this.laidFor = this.kit.themeName + this.kit.thrift;
+    this.laidFor = this.kit.themeName + this.thrift;
     this.larders.clear();
     if (this.phase !== 'waiting' && !sameSize) {
       this.clearGround();
@@ -313,23 +317,30 @@ class Title extends Control {
     return this.invited;
   }
   show(invited, before) {
-    if (this.laidFor !== this.kit.themeName + this.kit.thrift) this.reshape(true);
-    const guests = this.kit.flock.reduced ? this.places : this.places.slice(0, this.invited);
+    if (this.laidFor !== this.kit.themeName + this.thrift) this.reshape(true);
+    if (this.kit.flock.reduced) this.invited = this.places.length;
     this.state = this.invited;
-    this.settle(guests, this.options(before === undefined ? {} : { grand: true, enterSide: this.side }));
+    const more = this.phase === 'changing' ? this.change : before === undefined ? {} : { grand: true, enterSide: this.side };
+    this.settle(this.places.slice(0, this.invited), this.options(more));
   }
-  changeFlock(options) {
+  // The old flock leaves as one. The new one comes in over a few frames, so that no frame has to call in everybody.
+  changeFlock(options, later = 0) {
     this.clearGround();
-    if (this.phase !== 'waiting') {
-      this.phase = 'spelled';
-      this.invited = this.places.length;
-    }
-    this.flockOptions = options;
+    this.later = later;
     this.relayout = true;
+    if (this.phase === 'waiting') return;
+    this.phase = 'changing';
+    this.invited = this.wave = 0;
+    this.change = options;
   }
 
   update(dt) {
     const flock = this.kit.flock;
+    if (this.later > 0) return void this.later--;
+    if (this.phase === 'changing') {
+      this.invited = Math.ceil((this.places.length * this.wave) / 14);
+      this.kit.lively = true;
+    }
     if (this.phase === 'waiting') {
       this.side = Math.random() < 0.5 ? -1 : 1;
       if (flock.reduced) {
@@ -337,7 +348,7 @@ class Title extends Control {
         this.invited = this.places.length;
       } else if (this.visible) this.throwSeed();
     }
-    if (this.laidFor !== this.kit.themeName + this.kit.thrift) this.relayout = true;
+    if (this.laidFor !== this.kit.themeName + this.thrift) this.relayout = true;
     if (this.phase === 'thrown') {
       this.clock += dt;
       this.kit.lively = true;
@@ -351,6 +362,7 @@ class Title extends Control {
       if (due === 1) this.phase = 'spelled';
     }
     super.update(dt);
+    if (this.phase === 'changing' && this.wave++ === 14) this.phase = 'spelled';
     if (this.grains.length) this.moveGrains(dt);
   }
 
