@@ -451,9 +451,9 @@ BirdUI.shy(<span class="c-tag">true</span>); <span class="c-note">// and on agai
 <li>Controls that are off screen are not simulated and not drawn.</li>
 <li>When no bird flies, the kit works 30 times a second and only draws when a bird has moved.</li>
 <li>When the theme changes, the controls call in their new birds one after the other, over several frames.</li>
-<li>If frames get slow while birds fly, the kit simplifies the shadows and thins out the flocks in two steps. It never lowers the resolution.</li>
+<li>If frames get slow while birds fly, the kit simplifies the shadows and thins out the flocks in two steps. It never lowers the resolution while it runs. On touch screens the canvas of the birds has at most 2.5 pixels for each CSS pixel, and only the pictures of the current theme are kept, which saves memory.</li>
 <li>Nests and ceramic are painted in background threads, and shaders are compiled in the background too, so the page stays responsive while it starts and when the theme changes. Without such threads the painting is cut into short pieces and done between frames.</li>
-<li>If the graphics context is lost, for example after sleep, the picture comes back by itself.</li>
+<li>If the browser loses its graphics memory, for example after sleep or while a phone shows another app, the birds come back by themselves. The nests are kept in main memory and stay.</li>
 </ul>
 <p><code>BirdUI.quality</code> tells the current step: 3 is full, 1 is the lightest.</p>
 <h4>Size</h4>
@@ -463,6 +463,7 @@ BirdUI.shy(<span class="c-tag">true</span>); <span class="c-note">// and on agai
 <div class="code" style="--lines:1"><button class="copy" type="button">Copy</button><pre tabindex="0"><code data-language="text">Content-Security-Policy: default-src 'self'; worker-src blob:</code></pre></div><p>Without it the browser reports one blocked worker in the console, and the painting is done between frames instead. A song given as a <code>data:</code> address also needs <code>connect-src data:</code> and <code>media-src blob:</code>.</p>
 <h4>Browsers</h4>
 <p>The kit needs WebGL 2 and the CSS selector <code>:has()</code>. That means Chrome and Edge 105, Safari 15.4, Firefox 121, or anything newer. The automatic tests run in Chromium.</p>
+<p>Browsers that protect against fingerprinting, such as Brave, change or blank what a page reads from a canvas. The kit never reads one, so nothing needs to be switched off for it.</p>
 </section>
 
 <section class="doc guide" id="react" data-file="react">

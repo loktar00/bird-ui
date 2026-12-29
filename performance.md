@@ -5,9 +5,9 @@ All birds share one canvas, whatever the number of controls. They are drawn as i
 - Controls that are off screen are not simulated and not drawn.
 - When no bird flies, the kit works 30 times a second and only draws when a bird has moved.
 - When the theme changes, the controls call in their new birds one after the other, over several frames.
-- If frames get slow while birds fly, the kit simplifies the shadows and thins out the flocks in two steps. It never lowers the resolution.
+- If frames get slow while birds fly, the kit simplifies the shadows and thins out the flocks in two steps. It never lowers the resolution while it runs. On touch screens the canvas of the birds has at most 2.5 pixels for each CSS pixel, and only the pictures of the current theme are kept, which saves memory.
 - Nests and ceramic are painted in background threads, and shaders are compiled in the background too, so the page stays responsive while it starts and when the theme changes. Without such threads the painting is cut into short pieces and done between frames.
-- If the graphics context is lost, for example after sleep, the picture comes back by itself.
+- If the browser loses its graphics memory, for example after sleep or while a phone shows another app, the birds come back by themselves. The nests are kept in main memory and stay.
 
 `BirdUI.quality` tells the current step: 3 is full, 1 is the lightest.
 
@@ -28,3 +28,5 @@ Without it the browser reports one blocked worker in the console, and the painti
 ## Browsers
 
 The kit needs WebGL 2 and the CSS selector `:has()`. That means Chrome and Edge 105, Safari 15.4, Firefox 121, or anything newer. The automatic tests run in Chromium.
+
+Browsers that protect against fingerprinting, such as Brave, change or blank what a page reads from a canvas. The kit never reads one, so nothing needs to be switched off for it.
